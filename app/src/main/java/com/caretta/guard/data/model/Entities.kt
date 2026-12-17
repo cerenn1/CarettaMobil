@@ -1,0 +1,83 @@
+package com.caretta.guard.data.model
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+// NOT: Tarihler "yyyy-MM-dd" String olarak tutulur (minSdk 24'te java.time desugaring
+// gerektirmesin diye). Bu biçim alfabetik sıralamada da doğru kronolojik sırayı verir.
+
+@Entity(tableName = "oteller", indices = [Index(value = ["davetKodu"], unique = true)])
+data class Otel(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val ad: String,
+    val bolge: String,
+    val latitude: Double,
+    val longitude: Double,
+    val davetKodu: String,
+    val koltukSayisi: Int = 1
+)
+
+@Entity(
+    tableName = "users",
+    indices = [Index(value = ["email"], unique = true)],
+    foreignKeys = [ForeignKey(Otel::class, ["id"], ["otelId"], onDelete = ForeignKey.SET_NULL)]
+)
+data class User(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val email: String,
+    val ad: String,
+    val sifreHash: String,
+    val tuz: String,
+    val rol: Rol = Rol.KULLANICI,
+    val otelId: Long? = null,
+    val olusturulma: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "yuva_kayitlari",
+    indices = [Index("userId"), Index("tarih")],
+    foreignKeys = [ForeignKey(User::class, ["id"], ["userId"], onDelete = ForeignKey.CASCADE)]
+)
+data class YuvaKaydi(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val userId: Long,
+    val latitude: Double,
+    val longitude: Double,
+    val tarih: String,
+    val durum: YuvaDurumu,
+    val notlar: String? = null,
+    val bolge: String? = null,
+    val olusturulma: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "kapanis_kanitlari",
+    indices = [Index(value = ["otelId", "tarih"], unique = true), Index("kullaniciId")],
+    foreignKeys = [
+        ForeignKey(Otel::class, ["id"], ["otelId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(User::class, ["id"], ["kullaniciId"], onDelete = ForeignKey.CASCADE)
+    ]
+)
+data class KapanisKaniti(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val otelId: Long,
+    val kullaniciId: Long,
+    val tarih: String,
+    val fotografUri: String? = null, // Faz 2'de kamera/galeri ile doldurulacak
+    val olusturulma: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "kullanici_puanlari",
+    indices = [Index("kullaniciId")],
+    foreignKeys = [ForeignKey(User::class, ["id"], ["kullaniciId"], onDelete = ForeignKey.CASCADE)]
+)
+data class KullaniciPuani(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kullaniciId: Long,
+    val puan: Int,
+    val sebep: String,
+    val olusturulma: Long = System.currentTimeMillis()
+)

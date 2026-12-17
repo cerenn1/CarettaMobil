@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">CarettaGuard</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_yuvalar">Yuvalar</string>
+    <string name="nav_kapanis">Kapanış</string>
+    <string name="nav_profil">Profil</string>
+</resources>

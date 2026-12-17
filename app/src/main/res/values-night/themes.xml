@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.CarettaGuard" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#5FC4D3</item>
+        <item name="colorOnPrimary">#00363D</item>
+        <item name="colorPrimaryContainer">#004F58</item>
+        <item name="colorSecondary">#7FD79F</item>
+        <item name="android:windowBackground">#101C1E</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

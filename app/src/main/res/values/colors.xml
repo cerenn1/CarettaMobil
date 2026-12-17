@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="deniz_700">#0B5D6B</color>
+    <color name="deniz_500">#14808F</color>
+    <color name="deniz_100">#CFEFF2</color>
+    <color name="kum">#F6F1E7</color>
+    <color name="yaprak">#2E7D4F</color>
+    <color name="uyari">#E8A317</color>
+    <color name="risk">#C0392B</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

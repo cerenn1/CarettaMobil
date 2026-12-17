@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.CarettaGuard" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/deniz_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/deniz_100</item>
+        <item name="colorSecondary">@color/yaprak</item>
+        <item name="android:windowBackground">@color/kum</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

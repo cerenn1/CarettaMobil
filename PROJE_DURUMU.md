@@ -1,0 +1,123 @@
+# PROJE_DURUMU — CarettaGuard Mobil (Kotlin / Android)
+
+> Bu dosya projenin **hafızasıdır**. Her faz/commit sonunda güncellenir. Sunum hazırlığında ve projeye ara verip
+> döndüğümüzde ilk buradan başlanır.
+> **Son güncelleme:** 17 Aralık 2026 · **Teslim:** en geç 24 Aralık 2026 gecesi (25 Aralık 00:00'dan önce)
+
+## 1. Proje özeti
+
+Eski Java/Spring Boot web projesinin (`CarettaProje`, klasör: `frontend/` + `src/`) **sunucusuz, tamamen yerel çalışan**
+Android uygulamasına dönüşümü. Ders: Mobil Programlama (YBS 4. sınıf). Sunum gününde backend/Docker/PostgreSQL
+gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi demo veriyle dolar.
+
+- **Repo:** https://github.com/cerenn1/CarettaMobil (dal: `main`)
+- **Yerel klasör:** `C:\Users\Lenovo\AndroidStudioProjects\CarettaMobil`
+- **Paket / applicationId:** `com.caretta.guard`
+- **Marka:** CarettaGuard (web ile aynı)
+
+## 2. Hedef test cihazı
+
+| | |
+|---|---|
+| **Emülatör** | **Pixel 8, API 34 (Android 14), x86_64 sistem imajı** |
+| Neden | Hocanın kullandığı cihazla aynı; küçük/hafif olduğu için Pixel 9/Pro'ya göre daha az kasar; API 34 olgun ve kararlı |
+| Önerilen AVD ayarı | RAM 2 GB, Graphics: Hardware, Hyper-V/WHPX açık |
+| Uygulama sınırları | minSdk 24 · compileSdk/targetSdk 37 |
+
+## 3. Mimari kararlar
+
+- **Dil/UI:** %100 Kotlin, XML + ViewBinding (Compose değil — en hızlı ve hatasız derlenen yapı).
+- **Mimari:** MVVM + Repository. `data/` (model, db, repository, seed) · `ui/` (auth, main, panel, yuva, kapanis, yonetici) · `util/`.
+- **Veri:** Room (SQLite), 5 tablo: `oteller`, `users`, `yuva_kayitlari`, `kapanis_kanitlari`, `kullanici_puanlari`. Tarihler `yyyy-MM-dd` String.
+- **Seed:** `SeedData` ilk açılışta (veritabanı boşsa) 5 Antalya oteli, 12 kullanıcı, ~50 yuva kaydı, 30 günlük kapanış kanıtı yükler. `Random(42)` → her kurulumda aynı veri.
+- **Gezinme:** tek `MainActivity` + Navigation Component + BottomNavigationView; sekmeler **hesap türüne göre** gösterilir.
+- **Oturum:** SharedPreferences'ta kullanıcı id'si (JWT/sunucu yok). Şifre: tuzlu SHA-256.
+- **Tasarım:** web `style.css` paletinin birebir aktarımı (`colors.xml`), Inter fontu, `hero-kumsal.svg` → vector drawable.
+- **Derleme notu:** AGP 9.3.3 + KSP eski sürüm çakışması için `gradle.properties` içinde `android.disallowKotlinSourceSets=false`.
+- **Güvenlik (web'deki CLAUDE.md riskleri mobilde):** fotoğraflar dosya adı UUID ile yeniden üretilir, yalnızca JPEG/PNG, en çok 10 MB,
+  yüklemede yeniden kodlanarak **EXIF (GPS/cihaz) temizlenir** ve gerçek içerik doğrulanır.
+
+### Demo hesaplar (şifre hepsinde `demo123`)
+| Tür | E-posta | Davet kodu (kayıtta) |
+|---|---|---|
+| Vatandaş / Gözlemci | `demo@caretta.com` | — |
+| Otel Çalışanı | `calisan@belek.com` (Belek Palm Resort) | `BELEK2026` |
+| Otel Yöneticisi | `yonetici@belek.com` | `BELEK2026` |
+| Diğer davet kodları | | `SIDE2026X`, `KEMER2026`, `PATARA026`, `DALYAN026` |
+
+## 4. Commit stratejisi
+
+- Küçük, atomik, anlamlı commit'ler. Aynı günde birden fazla commit serbest. Ders kuralı: **en az 3 farklı günde en az 3 commit**.
+- Biçim: `tip(scope): açıklama` (Conventional Commits, Türkçe).
+- **Commit mesajlarına `Co-Authored-By: Claude` satırı EKLENMEZ** (sadece kullanıcının adı görünür).
+- Commit tarihleri gerçek zamanlıdır, sahte tarih verilmez.
+
+## 5. Özellik kontrol listesi
+
+### 5.1 Tamamlananlar
+- [x] Proje kurulumu, Gradle bağımlılıkları (Room, KSP, Navigation, Material 3)
+- [x] Room veri katmanı (5 entity + DAO) ve demo veri (seed)
+- [x] Giriş/Kayıt: sekmeli kart, **3 hesap türüne özel giriş arayüzü**, form doğrulama, davet kodu kontrolü
+- [x] Web tasarımının birebir aktarımı: palet, Inter fontu, hero illüstrasyonu, gradyanlı kartlar, pill butonlar, alt sekme çubuğu
+- [x] Role göre 3 panel (Gözlemci / Otel Çalışanı / Otel Yöneticisi) ve rol bazlı alt sekmeler
+- [x] Ana Sayfa kartları: Hesabım, Puan ve Rozet (detay penceresi), Uyum Durumu, Yuva Kayıtları
+- [x] Kayıtlarım listesi (durum şeritli kartlar, mevsim rozeti, boş durum)
+- [x] Otel Paneli: halka uyum göstergesi, bugünün durumu
+- [x] Yönetim paneli: üyelik/koltuk/davet kodu, çalışanlar, 7 km bölgesel yuva kayıtları
+- [x] Uyum oranı hesabı ((kanıt günü / 30) × 100) ve web ile aynı renk eşikleri (≥90 / ≥70)
+
+### 5.2 FAZ 2 — devam eden
+- [ ] Yuva kartı sol şeridindeki birleşme çizgisi düzeltmesi
+- [ ] Yuva ekleme/düzenleme formu (Bottom Sheet) + puan (+10)
+- [ ] Kaydırarak silme (Swipe-to-delete) + Snackbar "Geri Al"
+- [ ] Kapanış kanıtı fotoğrafı: kamera/galeri, doğrulama, EXIF temizliği, bugün için tek kanıt, +5 puan
+- [ ] Kayıtlarım: anlık arama, durum filtresi, sıralama
+
+### 5.3 Web'den aktarılacak kalan modüller
+- [ ] **Harita (OSMDroid):** tüm kayıtları haritada gösterme (işaretçi + balon), haritadan konum seçme (+5 bonus puan), "Harita" sekmesi
+- [ ] Yuva kaydına opsiyonel fotoğraf
+- [ ] **PDF uyum raporu** (otel çalışanı/yöneticisi; dönem seçimi, takvim tablosu) — Android `PdfDocument` ile
+- [ ] **Katkı sertifikası PDF** (puan detay penceresinden)
+- [ ] Puan detayı + **liderlik tablosu** (ilk 10 + kendi sıran)
+- [ ] "Etkimiz / Kapsam Alanımız" bölümü (açılış sayfası; resmi kumsal / mavi bayrak / platform verisi ayrı kutularda)
+- [ ] Koltuk satın alma (Stripe yerine yerel **demo** akışı) ve üyelik durumu
+- [ ] Yönetici: çalışan aktif/pasif yapma
+- [ ] Kayıt ekranında otel listesi + "yeni otel ekle"
+- [ ] **TR / EN dil seçeneği** (web'deki "ENGLISH" butonu)
+
+### 5.4 Tema
+- [ ] **Hem açık hem koyu tema desteği** (web yalnızca açık; mobilde ikisi de olacak, sistem temasına uyum + elle değiştirme anahtarı). Koyu palet web renklerinin türevi olacak.
+
+### 5.5 Ekstra özellikler (web'de olmayan, farklılaştırıcı)
+- [ ] **Bölgesel karşılaştırma:** "Bölgenizdeki otellerin ortalaması %X, siz %Y'desiniz"
+- [ ] **Risk uyarı kartı:** birkaç gündür kanıt yüklenmediyse panelde uyarı (+ yerel bildirim)
+- [ ] **Liderlik tablosu** (yukarıdaki puan modülüyle birlikte)
+- [ ] **Sezon takvimi / geri sayım:** 1 Mayıs–30 Eylül yuvalama sezonu, 20:00–08:00 sahil yasağı geri sayımı
+- [ ] **Uyum raporu paylaşımı:** Android paylaşım menüsüyle (PDF/metin)
+- [ ] Dashboard: durum dağılımı grafikleri
+
+### 5.6 Son faz (Faz 3 / teslim öncesi)
+- [ ] Edge-case ve hata kontrolleri, boş durumlar
+- [ ] Profesyonel `README.md` (ekran görüntüleriyle)
+- [ ] Final derleme kontrolü, Pixel 8 / API 34'te tam akış testi
+
+## 6. İleride yapılacaklar (mobil dışı notlar)
+
+- [ ] **`CarettaProje` (backend) repo'su geçmişindeki `Co-Authored-By: Claude` satırlarını temizle** (`git filter-branch --msg-filter` + `git push --force-with-lease`).
+  Kullanıcı kararıyla **şimdilik ertelendi**; odak sadece `CarettaMobil`. Yaparken: önce push edilmiş mi ve başka klon var mı kontrol et,
+  filter-branch yerel `origin/*` kaydını da yeniden yazdığı için `--force-with-lease=<dal>:<eski-sha>` biçimini kullan. (Yaklaşık 20 commit etkileniyor.)
+- [ ] (İsteğe bağlı) Web projesindeki bilinen riskler `CLAUDE.md` içinde: rate limit, EXIF, magic-byte — mobil tarafta EXIF ve içerik doğrulama zaten uygulanıyor.
+
+## 7. Commit günlüğü
+
+| # | Commit | Açıklama |
+|---|---|---|
+| 1 | `feat(proje-kurulumu)` | Kotlin projesi, Gradle, Room veri katmanı, tema, demo veri (seed) |
+| 2 | `feat(arayuz)` | Giriş/kayıt ekranları, alt menülü ana ekran iskeleti (MVVM + Navigation) |
+| 3 | `feat(tasarim)` | Web görsel kimliğinin birebir aktarımı, 3 rol arayüzü, 3 panel, yönetici paneli |
+| 4 | `docs(proje-durumu)` | Bu takip dosyası eklendi |
+
+## 8. Nerede kaldık?
+
+**Şu an:** Faz 2 başlıyor. Sıradaki adımlar sırayla: şerit düzeltmesi → yuva ekleme/düzenleme formu → kaydırarak silme + geri al →
+kapanış kanıtı fotoğrafı → arama/filtre/sıralama. Sonra: OSMDroid harita, PDF raporlar, liderlik, ekstra özellikler, koyu tema, TR/EN, README.

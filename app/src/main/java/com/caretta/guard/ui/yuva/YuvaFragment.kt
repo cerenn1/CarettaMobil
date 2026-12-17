@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import com.caretta.guard.data.model.YuvaDurumu
 import androidx.fragment.app.viewModels
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -37,11 +39,24 @@ class YuvaFragment : Fragment() {
         b.rvYuva.adapter = adapter
         ItemTouchHelper(kaydirmaIleSil(adapter)).attachToRecyclerView(b.rvYuva)
         b.fabEkle.setOnClickListener { YuvaFormSheet.yeni().show(childFragmentManager, "yuva_form") }
-        vm.kayitlar.observe(viewLifecycleOwner) { liste ->
-            val buyudu = liste.size > adapter.itemCount
-            adapter.submitList(liste) { if (buyudu) b.rvYuva.scrollToPosition(0) }
-            b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
-            b.tvSayac.text = "${liste.size} kayıt"
+        b.etArama.doAfterTextChanged { vm.aramaYap(it?.toString().orEmpty()) }
+        b.cgDurum.setOnCheckedStateChangeListener { _, ids ->
+            vm.durumSec(when (ids.firstOrNull()) {
+                R.id.chipAktif -> YuvaDurumu.AKTIF
+                R.id.chipCikis -> YuvaDurumu.CIKIS_YAPTI
+                R.id.chipRisk -> YuvaDurumu.RISK_ALTINDA
+                else -> null
+            })
+        }
+        b.tvSiralama.setOnClickListener { vm.siralamaDegistir() }
+        vm.siralama.observe(viewLifecycleOwner) { b.tvSiralama.text = "⇅ Sıralama: ${it.etiket}  (değiştirmek için dokun)" }
+        vm.sonuc.observe(viewLifecycleOwner) { s ->
+            val buyudu = !s.filtreVar && s.liste.size > adapter.itemCount
+            adapter.submitList(s.liste) { if (buyudu || !s.filtreVar && !b.rvYuva.canScrollVertically(-1)) b.rvYuva.scrollToPosition(0) }
+            b.tvBos.visibility = if (s.liste.isEmpty()) View.VISIBLE else View.GONE
+            b.tvBos.text = if (s.toplam == 0) "Henüz yuva kaydın yok. Sahada gözlemlediğin yuvaları kaydederek başla."
+                           else "Eşleşen kayıt bulunamadı."
+            b.tvSayac.text = if (s.filtreVar) "${s.liste.size} / ${s.toplam} kayıt" else "${s.toplam} kayıt"
         }
     }
 

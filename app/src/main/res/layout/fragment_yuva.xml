@@ -11,12 +11,26 @@
             <TextView style="@style/Yazi.H3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Kayıtlarım" />
             <TextView android:id="@+id/tvSayac" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         </LinearLayout>
+        <EditText android:id="@+id/etArama" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="Ara: not, bölge, tarih, durum…" android:inputType="text" android:imeOptions="actionSearch" android:maxLines="1"
+            android:drawableStart="@drawable/ic_ara" android:drawablePadding="10dp" android:layout_marginBottom="8dp" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:layout_marginBottom="6dp">
+            <com.google.android.material.chip.ChipGroup android:id="@+id/cgDurum" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:singleLine="true" app:singleSelection="true" app:selectionRequired="true">
+                <com.google.android.material.chip.Chip android:id="@+id/chipTumu" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tümü" android:checked="true" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipAktif" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Aktif" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipCikis" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Çıkış Yaptı" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipRisk" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Risk Altında" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+        <TextView android:id="@+id/tvSiralama" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" android:paddingVertical="6dp" android:textStyle="bold" android:textColor="@color/deniz" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvYuva" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:clipToPadding="false" android:paddingBottom="80dp" />
             <TextView android:id="@+id/tvBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top"
                 android:background="@drawable/bg_kesik_kutu" android:gravity="center" android:padding="28dp" android:visibility="gone"
-                android:textColor="@color/metin_soluk" android:text="Henüz yuva kaydın yok. Sahada gözlemlediğin yuvaları kaydederek başla." />
+                android:textColor="@color/metin_soluk" />
         </FrameLayout>
     </LinearLayout>
 </LinearLayout>

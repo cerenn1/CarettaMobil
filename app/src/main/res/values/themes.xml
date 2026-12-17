@@ -110,6 +110,16 @@
         <item name="android:minHeight">48dp</item>
     </style>
 
+    <!-- ===== Filtre çipi (Kayıtlarım durum filtresi) ===== -->
+    <style name="Chip.Filtre" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_arka</item>
+        <item name="android:textColor">@color/chip_yazi</item>
+        <item name="chipStrokeColor">@color/kum_cizgi</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipCornerRadius">999dp</item>
+    </style>
+
     <!-- ===== Alt sekme çubuğu ===== -->
     <style name="AltSekmeYazi" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">11sp</item>

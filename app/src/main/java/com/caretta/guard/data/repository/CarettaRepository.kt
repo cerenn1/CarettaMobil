@@ -105,6 +105,17 @@ class CarettaRepository(private val db: AppDatabase) {
         db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = k.userId, puan = 10, sebep = "YUVA_KAYDI_GERI_ALINDI"))
     }
 
+    // ---------- Kapanış kanıtı ----------
+    suspend fun bugunKaniti(otelId: Long): KapanisKaniti? = db.kapanisKanitiDao().gunKaniti(otelId, Tarih.bugun())
+
+    /** Bugün için kanıtı kaydeder (+5 puan). Otel başına günde tek kanıt; zaten varsa false döner. */
+    suspend fun kapanisKanitiYukle(kullaniciId: Long, otelId: Long, fotografYolu: String): Boolean {
+        val id = db.kapanisKanitiDao().ekle(KapanisKaniti(otelId = otelId, kullaniciId = kullaniciId, tarih = Tarih.bugun(), fotografUri = fotografYolu))
+        if (id == -1L) return false
+        db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = kullaniciId, puan = 5, sebep = "KAPANIS_KANITI_YUKLENDI"))
+        return true
+    }
+
     // ---------- Otel uyum oranı: (kanıt yüklenen gün / dönemdeki gün) x 100 ----------
     suspend fun uyumOrani(otelId: Long): Pair<Double, Int> {
         val kanit = db.kapanisKanitiDao()

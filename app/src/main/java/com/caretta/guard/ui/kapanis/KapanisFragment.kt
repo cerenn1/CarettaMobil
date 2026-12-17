@@ -1,35 +1,111 @@
 package com.caretta.guard.ui.kapanis
 
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.caretta.guard.R
 import com.caretta.guard.databinding.FragmentKapanisBinding
 import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.repo
+import com.caretta.guard.util.FotografHatasi
+import com.caretta.guard.util.FotografYardimcisi
 import com.caretta.guard.util.Tarih
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
-/** Web'deki "Otel Kapanış Kanıtı Paneli": halka uyum göstergesi + bugünün durumu. */
+/** Web'deki "Otel Kapanış Kanıtı Paneli": halka uyum göstergesi + bugünün kanıtını kamera/galeriyle yükleme. */
 class KapanisFragment : Fragment() {
     private var _b: FragmentKapanisBinding? = null
     private val b get() = _b!!
+
+    private var otelId: Long? = null
+    private var secilenUri: Uri? = null
+    private var cekimUri: Uri? = null
+
+    // Galeriden seçim: sistemin fotoğraf seçicisi (izin gerektirmez).
+    private val galeri = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) fotografSecildi(uri) }
+
+    // Kamera: fotoğraf FileProvider üzerinden geçici dosyaya yazılır (CAMERA izni gerekmez).
+    private val kamera = registerForActivityResult(ActivityResultContracts.TakePicture()) { basarili ->
+        if (basarili) cekimUri?.let { fotografSecildi(it) }
+    }
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = FragmentKapanisBinding.inflate(i, c, false)
         return b.root
     }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        b.btnGaleri.setOnClickListener { galeri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        b.btnCek.setOnClickListener {
+            val klasor = File(requireContext().cacheDir, "foto").apply { mkdirs() }
+            val dosya = File(klasor, "cekim_${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.fileprovider", dosya)
+            cekimUri = uri
+            kamera.launch(uri)
+        }
+        b.btnYukle.setOnClickListener { yukle() }
+        yuklemeDurumuGuncelle()
+    }
+
+    private fun fotografSecildi(uri: Uri) {
+        secilenUri = uri
+        b.ivOnizleme.setImageURI(uri)
+        b.tvOnizlemeBos.visibility = View.GONE
+        mesaj("", false)
+        yuklemeDurumuGuncelle()
+    }
+
+    private fun yuklemeDurumuGuncelle() { b.btnYukle.isEnabled = secilenUri != null && otelId != null && b.grupSecim.isEnabled }
+
+    private fun mesaj(m: String, hata: Boolean) {
+        b.tvMesaj.setTextColor(ContextCompat.getColor(requireContext(), if (hata) R.color.hata else R.color.basari))
+        b.tvMesaj.text = m
+    }
+
+    private fun yukle() {
+        val uri = secilenUri ?: return mesaj("Önce bir fotoğraf seç", true)
+        val otel = otelId ?: return
+        b.btnYukle.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // Doğrulama + EXIF temizliği + yeniden adlandırma ağır iş: arka planda.
+                val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri) }
+                if (repo.kapanisKanitiYukle(oturum.kullaniciId, otel, dosya.absolutePath)) {
+                    secilenUri = null
+                    Snackbar.make(b.root, "Kapanış kanıtı yüklendi · +5 puan", Snackbar.LENGTH_LONG).show()
+                    yenile()
+                } else {
+                    dosya.delete()
+                    mesaj("Bu otel için bugün zaten kanıt yüklenmiş", true)
+                }
+            } catch (e: FotografHatasi) {
+                mesaj(e.message ?: "Fotoğraf yüklenemedi", true)
+                yuklemeDurumuGuncelle()
+            }
+            File(requireContext().cacheDir, "foto").listFiles()?.forEach { it.delete() }
+        }
+    }
+
+    override fun onResume() { super.onResume(); yenile() }
+
+    private fun yenile() {
         viewLifecycleOwner.lifecycleScope.launch {
             val o = repo.panelOzeti(oturum.kullaniciId) ?: return@launch
             val uyum = o.uyumOrani ?: return@launch
+            otelId = o.otel?.id
             val renk = ContextCompat.getColor(requireContext(), if (uyum >= 90) R.color.basari else if (uyum >= 70) R.color.uyari else R.color.hata)
             b.tvOtel.text = o.otel?.ad.orEmpty()
             b.gauge.setProgressCompat(uyum.toInt(), true)
@@ -43,6 +119,19 @@ class KapanisFragment : Fragment() {
                 cornerRadius = 999f
                 setColor(ContextCompat.getColor(requireContext(), if (yuklendi) R.color.adacayi else R.color.mercan))
             }
+
+            // Bugün zaten kanıt varsa: yeni yükleme kapalı, varsa yüklenen fotoğraf gösterilir.
+            b.grupSecim.isEnabled = !yuklendi
+            b.btnCek.isEnabled = !yuklendi; b.btnGaleri.isEnabled = !yuklendi
+            if (yuklendi) {
+                val yol = otelId?.let { repo.bugunKaniti(it)?.fotografUri }
+                if (yol != null && File(yol).exists()) { b.ivOnizleme.setImageURI(Uri.fromFile(File(yol))); b.tvOnizlemeBos.visibility = View.GONE }
+                else { b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = "Bugünün kanıtı kayıtlı (fotoğrafsız demo kaydı)" }
+                mesaj("Bugün için kapanış kanıtı zaten yüklendi.", false)
+            } else if (secilenUri == null) {
+                b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = "Henüz fotoğraf seçilmedi"
+            }
+            yuklemeDurumuGuncelle()
         }
     }
 

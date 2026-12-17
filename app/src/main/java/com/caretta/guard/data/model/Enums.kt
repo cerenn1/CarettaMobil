@@ -2,7 +2,7 @@ package com.caretta.guard.data.model
 
 /** Web projedeki auth.entity.Rol karşılığı. */
 enum class Rol(val etiket: String) {
-    KULLANICI("Gönüllü"),
+    KULLANICI("Vatandaş / Gözlemci"),
     OTEL_CALISANI("Otel Çalışanı"),
     OTEL_YONETICISI("Otel Yöneticisi");
 

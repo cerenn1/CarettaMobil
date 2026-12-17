@@ -22,6 +22,7 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE email = :email LIMIT 1") suspend fun emailIle(email: String): User?
     @Query("SELECT * FROM users WHERE id = :id") suspend fun getir(id: Long): User?
     @Query("SELECT COUNT(*) FROM users") suspend fun sayi(): Int
+    @Query("SELECT * FROM users WHERE otelId = :otelId ORDER BY rol, email") suspend fun otelKullanicilari(otelId: Long): List<User>
 }
 
 /** Panel kartları için yuva istatistik satırı: durum + adet. */
@@ -35,6 +36,9 @@ interface YuvaKaydiDao {
     @Query("SELECT COUNT(*) FROM yuva_kayitlari WHERE userId = :userId")
     suspend fun kullaniciKayitSayisi(userId: Long): Int
     @Query("SELECT COUNT(*) FROM yuva_kayitlari") suspend fun toplamSayi(): Int
+    @Query("SELECT * FROM yuva_kayitlari WHERE userId = :userId ORDER BY tarih DESC, id DESC LIMIT 1")
+    suspend fun sonKayit(userId: Long): YuvaKaydi?
+    @Query("SELECT * FROM yuva_kayitlari ORDER BY tarih DESC, id DESC") suspend fun tumKayitlar(): List<YuvaKaydi>
     @Query("SELECT durum, COUNT(*) AS adet FROM yuva_kayitlari WHERE userId = :userId GROUP BY durum")
     suspend fun durumDagilimi(userId: Long): List<DurumSayisi>
 }
@@ -44,6 +48,8 @@ interface KapanisKanitiDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun ekle(kanit: KapanisKaniti): Long
     @Query("SELECT COUNT(*) FROM kapanis_kanitlari WHERE otelId = :otelId AND tarih BETWEEN :baslangic AND :bitis")
     suspend fun donemdekiKanitGunSayisi(otelId: Long, baslangic: String, bitis: String): Int
+    @Query("SELECT COUNT(*) FROM kapanis_kanitlari WHERE kullaniciId = :kullaniciId AND tarih BETWEEN :baslangic AND :bitis")
+    suspend fun kullaniciKanitSayisi(kullaniciId: Long, baslangic: String, bitis: String): Int
     @Query("SELECT COUNT(*) FROM kapanis_kanitlari WHERE otelId = :otelId AND tarih = :tarih")
     suspend fun gunKanitVarMi(otelId: Long, tarih: String): Int
 }

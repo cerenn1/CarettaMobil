@@ -1,12 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Web projedeki style.css :root paleti ile BİREBİR aynı (değişken adları da aynı). -->
 <resources>
-    <color name="deniz_700">#0B5D6B</color>
-    <color name="deniz_500">#14808F</color>
-    <color name="deniz_100">#CFEFF2</color>
-    <color name="kum">#F6F1E7</color>
-    <color name="yaprak">#2E7D4F</color>
-    <color name="uyari">#E8A317</color>
-    <color name="risk">#C0392B</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="black">#FF000000</color>
+    <!-- Deniz ailesi -->
+    <color name="gok_mavi">#CFE8F4</color>
+    <color name="gok_mavi_koyu">#A9D5E8</color>
+    <color name="turkuaz">#5FB3B8</color>
+    <color name="turkuaz_koyu">#3F9299</color>
+    <color name="deniz">#2F6F72</color>
+    <color name="lacivert">#1D4550</color>
+    <!-- Kumsal ailesi -->
+    <color name="kum_acik">#FBF5EA</color>
+    <color name="kum">#F3E8D5</color>
+    <color name="kum_koyu">#E6D3B1</color>
+    <color name="kum_cizgi">#E0D0AE</color>
+    <!-- Vurgu -->
+    <color name="mercan">#E8917A</color>
+    <color name="mercan_acik">#FAE0D8</color>
+    <color name="adacayi">#86A98A</color>
+    <color name="adacayi_acik">#DFEADE</color>
+    <!-- Metin -->
+    <color name="metin">#23383C</color>
+    <color name="metin_soluk">#64797D</color>
+    <color name="beyaz">#FFFFFF</color>
+    <!-- Durum (uyum eşikleri web ile aynı: >=90 yüksek, >=70 orta, altı düşük) -->
+    <color name="basari">#4A8F63</color>
+    <color name="uyari">#D9933A</color>
+    <color name="hata">#CF5F4A</color>
+    <!-- Kart gradyanı bitiş tonları (web: linear-gradient(165deg,#fff,renk 190%)) -->
+    <color name="kart_gok_son">#E6F3F9</color>
+    <color name="kart_turkuaz_son">#E4F3F2</color>
+    <color name="kart_adacayi_son">#EEF4ED</color>
+    <color name="kart_kum_son">#F9F3E9</color>
+    <color name="sayfa_alt">#EEF0E7</color>
+    <color name="golge_rengi">#1D4550</color>
 </resources>

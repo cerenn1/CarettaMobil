@@ -1,10 +1,121 @@
 <resources>
-    <style name="Theme.CarettaGuard" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/deniz_700</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/deniz_100</item>
-        <item name="colorSecondary">@color/yaprak</item>
-        <item name="android:windowBackground">@color/kum</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
+    <!-- Web sitesi açık temalı; mobilde de aynı görünüm için koyu tema bilerek yok. -->
+    <style name="Theme.CarettaGuard" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/deniz</item>
+        <item name="colorOnPrimary">@color/beyaz</item>
+        <item name="colorSecondary">@color/turkuaz</item>
+        <item name="colorOnSecondary">@color/beyaz</item>
+        <item name="colorSurface">@color/beyaz</item>
+        <item name="colorOnSurface">@color/metin</item>
+        <item name="colorOutline">@color/kum_cizgi</item>
+        <item name="android:windowBackground">@drawable/bg_sayfa</item>
+        <item name="android:statusBarColor">@color/gok_mavi</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/beyaz</item>
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:textColorPrimary">@color/metin</item>
+        <item name="android:textColorSecondary">@color/metin_soluk</item>
+        <item name="materialButtonStyle">@style/Btn.Primary</item>
+    </style>
+
+    <!-- ===== Metin stilleri (web tipografi ölçeği: xs .78 / sm .9 / base 1 / lg 1.15 / xl 1.45 / 2xl 1.9 rem) ===== -->
+    <style name="Yazi" parent=""><item name="android:fontFamily">@font/inter</item></style>
+    <style name="Yazi.H2">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lacivert</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="Yazi.H3">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lacivert</item>
+    </style>
+    <style name="Yazi.KartBaslik">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/deniz</item>
+        <item name="android:letterSpacing">0.09</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="Yazi.Soluk">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/metin_soluk</item>
+    </style>
+    <style name="Yazi.Etiket">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/deniz</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+    <style name="Yazi.Sayi">
+        <item name="android:textSize">40sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/deniz</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="Yazi.Mesaj">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/basari</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <!-- ===== Butonlar: tam yuvarlak (pill), kalın yazı ===== -->
+    <style name="Btn.Primary" parent="Widget.Material3.Button">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/turkuaz</item>
+        <item name="android:textColor">@color/beyaz</item>
+        <item name="cornerRadius">999dp</item>
+        <item name="elevation">3dp</item>
+    </style>
+    <style name="Btn.OutlineDark" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="strokeColor">@color/turkuaz</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/deniz</item>
+        <item name="cornerRadius">999dp</item>
+    </style>
+    <!-- Hero'daki "Çıkış Yap": yarı saydam beyaz zemin, deniz kenarlık -->
+    <style name="Btn.Hero" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">#A6FFFFFF</item>
+        <item name="strokeColor">@color/deniz</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="android:textColor">@color/deniz</item>
+        <item name="cornerRadius">999dp</item>
+    </style>
+
+    <!-- ===== Girdi alanı: 14dp köşe, kum_koyu çerçeve ===== -->
+    <style name="Girdi" parent="">
+        <item name="android:background">@drawable/bg_girdi</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:textColorHint">@color/metin_soluk</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <!-- ===== Alt sekme çubuğu ===== -->
+    <style name="AltSekmeYazi" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AltSekmeGosterge" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/gok_mavi</item>
     </style>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/panelFragment" android:icon="@android:drawable/ic_menu_agenda" android:title="@string/nav_panel" />
-    <item android:id="@+id/yuvaFragment" android:icon="@android:drawable/ic_menu_mylocation" android:title="@string/nav_yuvalar" />
-    <item android:id="@+id/kapanisFragment" android:icon="@android:drawable/ic_menu_camera" android:title="@string/nav_kapanis" />
-    <item android:id="@+id/profilFragment" android:icon="@android:drawable/ic_menu_myplaces" android:title="@string/nav_profil" />
+    <item android:id="@+id/panelFragment" android:icon="@drawable/ic_anasayfa" android:title="Ana Sayfa" />
+    <item android:id="@+id/yuvaFragment" android:icon="@drawable/ic_liste" android:title="Kayıtlarım" />
+    <item android:id="@+id/kapanisFragment" android:icon="@drawable/ic_otel" android:title="Otel Paneli" />
+    <item android:id="@+id/yoneticiFragment" android:icon="@drawable/ic_yonetim" android:title="Yönetim" />
 </menu>

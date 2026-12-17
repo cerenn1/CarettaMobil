@@ -27,7 +27,7 @@ class YuvaFragment : Fragment() {
         b.rvYuva.adapter = adapter
         vm.kayitlar.observe(viewLifecycleOwner) { liste ->
             adapter.submitList(liste)
-            b.emptyState.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
+            b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
             b.tvSayac.text = "${liste.size} kayıt"
         }
     }

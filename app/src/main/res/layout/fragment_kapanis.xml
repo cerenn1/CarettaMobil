@@ -1,23 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
-    <LinearLayout android:id="@+id/icerik" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:visibility="gone">
-        <TextView android:id="@+id/tvOtel" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-        <TextView android:id="@+id/tvUyum" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceDisplayMedium" android:textColor="?attr/colorPrimary" />
-        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbUyum"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/tvDetay" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp"
-            android:text="📷 Fotoğraf yükleme bir sonraki aşamada (Faz 2) eklenecek." />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_beyaz" android:elevation="6dp">
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Otel Kapanış Kanıtı Paneli" />
+        <TextView android:id="@+id/tvOtel" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+
+        <!-- Web'deki .gauge-circle: halka gösterge -->
+        <FrameLayout android:layout_width="140dp" android:layout_height="140dp" android:layout_gravity="center_horizontal" android:layout_marginTop="20dp">
+            <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/gauge"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:max="100"
+                app:indicatorSize="124dp" app:trackThickness="14dp" app:indicatorTrackGapSize="0dp" app:trackCornerRadius="7dp" app:indicatorColor="@color/turkuaz" app:trackColor="@color/kum_koyu" />
+            <TextView android:id="@+id/tvGauge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+                android:textSize="26sp" android:textStyle="bold" android:textColor="@color/lacivert" />
+        </FrameLayout>
+        <TextView android:id="@+id/tvDetay" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:gravity="center" />
+        <TextView android:id="@+id/tvBugun" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp" android:paddingHorizontal="14dp" android:paddingVertical="7dp" android:textSize="14sp" android:textStyle="bold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kesik_kutu">
+            <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bugünün kapanış kanıtı fotoğrafı" />
+            <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="📷 Kamera/galeriden fotoğraf yükleme (JPG/PNG, maks. 10MB) bir sonraki aşamada eklenecek." />
+        </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:id="@+id/emptyState" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_gravity="center" android:orientation="vertical" android:gravity="center" android:visibility="gone">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏨" android:textSize="48sp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Bu bölüm otel hesapları içindir" android:textAppearance="?attr/textAppearanceTitleMedium" />
-    </LinearLayout>
-</FrameLayout>
+</ScrollView>

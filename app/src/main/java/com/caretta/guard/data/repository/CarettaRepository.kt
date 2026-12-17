@@ -5,6 +5,7 @@ import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.util.SifreYardimcisi
 import com.caretta.guard.util.Tarih
+import com.caretta.guard.util.haversineKm
 
 /** Giriş/kayıt sonucu: ya kullanıcı ya da kullanıcıya gösterilecek hata mesajı. */
 sealed class AuthSonuc {
@@ -24,7 +25,16 @@ data class PanelOzeti(
     val sonrakiRozeteKalan: Int?,
     val uyumOrani: Double?,
     val kanitGunSayisi: Int?,
-    val bugunKanitVarMi: Boolean?
+    val bugunKanitVarMi: Boolean?,
+    val sonYuvaKaydi: YuvaKaydi?
+)
+
+data class CalisanSatiri(val user: User, val kanitGunSayisi: Int)
+data class YoneticiOzeti(
+    val otel: Otel,
+    val kullanilanKoltuk: Int,
+    val calisanlar: List<CalisanSatiri>,
+    val bolgeselKayitlar: List<YuvaKaydi>
 )
 
 class CarettaRepository(private val db: AppDatabase) {
@@ -41,20 +51,21 @@ class CarettaRepository(private val db: AppDatabase) {
         return if (ozet == user.sifreHash) AuthSonuc.Basarili(user) else AuthSonuc.Hata("E-posta veya şifre hatalı")
     }
 
-    suspend fun kayitOl(ad: String, email: String, sifre: String, rol: Rol, davetKodu: String?): AuthSonuc {
+    suspend fun otelleriGetir(): List<Otel> = db.otelDao().hepsi()
+
+    suspend fun kayitOl(email: String, sifre: String, rol: Rol, otelId: Long?, davetKodu: String?): AuthSonuc {
         val eposta = email.trim().lowercase()
         if (db.userDao().emailIle(eposta) != null) return AuthSonuc.Hata("Bu e-posta ile zaten bir hesap var")
 
-        var otelId: Long? = null
         if (rol.otelRolumu) {
-            val otel = db.otelDao().davetKoduyla(davetKodu.orEmpty().trim().uppercase())
-                ?: return AuthSonuc.Hata("Davet kodu geçersiz")
-            otelId = otel.id
+            val otel = otelId?.let { db.otelDao().getir(it) } ?: return AuthSonuc.Hata("Lütfen bir otel seçin")
+            // Seçilen otelin davet kodu doğru girilmeli (web'deki akışla aynı).
+            if (otel.davetKodu != davetKodu.orEmpty().trim().uppercase()) return AuthSonuc.Hata("Davet kodu geçersiz")
         }
         val tuz = SifreYardimcisi.tuzUret()
         val yeni = User(
-            email = eposta, ad = ad.trim(), sifreHash = SifreYardimcisi.ozetle(sifre, tuz),
-            tuz = tuz, rol = rol, otelId = otelId
+            email = eposta, ad = eposta.substringBefore("@"), sifreHash = SifreYardimcisi.ozetle(sifre, tuz),
+            tuz = tuz, rol = rol, otelId = if (rol.otelRolumu) otelId else null
         )
         return AuthSonuc.Basarili(yeni.copy(id = db.userDao().ekle(yeni)))
     }
@@ -94,7 +105,22 @@ class CarettaRepository(private val db: AppDatabase) {
             user = user, otel = otel, yuvaKayitToplam = kayitSayisi, durumDagilimi = dagilim,
             toplamPuan = db.kullaniciPuaniDao().toplam(userId), rozet = rozet, sonrakiRozet = sonraki,
             sonrakiRozeteKalan = sonraki?.let { maxOf(0, it.esikYuvaKaydi - kayitSayisi) },
-            uyumOrani = uyum, kanitGunSayisi = kanitGun, bugunKanitVarMi = bugunVar
+            uyumOrani = uyum, kanitGunSayisi = kanitGun, bugunKanitVarMi = bugunVar,
+            sonYuvaKaydi = db.yuvaKaydiDao().sonKayit(userId)
         )
+    }
+
+    // ---------- Otel yöneticisi paneli ----------
+    suspend fun yoneticiOzeti(otelId: Long): YoneticiOzeti? {
+        val otel = db.otelDao().getir(otelId) ?: return null
+        val kullanicilar = db.userDao().otelKullanicilari(otelId)
+        val bas = Tarih.gunOnce(UYUM_DONEMI_GUN - 1)
+        val calisanlar = kullanicilar.filter { it.rol == Rol.OTEL_CALISANI }
+            .map { CalisanSatiri(it, db.kapanisKanitiDao().kullaniciKanitSayisi(it.id, bas, Tarih.bugun())) }
+        // Otelin 7 km çevresindeki herkese ait yuva kayıtları
+        val bolgesel = db.yuvaKaydiDao().tumKayitlar()
+            .filter { haversineKm(otel.latitude, otel.longitude, it.latitude, it.longitude) <= 7.0 }
+            .take(10)
+        return YoneticiOzeti(otel, kullanicilar.size, calisanlar, bolgesel)
     }
 }

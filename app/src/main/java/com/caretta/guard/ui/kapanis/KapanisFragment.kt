@@ -1,17 +1,21 @@
 package com.caretta.guard.ui.kapanis
 
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.caretta.guard.R
 import com.caretta.guard.databinding.FragmentKapanisBinding
 import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.repo
+import com.caretta.guard.util.Tarih
 import kotlinx.coroutines.launch
 
-/** Faz 1 iskeleti: yalnızca uyum oranını gösterir. Fotoğraf yükleme Faz 2'de eklenecek. */
+/** Web'deki "Otel Kapanış Kanıtı Paneli": halka uyum göstergesi + bugünün durumu. */
 class KapanisFragment : Fragment() {
     private var _b: FragmentKapanisBinding? = null
     private val b get() = _b!!
@@ -24,15 +28,20 @@ class KapanisFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         viewLifecycleOwner.lifecycleScope.launch {
-            val ozet = repo.panelOzeti(oturum.kullaniciId) ?: return@launch
-            val otelli = ozet.otel != null && ozet.uyumOrani != null
-            b.icerik.visibility = if (otelli) View.VISIBLE else View.GONE
-            b.emptyState.visibility = if (otelli) View.GONE else View.VISIBLE
-            if (otelli) {
-                b.tvOtel.text = ozet.otel!!.ad
-                b.tvUyum.text = "%" + ozet.uyumOrani!!.toInt()
-                b.pbUyum.progress = ozet.uyumOrani.toInt()
-                b.tvDetay.text = "Son 30 günde ${ozet.kanitGunSayisi} gün kapanış kanıtı yüklendi"
+            val o = repo.panelOzeti(oturum.kullaniciId) ?: return@launch
+            val uyum = o.uyumOrani ?: return@launch
+            val renk = ContextCompat.getColor(requireContext(), if (uyum >= 90) R.color.basari else if (uyum >= 70) R.color.uyari else R.color.hata)
+            b.tvOtel.text = o.otel?.ad.orEmpty()
+            b.gauge.setProgressCompat(uyum.toInt(), true)
+            b.gauge.setIndicatorColor(renk)
+            b.tvGauge.text = "%" + uyum.toInt()
+            b.tvDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · 30 günde ${o.kanitGunSayisi} gün kanıt"
+            val yuklendi = o.bugunKanitVarMi == true
+            b.tvBugun.text = if (yuklendi) "✓ Bugün kanıt yüklendi" else "⚠ Bugün kanıt bekleniyor"
+            b.tvBugun.setTextColor(ContextCompat.getColor(requireContext(), if (yuklendi) R.color.beyaz else R.color.metin))
+            b.tvBugun.background = GradientDrawable().apply {
+                cornerRadius = 999f
+                setColor(ContextCompat.getColor(requireContext(), if (yuklendi) R.color.adacayi else R.color.mercan))
             }
         }
     }

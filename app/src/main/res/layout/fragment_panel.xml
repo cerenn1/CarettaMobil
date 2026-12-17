@@ -1,80 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent">
+    android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="16dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="16dp">
-        <TextView android:id="@+id/tvSelam" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-        <TextView android:id="@+id/tvRol" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp" />
+        android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_beyaz" android:elevation="6dp">
 
-        <!-- Otel uyum kartı: yalnızca otel rollerinde görünür -->
-        <com.google.android.material.card.MaterialCardView android:id="@+id/kartUyum"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp" android:visibility="gone">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Otel Uyum Oranı (30 gün)" android:textAppearance="?attr/textAppearanceTitleSmall" />
-                <TextView android:id="@+id/tvUyum" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceDisplaySmall" android:textColor="?attr/colorPrimary" />
-                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbUyum"
-                    android:layout_width="match_parent" android:layout_height="wrap_content" />
-                <TextView android:id="@+id/tvUyumAlt" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" />
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ana Panel" />
+        <TextView android:id="@+id/tvEmailEtiket" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/deniz" />
+
+        <!-- Hesabım (gökyüzü tonu) -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:padding="20dp" android:background="@drawable/bg_kart_gok" android:elevation="2dp">
+            <TextView style="@style/Yazi.KartBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hesabım" android:layout_marginBottom="10dp" />
+            <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="E-POSTA" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
+            <TextView android:id="@+id/tvEmail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:textSize="16sp" />
+            <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ROL" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
+            <TextView android:id="@+id/tvRol" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" />
+            <LinearLayout android:id="@+id/satirOtel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp" android:visibility="gone">
+                <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OTEL" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
+                <TextView android:id="@+id/tvOtel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginEnd="6dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yuva Kaydı" />
-                    <TextView android:id="@+id/tvYuvaSayisi" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="6dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Toplam Puan" />
-                    <TextView android:id="@+id/tvPuan" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Rozet" android:textAppearance="?attr/textAppearanceTitleSmall" />
-                <TextView android:id="@+id/tvRozet" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-                <TextView android:id="@+id/tvRozetHedef" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <!-- Puan ve Rozet (sıcak kumsal tonu, tıklanınca detay) -->
+        <LinearLayout android:id="@+id/kartPuan" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:orientation="vertical" android:padding="20dp"
+            android:background="@drawable/bg_kart_kum" android:elevation="2dp" android:clickable="true" android:focusable="true">
+            <TextView style="@style/Yazi.KartBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puan ve Rozet" />
+            <TextView android:id="@+id/tvPuan" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/tvRozet" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingHorizontal="14dp" android:paddingVertical="7dp" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/beyaz" android:visibility="gone" />
+            <TextView android:id="@+id/tvRozetYok" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
+            <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="12sp" android:text="Detay için dokun →" />
+        </LinearLayout>
 
-        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Yuva Durum Dağılımı" android:textAppearance="?attr/textAppearanceTitleSmall" />
-                <TextView android:id="@+id/tvAktif" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
-                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbAktif"
-                    android:layout_width="match_parent" android:layout_height="wrap_content" app:indicatorColor="@color/yaprak" />
-                <TextView android:id="@+id/tvCikis" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
-                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbCikis"
-                    android:layout_width="match_parent" android:layout_height="wrap_content" app:indicatorColor="@color/deniz_500" />
-                <TextView android:id="@+id/tvRisk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
-                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbRisk"
-                    android:layout_width="match_parent" android:layout_height="wrap_content" app:indicatorColor="@color/risk" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <!-- Uyum Durumu (turkuaz ton) - yalnızca otel çalışanı -->
+        <LinearLayout android:id="@+id/kartUyum" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:orientation="vertical" android:padding="20dp"
+            android:background="@drawable/bg_kart_turkuaz" android:elevation="2dp" android:visibility="gone">
+            <TextView style="@style/Yazi.KartBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Uyum Durumu" />
+            <TextView android:id="@+id/tvUyumOran" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="46sp" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbUyum"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="10dp"
+                app:trackThickness="14dp" app:trackCornerRadius="7dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp" app:trackColor="#E3EBE6"
+                xmlns:app="http://schemas.android.com/apk/res-auto" />
+            <TextView android:id="@+id/tvUyumDetay" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="12dp" />
+            <TextView android:id="@+id/tvBugun" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingHorizontal="14dp" android:paddingVertical="7dp" android:textSize="14sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Yuva Kayıtları (adaçayı tonu) -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:orientation="vertical" android:padding="20dp"
+            android:background="@drawable/bg_kart_adacayi" android:elevation="2dp">
+            <TextView style="@style/Yazi.KartBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yuva Kayıtları" />
+            <TextView android:id="@+id/tvYuvaSayi" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/tvYuvaDetay" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

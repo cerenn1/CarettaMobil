@@ -5,10 +5,13 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.caretta.guard.R
+import com.caretta.guard.data.model.YuvaDurumu
 import com.caretta.guard.data.model.YuvaKaydi
 import com.caretta.guard.databinding.ItemYuvaBinding
 import com.caretta.guard.util.Tarih
 
+/** Web'deki .yuva-card: durum rengine göre sol şerit, durum rozeti, mevsim rozeti, konum ve not. */
 class YuvaAdapter : ListAdapter<YuvaKaydi, YuvaAdapter.VH>(Fark) {
     class VH(val b: ItemYuvaBinding) : RecyclerView.ViewHolder(b.root)
 
@@ -16,11 +19,20 @@ class YuvaAdapter : ListAdapter<YuvaKaydi, YuvaAdapter.VH>(Fark) {
 
     override fun onBindViewHolder(h: VH, pos: Int) {
         val k = getItem(pos)
-        h.b.tvBaslik.text = k.bolge ?: "Bilinmeyen bölge"
+        h.b.kok.setBackgroundResource(when (k.durum) {
+            YuvaDurumu.AKTIF -> R.drawable.bg_yuva_aktif
+            YuvaDurumu.RISK_ALTINDA -> R.drawable.bg_yuva_risk
+            YuvaDurumu.CIKIS_YAPTI -> R.drawable.bg_yuva_cikis
+        })
+        h.b.tvDurum.text = k.durum.etiket.uppercase()
         h.b.tvTarih.text = Tarih.goster(k.tarih)
-        h.b.tvKonum.text = "%.4f, %.4f".format(k.latitude, k.longitude)
+        val sezonda = Tarih.sezondaMi(k.tarih)
+        h.b.tvMevsim.text = if (sezonda) "Yuvalama sezonu" else "Sezon dışı"
+        h.b.tvMevsim.setBackgroundResource(if (sezonda) R.drawable.bg_mevsim_sezonda else R.drawable.bg_mevsim_disi)
+        h.b.tvMevsim.setTextColor(h.itemView.context.getColor(if (sezonda) R.color.deniz else R.color.metin_soluk))
+        h.b.tvKonum.text = "📍 ${k.bolge ?: "Konum"} · %.4f, %.4f".format(k.latitude, k.longitude)
         h.b.tvNot.text = k.notlar.orEmpty()
-        h.b.chipDurum.text = k.durum.etiket
+        h.b.tvNot.visibility = if (k.notlar.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
     }
 
     private object Fark : DiffUtil.ItemCallback<YuvaKaydi>() {

@@ -35,9 +35,22 @@ object Tarih {
         return bicim.format(takvim.time)
     }
 
+    /** Web'deki Mevsim.hesapla ile aynı: Mayıs-Eylül yuvalama sezonu. */
+    fun sezondaMi(tarih: String): Boolean = tarih.substring(5, 7).toIntOrNull() in 5..9
+
     /** "2026-08-17" -> "17.08.2026" */
     fun goster(tarih: String): String {
         val p = tarih.split("-")
         return if (p.size == 3) "${p[2]}.${p[1]}.${p[0]}" else tarih
     }
+}
+
+/** İki koordinat arası mesafe (km) - web'deki 7 km'lik bölgesel kayıt filtresi için. */
+fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    val r = 6371.0
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val a = Math.sin(dLat / 2).let { it * it } +
+        Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2).let { it * it }
+    return 2 * r * Math.asin(Math.sqrt(a))
 }

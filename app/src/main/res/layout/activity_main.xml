@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fitsSystemWindows="true" android:orientation="vertical">
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+
+    <!-- Web'deki .hero > .navbar: logo solda, "Çıkış Yap" sağda -->
+    <LinearLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/bg_hero" android:paddingHorizontal="16dp" android:paddingVertical="10dp"
+        android:elevation="2dp">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_kaplumbaga" android:importantForAccessibility="no" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="8dp" android:text="CarettaGuard" android:textSize="18sp"
+            android:textStyle="bold" android:textColor="@color/lacivert" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnCikis" style="@style/Btn.Hero"
+            android:layout_width="wrap_content" android:layout_height="40dp" android:text="Çıkış Yap" />
+    </LinearLayout>
+
     <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/navHost"
-        android:name="androidx.navigation.fragment.NavHostFragment"
+        android:id="@+id/navHost" android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         app:defaultNavHost="true" app:navGraph="@navigation/nav_graph" />
+
+    <!-- Web'deki .alt-sekme: beyaz zemin, ince çizgi, aktif sekme deniz rengi -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        app:menu="@menu/bottom_nav" />
+        android:id="@+id/bottomNav" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/bg_sekme_cubugu" android:elevation="8dp"
+        app:menu="@menu/bottom_nav" app:labelVisibilityMode="labeled"
+        app:itemIconTint="@color/alt_sekme_renk" app:itemTextColor="@color/alt_sekme_renk"
+        app:itemTextAppearanceActive="@style/AltSekmeYazi" app:itemTextAppearanceInactive="@style/AltSekmeYazi"
+        app:itemActiveIndicatorStyle="@style/AltSekmeGosterge" />
 </LinearLayout>

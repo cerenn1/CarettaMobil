@@ -75,6 +75,24 @@ class CarettaRepository(private val db: AppDatabase) {
     // ---------- Yuva kayıtları ----------
     fun yuvaKayitlari(userId: Long): LiveData<List<YuvaKaydi>> = db.yuvaKaydiDao().kullaniciKayitlari(userId)
 
+    suspend fun yuvaGetir(id: Long): YuvaKaydi? = db.yuvaKaydiDao().getir(id)
+
+    /** id null ise yeni kayıt (+10 puan), değilse mevcut kaydı günceller (puan değişmez). */
+    suspend fun yuvaKaydet(
+        userId: Long, id: Long?, lat: Double, lon: Double, tarih: String,
+        durum: YuvaDurumu, notlar: String?
+    ) {
+        val bolge = Bolgeler.enYakinAdi(lat, lon) ?: "Özel konum"
+        val not = notlar?.trim()?.takeIf { it.isNotEmpty() }
+        if (id == null) {
+            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge))
+            db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
+        } else {
+            val eski = db.yuvaKaydiDao().getir(id) ?: return
+            db.yuvaKaydiDao().guncelle(eski.copy(latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge))
+        }
+    }
+
     // ---------- Otel uyum oranı: (kanıt yüklenen gün / dönemdeki gün) x 100 ----------
     suspend fun uyumOrani(otelId: Long): Pair<Double, Int> {
         val kanit = db.kapanisKanitiDao()

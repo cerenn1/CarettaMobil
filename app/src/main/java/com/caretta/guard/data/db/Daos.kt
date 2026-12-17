@@ -2,7 +2,9 @@ package com.caretta.guard.data.db
 
 import androidx.lifecycle.LiveData
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.Update
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.caretta.guard.data.model.*
@@ -31,6 +33,11 @@ data class DurumSayisi(val durum: YuvaDurumu, val adet: Int)
 @Dao
 interface YuvaKaydiDao {
     @Insert suspend fun ekle(kayit: YuvaKaydi): Long
+    @Update suspend fun guncelle(kayit: YuvaKaydi)
+    @Delete suspend fun sil(kayit: YuvaKaydi)
+    /** Silmeyi geri alırken aynı id ile kaydı yeniden yazar. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun geriYukle(kayit: YuvaKaydi)
+    @Query("SELECT * FROM yuva_kayitlari WHERE id = :id") suspend fun getir(id: Long): YuvaKaydi?
     @Query("SELECT * FROM yuva_kayitlari WHERE userId = :userId ORDER BY tarih DESC, id DESC")
     fun kullaniciKayitlari(userId: Long): LiveData<List<YuvaKaydi>>
     @Query("SELECT COUNT(*) FROM yuva_kayitlari WHERE userId = :userId")

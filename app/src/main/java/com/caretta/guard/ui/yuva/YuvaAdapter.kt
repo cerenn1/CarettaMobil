@@ -1,6 +1,7 @@
 package com.caretta.guard.ui.yuva
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -12,13 +13,15 @@ import com.caretta.guard.databinding.ItemYuvaBinding
 import com.caretta.guard.util.Tarih
 
 /** Web'deki .yuva-card: durum rengine göre sol şerit, durum rozeti, mevsim rozeti, konum ve not. */
-class YuvaAdapter : ListAdapter<YuvaKaydi, YuvaAdapter.VH>(Fark) {
+class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdapter<YuvaKaydi, YuvaAdapter.VH>(Fark) {
     class VH(val b: ItemYuvaBinding) : RecyclerView.ViewHolder(b.root)
 
     override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(ItemYuvaBinding.inflate(LayoutInflater.from(p.context), p, false))
 
     override fun onBindViewHolder(h: VH, pos: Int) {
         val k = getItem(pos)
+        h.b.kok.setOnClickListener(onTikla?.let { tikla -> View.OnClickListener { tikla(k) } })
+        h.b.kok.isClickable = onTikla != null
         h.b.vSerit.setBackgroundColor(h.itemView.context.getColor(when (k.durum) {
             YuvaDurumu.AKTIF -> R.color.turkuaz
             YuvaDurumu.RISK_ALTINDA -> R.color.mercan

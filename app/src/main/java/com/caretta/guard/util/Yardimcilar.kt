@@ -38,6 +38,12 @@ object Tarih {
     /** Web'deki Mevsim.hesapla ile aynı: Mayıs-Eylül yuvalama sezonu. */
     fun sezondaMi(tarih: String): Boolean = tarih.substring(5, 7).toIntOrNull() in 5..9
 
+    private val utcBicim get() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+
+    /** MaterialDatePicker UTC gece yarısı milisaniye verir. */
+    fun utcMilisToTarih(ms: Long): String = utcBicim.format(Date(ms))
+    fun tarihToUtcMilis(tarih: String): Long = utcBicim.parse(tarih)?.time ?: System.currentTimeMillis()
+
     /** "2026-08-17" -> "17.08.2026" */
     fun goster(tarih: String): String {
         val p = tarih.split("-")

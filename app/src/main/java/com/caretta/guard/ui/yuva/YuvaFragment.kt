@@ -22,11 +22,13 @@ class YuvaFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val adapter = YuvaAdapter()
+        val adapter = YuvaAdapter { YuvaFormSheet.duzenle(it.id).show(childFragmentManager, "yuva_form") }
         b.rvYuva.layoutManager = LinearLayoutManager(requireContext())
         b.rvYuva.adapter = adapter
+        b.fabEkle.setOnClickListener { YuvaFormSheet.yeni().show(childFragmentManager, "yuva_form") }
         vm.kayitlar.observe(viewLifecycleOwner) { liste ->
-            adapter.submitList(liste)
+            val buyudu = liste.size > adapter.itemCount
+            adapter.submitList(liste) { if (buyudu) b.rvYuva.scrollToPosition(0) }
             b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
             b.tvSayac.text = "${liste.size} kayıt"
         }

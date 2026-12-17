@@ -14,16 +14,7 @@ import kotlin.random.Random
 object SeedData {
     const val DEMO_SIFRE = "demo123"
 
-    private class BolgeNoktasi(val ad: String, val lat: Double, val lon: Double)
-
-    private val bolgeler = listOf(
-        BolgeNoktasi("Belek", 36.8620, 31.0550),
-        BolgeNoktasi("Side", 36.7670, 31.3900),
-        BolgeNoktasi("Kemer", 36.5980, 30.5600),
-        BolgeNoktasi("Kumluca-Adrasan", 36.3000, 30.5000),
-        BolgeNoktasi("Patara", 36.2600, 29.3100),
-        BolgeNoktasi("Dalyan-İztuzu", 36.7900, 28.6200)
-    )
+    private val bolgeler = Bolgeler.liste
 
     private val notlar = listOf(
         "Sabah devriyesinde iz tespit edildi, yuva işaretlendi.",

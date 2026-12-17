@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/beyaz">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/tvBaslik" style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Konum" />
+        <Spinner android:id="@+id/spBolge" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:orientation="vertical">
+                <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Enlem" android:textSize="13sp" />
+                <EditText android:id="@+id/etLat" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="numberDecimal|numberSigned" android:hint="36.8620" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical">
+                <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Boylam" android:textSize="13sp" />
+                <EditText android:id="@+id/etLon" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="numberDecimal|numberSigned" android:hint="31.0550" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Tarih" />
+        <EditText android:id="@+id/etTarih" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:focusable="false" android:clickable="true" android:inputType="none" android:hint="Tarih seç" android:drawableEnd="@android:drawable/ic_menu_my_calendar" />
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Durum" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/pillAktif" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginEnd="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="Aktif" android:textStyle="bold" android:textSize="13sp" />
+            <TextView android:id="@+id/pillCikis" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginHorizontal="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="Çıkış Yaptı" android:textStyle="bold" android:textSize="13sp" />
+            <TextView android:id="@+id/pillRisk" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="Risk Altında" android:textStyle="bold" android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Not" />
+        <EditText android:id="@+id/etNot" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="top" android:minLines="3" android:inputType="textMultiLine|textCapSentences" android:hint="Gözlem notu (opsiyonel)" />
+
+        <TextView android:id="@+id/tvMesaj" style="@style/Yazi.Mesaj" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnKaydet" style="@style/Btn.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+    </LinearLayout>
+</ScrollView>

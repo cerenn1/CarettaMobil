@@ -19,11 +19,11 @@ class YuvaAdapter : ListAdapter<YuvaKaydi, YuvaAdapter.VH>(Fark) {
 
     override fun onBindViewHolder(h: VH, pos: Int) {
         val k = getItem(pos)
-        h.b.kok.setBackgroundResource(when (k.durum) {
-            YuvaDurumu.AKTIF -> R.drawable.bg_yuva_aktif
-            YuvaDurumu.RISK_ALTINDA -> R.drawable.bg_yuva_risk
-            YuvaDurumu.CIKIS_YAPTI -> R.drawable.bg_yuva_cikis
-        })
+        h.b.vSerit.setBackgroundColor(h.itemView.context.getColor(when (k.durum) {
+            YuvaDurumu.AKTIF -> R.color.turkuaz
+            YuvaDurumu.RISK_ALTINDA -> R.color.mercan
+            YuvaDurumu.CIKIS_YAPTI -> R.color.adacayi
+        }))
         h.b.tvDurum.text = k.durum.etiket.uppercase()
         h.b.tvTarih.text = Tarih.goster(k.tarih)
         val sezonda = Tarih.sezondaMi(k.tarih)

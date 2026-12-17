@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Web'deki .yuva-card: tek parça yuvarlak kart + durum rengi sol şerit.
+     clipToOutline içeriği köşelere göre kırptığı için şerit ile kart arasında birleşme çizgisi kalmaz. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/kok" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp" android:orientation="vertical"
-    android:paddingStart="21dp" android:paddingEnd="16dp" android:paddingVertical="14dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <TextView android:id="@+id/tvDurum" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textSize="12sp" android:textStyle="bold" android:textColor="@color/deniz" android:letterSpacing="0.06" />
-        <TextView android:id="@+id/tvTarih" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-    </LinearLayout>
-    <TextView android:id="@+id/tvMevsim" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:paddingHorizontal="9dp" android:paddingVertical="2dp"
-        android:textSize="12sp" android:textStyle="bold" />
-    <TextView android:id="@+id/tvKonum" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:textSize="14sp" />
-    <TextView android:id="@+id/tvNot" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/metin_soluk" />
+    android:layout_marginBottom="10dp" android:background="@drawable/bg_yuva_kart"
+    android:clipToOutline="true" android:orientation="horizontal">
+        <View android:id="@+id/vSerit" android:layout_width="5dp" android:layout_height="match_parent" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="14dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:id="@+id/tvDurum" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:textSize="12sp" android:textStyle="bold" android:textColor="@color/deniz" android:letterSpacing="0.06" />
+                <TextView android:id="@+id/tvTarih" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <TextView android:id="@+id/tvMevsim" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:paddingHorizontal="9dp" android:paddingVertical="2dp"
+                android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvKonum" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:textSize="14sp" />
+            <TextView android:id="@+id/tvNot" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/metin_soluk" />
+        </LinearLayout>
 </LinearLayout>

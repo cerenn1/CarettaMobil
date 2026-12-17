@@ -67,7 +67,7 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 - [x] Uyum oranı hesabı ((kanıt günü / 30) × 100) ve web ile aynı renk eşikleri (≥90 / ≥70)
 
 ### 5.2 FAZ 2 — devam eden
-- [ ] Yuva kartı sol şeridindeki birleşme çizgisi düzeltmesi
+- [x] Yuva kartı sol şeridindeki birleşme çizgisi düzeltmesi
 - [ ] Yuva ekleme/düzenleme formu (Bottom Sheet) + puan (+10)
 - [ ] Kaydırarak silme (Swipe-to-delete) + Snackbar "Geri Al"
 - [ ] Kapanış kanıtı fotoğrafı: kamera/galeri, doğrulama, EXIF temizliği, bugün için tek kanıt, +5 puan
@@ -116,8 +116,9 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 | 2 | `feat(arayuz)` | Giriş/kayıt ekranları, alt menülü ana ekran iskeleti (MVVM + Navigation) |
 | 3 | `feat(tasarim)` | Web görsel kimliğinin birebir aktarımı, 3 rol arayüzü, 3 panel, yönetici paneli |
 | 4 | `docs(proje-durumu)` | Bu takip dosyası eklendi |
+| 5 | `fix(tasarim)` | Yuva kartı: şerit kartın yuvarlak köşelerine kırpıldı (clipToOutline), birleşme çizgisi giderildi |
 
 ## 8. Nerede kaldık?
 
-**Şu an:** Faz 2 başlıyor. Sıradaki adımlar sırayla: şerit düzeltmesi → yuva ekleme/düzenleme formu → kaydırarak silme + geri al →
+**Şu an:** Faz 2 başlıyor. Sıradaki adımlar sırayla: ~~şerit düzeltmesi~~ ✔ → yuva ekleme/düzenleme formu → kaydırarak silme + geri al →
 kapanış kanıtı fotoğrafı → arama/filtre/sıralama. Sonra: OSMDroid harita, PDF raporlar, liderlik, ekstra özellikler, koyu tema, TR/EN, README.

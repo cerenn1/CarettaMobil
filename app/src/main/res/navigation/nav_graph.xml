@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:startDestination="@id/panelFragment">
+    <fragment android:id="@+id/panelFragment" android:name="com.caretta.guard.ui.panel.PanelFragment" android:label="Panel" />
+    <fragment android:id="@+id/yuvaFragment" android:name="com.caretta.guard.ui.yuva.YuvaFragment" android:label="Yuvalar" />
+    <fragment android:id="@+id/kapanisFragment" android:name="com.caretta.guard.ui.kapanis.KapanisFragment" android:label="Kapanış" />
+    <fragment android:id="@+id/profilFragment" android:name="com.caretta.guard.ui.profil.ProfilFragment" android:label="Profil" />
+</navigation>

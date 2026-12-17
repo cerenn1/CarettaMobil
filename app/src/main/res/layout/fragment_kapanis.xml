@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+    <LinearLayout android:id="@+id/icerik" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:visibility="gone">
+        <TextView android:id="@+id/tvOtel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+        <TextView android:id="@+id/tvUyum" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceDisplayMedium" android:textColor="?attr/colorPrimary" />
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbUyum"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/tvDetay" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:text="📷 Fotoğraf yükleme bir sonraki aşamada (Faz 2) eklenecek." />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/emptyState" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:orientation="vertical" android:gravity="center" android:visibility="gone">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏨" android:textSize="48sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Bu bölüm otel hesapları içindir" android:textAppearance="?attr/textAppearanceTitleMedium" />
+    </LinearLayout>
+</FrameLayout>

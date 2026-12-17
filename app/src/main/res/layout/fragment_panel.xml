@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+        <TextView android:id="@+id/tvSelam" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+        <TextView android:id="@+id/tvRol" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Otel uyum kartı: yalnızca otel rollerinde görünür -->
+        <com.google.android.material.card.MaterialCardView android:id="@+id/kartUyum"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Otel Uyum Oranı (30 gün)" android:textAppearance="?attr/textAppearanceTitleSmall" />
+                <TextView android:id="@+id/tvUyum" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceDisplaySmall" android:textColor="?attr/colorPrimary" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbUyum"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <TextView android:id="@+id/tvUyumAlt" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginEnd="6dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yuva Kaydı" />
+                    <TextView android:id="@+id/tvYuvaSayisi" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="6dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Toplam Puan" />
+                    <TextView android:id="@+id/tvPuan" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Rozet" android:textAppearance="?attr/textAppearanceTitleSmall" />
+                <TextView android:id="@+id/tvRozet" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+                <TextView android:id="@+id/tvRozetHedef" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Yuva Durum Dağılımı" android:textAppearance="?attr/textAppearanceTitleSmall" />
+                <TextView android:id="@+id/tvAktif" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbAktif"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" app:indicatorColor="@color/yaprak" />
+                <TextView android:id="@+id/tvCikis" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbCikis"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" app:indicatorColor="@color/deniz_500" />
+                <TextView android:id="@+id/tvRisk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbRisk"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" app:indicatorColor="@color/risk" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>

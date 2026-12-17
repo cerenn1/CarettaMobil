@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        app:title="Hesap Oluştur" app:navigationIcon="@android:drawable/ic_menu_close_clear_cancel" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="24dp">
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilAd"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ad Soyad">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etAd"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilEmail"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:hint="E-posta">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etEmail"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilSifre"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:hint="Şifre (en az 6 karakter)" app:endIconMode="password_toggle">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etSifre"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:text="Hesap türü"
+                android:textAppearance="?attr/textAppearanceTitleSmall" />
+            <RadioGroup android:id="@+id/rgRol" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <RadioButton android:id="@+id/rbGonullu" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:checked="true" android:text="Gönüllü / Gözlemci" />
+                <RadioButton android:id="@+id/rbCalisan" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Otel Çalışanı" />
+                <RadioButton android:id="@+id/rbYonetici" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Otel Yöneticisi" />
+            </RadioGroup>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilDavet"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:hint="Otel davet kodu" android:visibility="gone"
+                app:helperText="Demo kodlar: BELEK2026, SIDE2026X, KEMER2026">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etDavet"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnKayit"
+                android:layout_width="match_parent" android:layout_height="56dp"
+                android:layout_marginTop="24dp" android:text="Kayıt Ol" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

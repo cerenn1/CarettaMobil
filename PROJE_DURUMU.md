@@ -69,7 +69,7 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 ### 5.2 FAZ 2 — devam eden
 - [x] Yuva kartı sol şeridindeki birleşme çizgisi düzeltmesi
 - [x] Yuva ekleme/düzenleme formu (Bottom Sheet: hızlı bölge konumu, tarih seçici, durum, not) + puan (+10). Haritadan konum seçimi OSMDroid ile gelecek
-- [ ] Kaydırarak silme (Swipe-to-delete) + Snackbar "Geri Al"
+- [x] Kaydırarak silme (Swipe-to-delete, kırmızı arka plan) + Snackbar "Geri Al" (silinince -10, geri alınca +10 puan)
 - [ ] Kapanış kanıtı fotoğrafı: kamera/galeri, doğrulama, EXIF temizliği, bugün için tek kanıt, +5 puan
 - [ ] Kayıtlarım: anlık arama, durum filtresi, sıralama
 
@@ -118,8 +118,9 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 | 4 | `docs(proje-durumu)` | Bu takip dosyası eklendi |
 | 5 | `fix(tasarim)` | Yuva kartı: şerit kartın yuvarlak köşelerine kırpıldı (clipToOutline), birleşme çizgisi giderildi |
 | 6 | `feat(yuva-takip)` | Yuva ekleme/düzenleme formu (Bottom Sheet), doğrulama, +10 puan, kart dokununca düzenle |
+| 7 | `feat(yuva-takip)` | Kaydırarak silme + Snackbar "Geri Al" (puan iadesiyle) |
 
 ## 8. Nerede kaldık?
 
-**Şu an:** Faz 2 başlıyor. Sıradaki adımlar sırayla: ~~şerit düzeltmesi~~ ✔ → ~~yuva ekleme/düzenleme formu~~ ✔ → kaydırarak silme + geri al →
+**Şu an:** Faz 2 başlıyor. Sıradaki adımlar sırayla: ~~şerit düzeltmesi~~ ✔ → ~~yuva ekleme/düzenleme formu~~ ✔ → ~~kaydırarak silme + geri al~~ ✔ →
 kapanış kanıtı fotoğrafı → arama/filtre/sıralama. Sonra: OSMDroid harita, PDF raporlar, liderlik, ekstra özellikler, koyu tema, TR/EN, README.

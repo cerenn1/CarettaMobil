@@ -93,6 +93,18 @@ class CarettaRepository(private val db: AppDatabase) {
         }
     }
 
+    /** Kaydı siler ve kazandırdığı puanı geri alır (rozet kayıt sayısından hesaplandığı için otomatik düşer). */
+    suspend fun yuvaSil(k: YuvaKaydi) {
+        db.yuvaKaydiDao().sil(k)
+        db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = k.userId, puan = -10, sebep = "YUVA_KAYDI_SILINDI"))
+    }
+
+    /** "Geri Al": aynı id ile kaydı yeniden yazar ve puanı iade eder. */
+    suspend fun yuvaGeriAl(k: YuvaKaydi) {
+        db.yuvaKaydiDao().geriYukle(k)
+        db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = k.userId, puan = 10, sebep = "YUVA_KAYDI_GERI_ALINDI"))
+    }
+
     // ---------- Otel uyum oranı: (kanıt yüklenen gün / dönemdeki gün) x 100 ----------
     suspend fun uyumOrani(otelId: Long): Pair<Double, Int> {
         val kanit = db.kapanisKanitiDao()

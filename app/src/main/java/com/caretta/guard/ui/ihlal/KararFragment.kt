@@ -22,6 +22,7 @@ class KararFragment : Fragment() {
     private val b get() = _b!!
     private var liste: List<IhlalBildirimi> = emptyList()
     private lateinit var adapter: IhlalAdapter
+    private var otelId: Long? = null
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = FragmentKararBinding.inflate(i, c, false)
@@ -36,6 +37,7 @@ class KararFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val user = repo.kullaniciGetir(oturum.kullaniciId) ?: return@launch
             val otel = user.otelId?.let { repo.otelGetir(it) } ?: return@launch
+            otelId = otel.id
             b.tvOtelAdi.text = "${otel.ad} · ${otel.bolge}"
             repo.otelIhlalleri(otel.id).observe(viewLifecycleOwner) { liste = it; yenile() }
             // SLA sayaçları canlı kalsın: dakikada bir kartlar ve sayaçlar yeniden çizilir.
@@ -57,6 +59,15 @@ class KararFragment : Fragment() {
         b.tvBekleyen.text = bekleyen.size.toString()
         b.tvAsilan.text = bekleyen.count { SlaHesaplayici.asildiMi(it.olusturulma, it.oncelik, simdi) }.toString()
         b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
+        analizGuncelle()
+    }
+
+    private fun analizGuncelle() {
+        val id = otelId ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ozet = repo.kararDestekOzeti(id)
+            if (_b != null) KararDestekCizici.ciz(b.kutuAnaliz, ozet)
+        }
     }
 
     override fun onDestroyView() { super.onDestroyView(); _b = null }

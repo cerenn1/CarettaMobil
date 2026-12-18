@@ -84,7 +84,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] **Yönetici karar ekranı:** bildirimler önceliğe göre sıralı; her kartta öncelik rozeti ve **SLA geri sayımı**
 - [x] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç); kartlarda geri sayım dakikada bir tazelenir
 - [x] **Karar seçenekleri:** Geçici Kapatma · Kalıcı Önlem / Bakım Talebi · Gerekçeli Red (gerekçe zorunlu, en az 10 karakter). Karar zamanı kaydedilir → gerçekleşen müdahale süresi hesaplanır
-- [ ] **Karar destek özeti (yönetici):** kategori dağılımı, sık ihlal saatleri (saat dilimi çubukları), ortalama müdahale süresi, SLA'ya uyum oranı, bekleyen/aşılan sayısı
+- [x] **Karar destek özeti (yönetici):** kategori dağılımı, sık ihlal saatleri (saat dilimi çubukları), ortalama müdahale süresi, SLA'ya uyum oranı, bekleyen/aşılan sayısı
 - Not: alt menü artık role göre ayrı menü dosyalarından kurulur (`menu_kullanici/calisan/yonetici`; Material en fazla 5 öğe kabul eder). Yöneticide: Ana Sayfa · Kayıtlarım · Harita · Kararlar · Yönetim.
 - Not: veritabanı sürümü 1→2'ye çıkıyor (yeni tablo); geliştirme aşamasında şema değişince yerel veri sıfırlanıp demo veri yeniden yüklenir.
 
@@ -144,8 +144,11 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 14 | `feat(karar-destek)` | Veri katmanı: `ihlal_bildirimleri` tablosu (DB v2), DAO, bildirim/karar/analiz repository işlevleri, demo ihlal verisi (Belek 16, diğerleri 5) |
 | 15 | `feat(karar-destek)` | Gözlemci "İhlal Bildir" ekranı: kategori/saat/tarih, canlı risk skoru önizlemesi, öncelik rozetli bildirim kartları |
 | 16 | `feat(karar-destek)` | Yönetici "Kararlar" sekmesi: öncelik+SLA sıralı liste, süre aşımı uyarısı, karar penceresi (3 karar, gerekçeli red doğrulaması); alt menü role göre ayrıldı |
+| 17 | `feat(karar-destek)` | Yönetici karar destek özeti: ortalama müdahale süresi, SLA uyumu, kategori/saat/karar çubukları, kural tabanlı öneri |
 
 ## 8. Nerede kaldık?
 
-**Şu an:** Faz 2 tamamlandı. Sıradaki adımlar sırayla: ~~şerit düzeltmesi~~ ✔ → ~~yuva ekleme/düzenleme formu~~ ✔ → ~~kaydırarak silme + geri al~~ ✔ → ~~kapanış kanıtı fotoğrafı~~ ✔ → ~~arama/filtre/sıralama~~ ✔ (Faz 2 bitti) →
-Sonra: OSMDroid harita, PDF raporlar, liderlik, ekstra özellikler, koyu tema, TR/EN, README.
+**Şu an (18 Aralık 2026 akşamı):** Faz 2 ✔ · Harita sekmesi ✔ (kayıtlar işaretçi olarak) · **Faz 2.5 Karar Destek ve Aksiyon Sistemi ✔** (risk skoru, İhlal Bildir, yönetici Kararlar, SLA, karar seçenekleri, analiz özeti).
+Sıradaki adımlar: haritadan konum seçme (+5 puan, yuva formuna) → yuva kaydına opsiyonel fotoğraf → PDF uyum raporu ve katkı sertifikası → puan detayı + liderlik tablosu →
+"Etkimiz / Kapsam Alanımız" → demo koltuk satın alma + çalışan aktif/pasif → kayıt ekranında otel listesi → koyu tema + TR/EN → bölgesel karşılaştırma, risk uyarı kartı, sezon geri sayımı, rapor paylaşımı, dashboard grafikleri → README + son kontroller.
+Karar destek tarafında ileride: bildirim fotoğrafı eklemek, SLA aşımında yerel bildirim, ihlal bildirimlerini haritada göstermek.

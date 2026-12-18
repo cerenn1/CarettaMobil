@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yatay çubuk satırı: etiket · orantılı çubuk · sayı. Çubuk, iki View'in ağırlığı (değer / kalan) ile çizilir. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+    android:gravity="center_vertical" android:orientation="horizontal">
+    <TextView android:id="@+id/tvAd" android:layout_width="118dp" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/metin" />
+    <LinearLayout android:id="@+id/kutuCubuk" android:layout_width="0dp" android:layout_height="12dp" android:layout_weight="1"
+        android:background="@drawable/bg_cubuk_arka" android:orientation="horizontal">
+        <View android:id="@+id/vDolu" android:layout_width="0dp" android:layout_height="match_parent" android:background="@drawable/bg_cubuk_dolu" />
+        <View android:id="@+id/vBos" android:layout_width="0dp" android:layout_height="match_parent" />
+    </LinearLayout>
+    <TextView android:id="@+id/tvSayi" android:layout_width="32dp" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/lacivert" />
+</LinearLayout>

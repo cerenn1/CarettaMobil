@@ -140,6 +140,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 11 | `feat(harita)` | Harita sekmesi: kayıtlar duruma göre renkli işaretçi, balon, kayıtlara otomatik yakınlaşma |
 | 12 | `docs(proje-durumu)` | Faz 2.5: Karar Destek ve Aksiyon Sistemi planı (risk skoru, SLA, karar seçenekleri, analiz) |
 | 13 | `feat(karar-destek)` | Risk skoru (kategori+saat+tekrar), öncelik, SLA hesaplayıcıları ve birim testleri |
+| 14 | `feat(karar-destek)` | Veri katmanı: `ihlal_bildirimleri` tablosu (DB v2), DAO, bildirim/karar/analiz repository işlevleri, demo ihlal verisi (Belek 16, diğerleri 5) |
 
 ## 8. Nerede kaldık?
 

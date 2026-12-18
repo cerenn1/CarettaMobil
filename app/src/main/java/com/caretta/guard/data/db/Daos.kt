@@ -78,3 +78,26 @@ interface KullaniciPuaniDao {
     )
     suspend fun siralama(): List<SiralamaSatirHam>
 }
+
+@Dao
+interface IhlalBildirimiDao {
+    @Insert suspend fun ekle(b: IhlalBildirimi): Long
+    @Query("SELECT * FROM ihlal_bildirimleri WHERE id = :id") suspend fun getir(id: Long): IhlalBildirimi?
+
+    /** Yönetici ekranı: bekleyenler önce, sonra en yeni. Önceliğe göre sıralama ViewModel'de yapılır. */
+    @Query("SELECT * FROM ihlal_bildirimleri WHERE otelId = :otelId ORDER BY olusturulma DESC")
+    fun otelBildirimleri(otelId: Long): LiveData<List<IhlalBildirimi>>
+
+    @Query("SELECT * FROM ihlal_bildirimleri WHERE bildirenId = :userId ORDER BY olusturulma DESC")
+    fun bildirenBildirimleri(userId: Long): LiveData<List<IhlalBildirimi>>
+
+    @Query("SELECT * FROM ihlal_bildirimleri WHERE otelId = :otelId") suspend fun otelTumu(otelId: Long): List<IhlalBildirimi>
+
+    /** Tekrar sıklığı: aynı otel + kategoride [baslangic, bitis) aralığındaki bildirim sayısı. */
+    @Query("SELECT COUNT(*) FROM ihlal_bildirimleri WHERE otelId = :otelId AND kategori = :kategori AND olusturulma >= :baslangic AND olusturulma < :bitis")
+    suspend fun tekrarSayisi(otelId: Long, kategori: IhlalKategorisi, baslangic: Long, bitis: Long): Int
+
+    /** Yalnızca hâlâ bekleyen bildirime karar yazar; zaten karara bağlandıysa 0 satır etkilenir. */
+    @Query("UPDATE ihlal_bildirimleri SET durum = 'KARARLANDI', karar = :karar, kararGerekcesi = :gerekce, kararVerenId = :verenId, kararZamani = :zaman WHERE id = :id AND durum = 'BEKLIYOR'")
+    suspend fun kararVer(id: Long, karar: Karar, gerekce: String?, verenId: Long, zaman: Long): Int
+}

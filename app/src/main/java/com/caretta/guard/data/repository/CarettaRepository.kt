@@ -3,6 +3,8 @@ package com.caretta.guard.data.repository
 import androidx.lifecycle.LiveData
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
+import com.caretta.guard.domain.RiskHesaplayici
+import com.caretta.guard.domain.SlaHesaplayici
 import com.caretta.guard.util.SifreYardimcisi
 import com.caretta.guard.util.Tarih
 import com.caretta.guard.util.haversineKm
@@ -35,6 +37,18 @@ data class YoneticiOzeti(
     val kullanilanKoltuk: Int,
     val calisanlar: List<CalisanSatiri>,
     val bolgeselKayitlar: List<YuvaKaydi>
+)
+
+/** Yöneticinin karar vermesini destekleyen kısa analiz (tek otel). */
+data class KararDestekOzeti(
+    val toplam: Int,
+    val bekleyen: Int,
+    val slaAsilan: Int,                 // hâlâ bekleyip süresi dolanlar
+    val kategoriDagilimi: List<Pair<IhlalKategorisi, Int>>,   // çoktan aza
+    val saatDilimleri: List<Pair<String, Int>>,                // 4'er saatlik 6 dilim, sabit sırada
+    val ortalamaMudahaleMs: Long?,     // karara bağlananların ortalaması; yoksa null
+    val slaUyumOrani: Int?,            // karara bağlananların yüzde kaçı SLA içinde; yoksa null
+    val kararDagilimi: List<Pair<Karar, Int>>
 )
 
 class CarettaRepository(private val db: AppDatabase) {
@@ -163,5 +177,54 @@ class CarettaRepository(private val db: AppDatabase) {
             .filter { haversineKm(otel.latitude, otel.longitude, it.latitude, it.longitude) <= 7.0 }
             .take(10)
         return YoneticiOzeti(otel, kullanicilar.size, calisanlar, bolgesel)
+    }
+
+    // ---------- Karar destek: ihlal bildirimi, risk skoru, yönetici kararı ----------
+    private fun tekrarBaslangici(simdi: Long) = simdi - RiskHesaplayici.TEKRAR_PENCERESI_GUN * 24L * 3_600_000L
+
+    /** Formdaki canlı önizleme: bildirim henüz kaydedilmeden skor ve öncelik. */
+    suspend fun ihlalOnizleme(otelId: Long, kategori: IhlalKategorisi, saat: Int): RiskHesaplayici.Sonuc {
+        val simdi = System.currentTimeMillis()
+        val tekrar = db.ihlalBildirimiDao().tekrarSayisi(otelId, kategori, tekrarBaslangici(simdi), simdi + 1)
+        return RiskHesaplayici.hesapla(kategori, saat, tekrar)
+    }
+
+    suspend fun ihlalBildir(bildirenId: Long, otelId: Long, kategori: IhlalKategorisi, olayTarihi: String, olaySaati: Int, notlar: String?): IhlalBildirimi {
+        val simdi = System.currentTimeMillis()
+        val sonuc = ihlalOnizleme(otelId, kategori, olaySaati)
+        val b = IhlalBildirimi(
+            bildirenId = bildirenId, otelId = otelId, kategori = kategori, olayTarihi = olayTarihi, olaySaati = olaySaati,
+            notlar = notlar?.trim()?.takeIf { it.isNotEmpty() }, riskSkoru = sonuc.skor, oncelik = sonuc.oncelik, olusturulma = simdi
+        )
+        return b.copy(id = db.ihlalBildirimiDao().ekle(b))
+    }
+
+    fun otelIhlalleri(otelId: Long): LiveData<List<IhlalBildirimi>> = db.ihlalBildirimiDao().otelBildirimleri(otelId)
+    fun benimIhlallerim(userId: Long): LiveData<List<IhlalBildirimi>> = db.ihlalBildirimiDao().bildirenBildirimleri(userId)
+
+    /** Karar verir. Gerekçeli Red'de gerekçe (en az 10 karakter) zorunludur. Hata mesajı döner; null = başarılı. */
+    suspend fun ihlalKararVer(id: Long, karar: Karar, gerekce: String?, verenId: Long): String? {
+        val g = gerekce?.trim().orEmpty()
+        if (karar.gerekceZorunlu && g.length < 10) return "Gerekçeli red için en az 10 karakterlik bir gerekçe yazmalısın."
+        val etkilenen = db.ihlalBildirimiDao().kararVer(id, karar, g.takeIf { it.isNotEmpty() }, verenId, System.currentTimeMillis())
+        return if (etkilenen == 0) "Bu bildirim zaten karara bağlanmış." else null
+    }
+
+    suspend fun kararDestekOzeti(otelId: Long, simdi: Long = System.currentTimeMillis()): KararDestekOzeti {
+        val hepsi = db.ihlalBildirimiDao().otelTumu(otelId)
+        val bekleyenler = hepsi.filter { it.durum == IhlalDurumu.BEKLIYOR }
+        val kararlar = hepsi.filter { it.durum == IhlalDurumu.KARARLANDI && it.kararZamani != null }
+        val bantlar = listOf("00–04", "04–08", "08–12", "12–16", "16–20", "20–24")
+        return KararDestekOzeti(
+            toplam = hepsi.size,
+            bekleyen = bekleyenler.size,
+            slaAsilan = bekleyenler.count { SlaHesaplayici.asildiMi(it.olusturulma, it.oncelik, simdi) },
+            kategoriDagilimi = hepsi.groupingBy { it.kategori }.eachCount().toList().sortedByDescending { it.second },
+            saatDilimleri = bantlar.mapIndexed { i, ad -> ad to hepsi.count { it.olaySaati / 4 == i } },
+            ortalamaMudahaleMs = kararlar.takeIf { it.isNotEmpty() }?.map { it.kararZamani!! - it.olusturulma }?.average()?.toLong(),
+            slaUyumOrani = kararlar.takeIf { it.isNotEmpty() }
+                ?.let { k -> k.count { SlaHesaplayici.slaIcindeMi(it.olusturulma, it.oncelik, it.kararZamani!!) } * 100 / k.size },
+            kararDagilimi = kararlar.groupingBy { it.karar!! }.eachCount().toList().sortedByDescending { it.second }
+        )
     }
 }

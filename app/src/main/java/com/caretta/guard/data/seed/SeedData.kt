@@ -4,6 +4,7 @@ import com.caretta.guard.data.db.AppDatabase
 import com.caretta.guard.data.model.*
 import com.caretta.guard.util.SifreYardimcisi
 import com.caretta.guard.util.Tarih
+import com.caretta.guard.domain.RiskHesaplayici
 import kotlin.random.Random
 
 /**
@@ -25,6 +26,14 @@ object SeedData {
         "Gece yürüyüşü sırasında plajda ışık ihlali gözlendi.",
         "Yuva sağlam, sıcaklık takibi için işaret bırakıldı.",
         "Köpek izleri görüldü, yuva çevresi kontrol edildi."
+    )
+
+    private val ihlalNotlari = mapOf(
+        IhlalKategorisi.YUVA_YAKINI_RAHATSIZLIK to "Yuva işaretinin birkaç metre yakınında grup halinde yürüyüş yapılıyordu.",
+        IhlalKategorisi.GECE_ISIK_IHLALI to "Sahile bakan balkon ve havuz ışıkları gece boyunca açık kaldı.",
+        IhlalKategorisi.YASAK_SAAT_SAHIL_GIRISI to "Yasak saatte plaja misafir girişi gözlendi.",
+        IhlalKategorisi.EKIPMAN_SEZLONG to "Şezlong ve şemsiyeler gece kumsalda bırakılmış.",
+        IhlalKategorisi.COP_ATIK to "Kumsalda plastik atık ve yiyecek artıkları var."
     )
 
     suspend fun yukle(db: AppDatabase) {
@@ -63,7 +72,45 @@ object SeedData {
             otel to kullanici("calisan@$slug.com", "${otel.ad} Çalışanı", Rol.OTEL_CALISANI, otel)
         }
         // Belek için ayrıca bir yönetici hesabı (yönetici ekranını göstermek için).
-        kullanici("yonetici@belek.com", "Belek Yöneticisi", Rol.OTEL_YONETICISI, oteller[0])
+        val belekYonetici = kullanici("yonetici@belek.com", "Belek Yöneticisi", Rol.OTEL_YONETICISI, oteller[0])
+
+        // --- İhlal bildirimleri: Belek zengin (yönetici demosu), diğer oteller az. Bir kısmı karara bağlı, bir kısmı bekliyor
+        //     (bekleyenlerin bir bölümünün SLA süresi dolmuş olsun diye kimi bildirimler saatler önce açıldı). ---
+        val ri = Random(7) // ayrı tohum: bu blok önceki demo verisini (yuva/kanıt) değiştirmesin
+        val simdi = System.currentTimeMillis()
+        val saatMs = 3_600_000L
+        val geceSaatleri = listOf(0, 1, 2, 3, 4, 21, 22, 23, 1, 2, 22, 23, 3, 20, 5, 6, 14, 10)
+        oteller.forEachIndexed { oi, otel ->
+            val adet = if (oi == 0) 16 else 5
+            // Eskiden yeniye üret ki "tekrar sıklığı" doğal şekilde birikebilsin.
+            val saatOnce = (0 until adet).map { j ->
+                val bekleyenMi = j >= adet - (if (oi == 0) 6 else 2)
+                if (bekleyenMi) 2L + ri.nextInt(60) else 72L + ri.nextInt(24 * 18)
+            }.sortedDescending()
+            saatOnce.forEachIndexed { j, onceSaat ->
+                val bekleyenMi = j >= adet - (if (oi == 0) 6 else 2)
+                val kat = IhlalKategorisi.entries[ri.nextInt(IhlalKategorisi.entries.size)]
+                val saat = geceSaatleri[ri.nextInt(geceSaatleri.size)]
+                val olusturulma = simdi - onceSaat * saatMs
+                val tekrar = db.ihlalBildirimiDao().tekrarSayisi(otel.id, kat, olusturulma - 14 * 24 * saatMs, olusturulma)
+                val sonuc = RiskHesaplayici.hesapla(kat, saat, tekrar)
+                var b = IhlalBildirimi(
+                    bildirenId = gonulluler[ri.nextInt(gonulluler.size)], otelId = otel.id, kategori = kat,
+                    olayTarihi = Tarih.gunOnce((onceSaat / 24).toInt()), olaySaati = saat, notlar = ihlalNotlari[kat],
+                    riskSkoru = sonuc.skor, oncelik = sonuc.oncelik, olusturulma = olusturulma
+                )
+                if (!bekleyenMi) {
+                    val karar = when (ri.nextInt(10)) { in 0..3 -> Karar.GECICI_KAPATMA; in 4..7 -> Karar.KALICI_ONLEM_BAKIM; else -> Karar.GEREKCELI_RED }
+                    // Müdahale süresi SLA'nın %15–%170'i: bir kısmı süresinde, bir kısmı süre aşımıyla çözülür.
+                    val sureMs = (sonuc.oncelik.slaSaat * saatMs * (0.15 + ri.nextDouble() * 1.55)).toLong()
+                    b = b.copy(
+                        durum = IhlalDurumu.KARARLANDI, karar = karar, kararVerenId = belekYonetici, kararZamani = olusturulma + sureMs,
+                        kararGerekcesi = if (karar == Karar.GEREKCELI_RED) "Yerinde kontrol yapıldı, ihlal doğrulanamadı." else null
+                    )
+                }
+                db.ihlalBildirimiDao().ekle(b)
+            }
+        }
 
         // --- Yuva kayıtları: demo kullanıcıya 12 (Bronz rozet), diğerlerine 2-9 ---
         suspend fun yuvaKaydiEkle(userId: Long, gunOnce: Int) {

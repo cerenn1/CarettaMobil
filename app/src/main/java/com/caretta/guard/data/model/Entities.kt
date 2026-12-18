@@ -81,3 +81,34 @@ data class KullaniciPuani(
     val sebep: String,
     val olusturulma: Long = System.currentTimeMillis()
 )
+
+/**
+ * Vatandaş/gözlemcinin bildirdiği ihlal. Risk skoru ve öncelik bildirim anında hesaplanıp saklanır
+ * (sonradan kuralların değişmesi eski kararların gerekçesini bozmasın diye). Yönetici karar verince
+ * karar/gerekçe/zaman alanları dolar; karar zamanı − oluşturulma = gerçekleşen müdahale süresidir.
+ */
+@Entity(
+    tableName = "ihlal_bildirimleri",
+    indices = [Index("otelId"), Index("bildirenId"), Index("olusturulma")],
+    foreignKeys = [
+        ForeignKey(Otel::class, ["id"], ["otelId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(User::class, ["id"], ["bildirenId"], onDelete = ForeignKey.CASCADE)
+    ]
+)
+data class IhlalBildirimi(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bildirenId: Long,
+    val otelId: Long,
+    val kategori: IhlalKategorisi,
+    val olayTarihi: String,
+    val olaySaati: Int,
+    val notlar: String? = null,
+    val riskSkoru: Int,
+    val oncelik: Oncelik,
+    val durum: IhlalDurumu = IhlalDurumu.BEKLIYOR,
+    val karar: Karar? = null,
+    val kararGerekcesi: String? = null,
+    val kararVerenId: Long? = null,
+    val kararZamani: Long? = null,
+    val olusturulma: Long = System.currentTimeMillis()
+)

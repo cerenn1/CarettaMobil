@@ -7,8 +7,8 @@ import androidx.room.RoomDatabase
 import com.caretta.guard.data.model.*
 
 @Database(
-    entities = [Otel::class, User::class, YuvaKaydi::class, KapanisKaniti::class, KullaniciPuani::class],
-    version = 1,
+    entities = [Otel::class, User::class, YuvaKaydi::class, KapanisKaniti::class, KullaniciPuani::class, IhlalBildirimi::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -17,6 +17,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun yuvaKaydiDao(): YuvaKaydiDao
     abstract fun kapanisKanitiDao(): KapanisKanitiDao
     abstract fun kullaniciPuaniDao(): KullaniciPuaniDao
+    abstract fun ihlalBildirimiDao(): IhlalBildirimiDao
 
     companion object {
         @Volatile private var instance: AppDatabase? = null
@@ -24,7 +25,10 @@ abstract class AppDatabase : RoomDatabase() {
         fun getir(context: Context): AppDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(
                 context.applicationContext, AppDatabase::class.java, "caretta_guard.db"
-            ).build().also { instance = it }
+            )
+                // Geliştirme aşaması: şema değişince yerel veri silinip demo veri yeniden yüklenir (bkz. PROJE_DURUMU.md 5.2b).
+                .fallbackToDestructiveMigration(true)
+                .build().also { instance = it }
         }
     }
 }

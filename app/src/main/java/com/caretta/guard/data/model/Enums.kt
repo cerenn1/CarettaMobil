@@ -37,3 +37,29 @@ enum class Rozet(val etiket: String, val esikYuvaKaydi: Int) {
         }
     }
 }
+
+/** İhlal bildirimi kategorileri; `agirlik` risk skorundaki kategori puanıdır (en çok 40). */
+enum class IhlalKategorisi(val etiket: String, val agirlik: Int) {
+    YUVA_YAKINI_RAHATSIZLIK("Yuva yakını rahatsızlık", 40),
+    GECE_ISIK_IHLALI("Gece ışık ihlali", 35),
+    YASAK_SAAT_SAHIL_GIRISI("Yasak saatte sahil girişi", 30),
+    EKIPMAN_SEZLONG("Sahilde ekipman / şezlong", 20),
+    COP_ATIK("Çöp / atık", 15)
+}
+
+/** Risk skorundan türetilen öncelik; `slaSaat` o önceliğin müdahale süresidir. */
+enum class Oncelik(val etiket: String, val slaSaat: Int) {
+    DUSUK("Düşük", 72),
+    ORTA("Orta", 24),
+    YUKSEK("Yüksek", 12),
+    KRITIK("Kritik", 4)
+}
+
+enum class IhlalDurumu(val etiket: String) { BEKLIYOR("Bekliyor"), KARARLANDI("Karara bağlandı") }
+
+/** Yöneticinin bir ihlal için verebileceği kararlar. */
+enum class Karar(val etiket: String, val gerekceZorunlu: Boolean) {
+    GECICI_KAPATMA("Geçici Kapatma", false),
+    KALICI_ONLEM_BAKIM("Kalıcı Önlem / Bakım Talebi", false),
+    GEREKCELI_RED("Gerekçeli Red", true)
+}

@@ -79,10 +79,10 @@ Hoca: uygulama yalnızca bir bildirim/form uygulaması kalmamalı, **Karar Deste
 **Alan modeli:** `IhlalBildirimi` (kategori, olay zamanı/saati, otel, not, risk skoru, öncelik, durum, karar, gerekçe, karar zamanı).
 Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipman/şezlong · Yuva yakını rahatsızlık · Çöp/atık.
 
-- [ ] **Risk skoru (0–100)** — saf, test edilebilir fonksiyon. Üç bileşen: *kategori ağırlığı* (en çok 40), *saat aralığı* (20:00–08:00 yasak aralığında; gece 00–05 en yüksek, en çok 30), *tekrar sıklığı* (aynı otel + aynı kategori, son 14 günde; en çok 30). Öncelik: 0–29 Düşük · 30–54 Orta · 55–79 Yüksek · 80+ Kritik. Birim testleri yazılacak.
+- [x] **Risk skoru (0–100)** — saf, test edilebilir fonksiyon. Üç bileşen: *kategori ağırlığı* (en çok 40), *saat aralığı* (20:00–08:00 yasak aralığında; gece 00–05 en yüksek, en çok 30), *tekrar sıklığı* (aynı otel + aynı kategori, son 14 günde; en çok 30). Öncelik: 0–29 Düşük · 30–54 Orta · 55–79 Yüksek · 80+ Kritik. 10 birim testi geçiyor.
 - [ ] **İhlal Bildir formu** (gözlemci): kategori, olay tarihi/saati, otel, not; gönderirken skor ve öncelik önizlemesi
 - [ ] **Yönetici karar ekranı:** bildirimler önceliğe göre sıralı; her kartta öncelik rozeti ve **SLA geri sayımı**
-- [ ] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç)
+- [ ] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç). Hesaplayıcı hazır + test edildi, arayüzü yönetici ekranıyla gelecek
 - [ ] **Karar seçenekleri:** Geçici Kapatma · Kalıcı Önlem / Bakım Talebi · Gerekçeli Red (gerekçe zorunlu, en az 10 karakter). Karar zamanı kaydedilir → gerçekleşen müdahale süresi hesaplanır
 - [ ] **Karar destek özeti (yönetici):** kategori dağılımı, sık ihlal saatleri (saat dilimi çubukları), ortalama müdahale süresi, SLA'ya uyum oranı, bekleyen/aşılan sayısı
 - Not: veritabanı sürümü 1→2'ye çıkıyor (yeni tablo); geliştirme aşamasında şema değişince yerel veri sıfırlanıp demo veri yeniden yüklenir.
@@ -139,6 +139,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 10 | `chore(harita)` | OSMDroid 6.1.20 bağımlılığı, INTERNET izni, kullanıcı kimliği (user agent) ve önbellek ayarı |
 | 11 | `feat(harita)` | Harita sekmesi: kayıtlar duruma göre renkli işaretçi, balon, kayıtlara otomatik yakınlaşma |
 | 12 | `docs(proje-durumu)` | Faz 2.5: Karar Destek ve Aksiyon Sistemi planı (risk skoru, SLA, karar seçenekleri, analiz) |
+| 13 | `feat(karar-destek)` | Risk skoru (kategori+saat+tekrar), öncelik, SLA hesaplayıcıları ve birim testleri |
 
 ## 8. Nerede kaldık?
 

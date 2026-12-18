@@ -73,6 +73,20 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 - [x] Kapanış kanıtı fotoğrafı: kamera/galeri, doğrulama, EXIF temizliği, bugün için tek kanıt, +5 puan
 - [x] Kayıtlarım: anlık arama, durum filtresi, sıralama
 
+### 5.2b FAZ 2.5 — Karar Destek ve Aksiyon Sistemi (hoca geri bildirimi, 18 Aralık 2026)
+Hoca: uygulama yalnızca bir bildirim/form uygulaması kalmamalı, **Karar Destek ve Aksiyon Sistemi** olmalı. Mevcut plan bozulmadan, Faz 2'nin hemen ardından eklendi.
+
+**Alan modeli:** `IhlalBildirimi` (kategori, olay zamanı/saati, otel, not, risk skoru, öncelik, durum, karar, gerekçe, karar zamanı).
+Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipman/şezlong · Yuva yakını rahatsızlık · Çöp/atık.
+
+- [ ] **Risk skoru (0–100)** — saf, test edilebilir fonksiyon. Üç bileşen: *kategori ağırlığı* (en çok 40), *saat aralığı* (20:00–08:00 yasak aralığında; gece 00–05 en yüksek, en çok 30), *tekrar sıklığı* (aynı otel + aynı kategori, son 14 günde; en çok 30). Öncelik: 0–29 Düşük · 30–54 Orta · 55–79 Yüksek · 80+ Kritik. Birim testleri yazılacak.
+- [ ] **İhlal Bildir formu** (gözlemci): kategori, olay tarihi/saati, otel, not; gönderirken skor ve öncelik önizlemesi
+- [ ] **Yönetici karar ekranı:** bildirimler önceliğe göre sıralı; her kartta öncelik rozeti ve **SLA geri sayımı**
+- [ ] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç)
+- [ ] **Karar seçenekleri:** Geçici Kapatma · Kalıcı Önlem / Bakım Talebi · Gerekçeli Red (gerekçe zorunlu, en az 10 karakter). Karar zamanı kaydedilir → gerçekleşen müdahale süresi hesaplanır
+- [ ] **Karar destek özeti (yönetici):** kategori dağılımı, sık ihlal saatleri (saat dilimi çubukları), ortalama müdahale süresi, SLA'ya uyum oranı, bekleyen/aşılan sayısı
+- Not: veritabanı sürümü 1→2'ye çıkıyor (yeni tablo); geliştirme aşamasında şema değişince yerel veri sıfırlanıp demo veri yeniden yüklenir.
+
 ### 5.3 Web'den aktarılacak kalan modüller
 - [x] **Harita (OSMDroid):** "Harita" sekmesi, tüm kayıtlar duruma göre renkli işaretçi + balon olarak (tamamlandı)
 - [ ] Haritadan konum seçme (+5 bonus puan) — yuva formuna entegre edilecek
@@ -124,6 +138,7 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 | 9 | `feat(yuva-takip)` | Kayıtlarım: anlık arama, durum çipleri, 3 sıralama modu, "x / y kayıt" sayacı (MediatorLiveData) |
 | 10 | `chore(harita)` | OSMDroid 6.1.20 bağımlılığı, INTERNET izni, kullanıcı kimliği (user agent) ve önbellek ayarı |
 | 11 | `feat(harita)` | Harita sekmesi: kayıtlar duruma göre renkli işaretçi, balon, kayıtlara otomatik yakınlaşma |
+| 12 | `docs(proje-durumu)` | Faz 2.5: Karar Destek ve Aksiyon Sistemi planı (risk skoru, SLA, karar seçenekleri, analiz) |
 
 ## 8. Nerede kaldık?
 

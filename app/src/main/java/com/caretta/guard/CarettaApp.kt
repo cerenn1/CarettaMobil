@@ -8,6 +8,7 @@ import com.caretta.guard.data.seed.SeedData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.osmdroid.config.Configuration
 
 /** Uygulama açılırken bir kez çalışır: veritabanını, repository'yi ve oturumu hazırlar, demo veriyi yükler. */
 class CarettaApp : Application() {
@@ -19,6 +20,12 @@ class CarettaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // OSMDroid: OpenStreetMap kullanım şartı gereği kimlik (user agent) zorunlu; önbellek uygulamanın kendi alanında.
+        Configuration.getInstance().apply {
+            userAgentValue = packageName
+            osmdroidBasePath = java.io.File(cacheDir, "osmdroid")
+            osmdroidTileCache = java.io.File(cacheDir, "osmdroid/tiles")
+        }
         val db = AppDatabase.getir(this)
         repository = CarettaRepository(db)
         oturum = OturumYoneticisi(this)

@@ -121,6 +121,7 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 | 7 | `feat(yuva-takip)` | Kaydırarak silme + Snackbar "Geri Al" (puan iadesiyle) |
 | 8 | `feat(kapanis-kaniti)` | Kamera/galeri ile kanıt fotoğrafı: magic-byte, 10 MB sınırı, UUID ad, EXIF temizliği, günde tek kanıt, +5 puan |
 | 9 | `feat(yuva-takip)` | Kayıtlarım: anlık arama, durum çipleri, 3 sıralama modu, "x / y kayıt" sayacı (MediatorLiveData) |
+| 10 | `chore(harita)` | OSMDroid 6.1.20 bağımlılığı, INTERNET izni, kullanıcı kimliği (user agent) ve önbellek ayarı |
 
 ## 8. Nerede kaldık?
 

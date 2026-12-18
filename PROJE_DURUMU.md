@@ -74,7 +74,8 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 - [x] Kayıtlarım: anlık arama, durum filtresi, sıralama
 
 ### 5.3 Web'den aktarılacak kalan modüller
-- [ ] **Harita (OSMDroid):** tüm kayıtları haritada gösterme (işaretçi + balon), haritadan konum seçme (+5 bonus puan), "Harita" sekmesi
+- [x] **Harita (OSMDroid):** "Harita" sekmesi, tüm kayıtlar duruma göre renkli işaretçi + balon olarak (tamamlandı)
+- [ ] Haritadan konum seçme (+5 bonus puan) — yuva formuna entegre edilecek
 - [ ] Yuva kaydına opsiyonel fotoğraf
 - [ ] **PDF uyum raporu** (otel çalışanı/yöneticisi; dönem seçimi, takvim tablosu) — Android `PdfDocument` ile
 - [ ] **Katkı sertifikası PDF** (puan detay penceresinden)
@@ -122,6 +123,7 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 | 8 | `feat(kapanis-kaniti)` | Kamera/galeri ile kanıt fotoğrafı: magic-byte, 10 MB sınırı, UUID ad, EXIF temizliği, günde tek kanıt, +5 puan |
 | 9 | `feat(yuva-takip)` | Kayıtlarım: anlık arama, durum çipleri, 3 sıralama modu, "x / y kayıt" sayacı (MediatorLiveData) |
 | 10 | `chore(harita)` | OSMDroid 6.1.20 bağımlılığı, INTERNET izni, kullanıcı kimliği (user agent) ve önbellek ayarı |
+| 11 | `feat(harita)` | Harita sekmesi: kayıtlar duruma göre renkli işaretçi, balon, kayıtlara otomatik yakınlaşma |
 
 ## 8. Nerede kaldık?
 

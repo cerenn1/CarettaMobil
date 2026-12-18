@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- İhlal kartı: sol şerit öncelik rengini gösterir; SLA/karar satırı duruma göre dolar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/kok" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp" android:background="@drawable/bg_yuva_kart"
+    android:clipToOutline="true" android:orientation="horizontal">
+    <View android:id="@+id/vSerit" android:layout_width="5dp" android:layout_height="match_parent" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/tvOncelik" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:background="@drawable/bg_sekme_aktif" android:paddingHorizontal="10dp" android:paddingVertical="3dp"
+                android:textColor="@color/beyaz" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvSkor" style="@style/Yazi.Soluk" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="10dp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvZaman" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <TextView android:id="@+id/tvKategori" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/lacivert" />
+        <TextView android:id="@+id/tvOtel" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+        <TextView android:id="@+id/tvNot" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/metin_soluk" />
+        <TextView android:id="@+id/tvSla" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+            android:background="@drawable/bg_sekme_pasif" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvGerekce" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textSize="13sp" android:textColor="@color/metin_soluk" />
+    </LinearLayout>
+</LinearLayout>

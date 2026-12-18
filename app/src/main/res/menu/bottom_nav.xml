@@ -3,6 +3,7 @@
     <item android:id="@+id/panelFragment" android:icon="@drawable/ic_anasayfa" android:title="Ana Sayfa" />
     <item android:id="@+id/yuvaFragment" android:icon="@drawable/ic_liste" android:title="Kayıtlarım" />
     <item android:id="@+id/haritaFragment" android:icon="@drawable/ic_harita" android:title="Harita" />
+    <item android:id="@+id/ihlalFragment" android:icon="@drawable/ic_uyari" android:title="İhlal Bildir" />
     <item android:id="@+id/kapanisFragment" android:icon="@drawable/ic_otel" android:title="Otel Paneli" />
     <item android:id="@+id/yoneticiFragment" android:icon="@drawable/ic_yonetim" android:title="Yönetim" />
 </menu>

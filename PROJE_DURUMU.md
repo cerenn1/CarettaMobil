@@ -80,7 +80,7 @@ Hoca: uygulama yalnızca bir bildirim/form uygulaması kalmamalı, **Karar Deste
 Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipman/şezlong · Yuva yakını rahatsızlık · Çöp/atık.
 
 - [x] **Risk skoru (0–100)** — saf, test edilebilir fonksiyon. Üç bileşen: *kategori ağırlığı* (en çok 40), *saat aralığı* (20:00–08:00 yasak aralığında; gece 00–05 en yüksek, en çok 30), *tekrar sıklığı* (aynı otel + aynı kategori, son 14 günde; en çok 30). Öncelik: 0–29 Düşük · 30–54 Orta · 55–79 Yüksek · 80+ Kritik. 10 birim testi geçiyor.
-- [ ] **İhlal Bildir formu** (gözlemci): kategori, olay tarihi/saati, otel, not; gönderirken skor ve öncelik önizlemesi
+- [x] **İhlal Bildir formu** (gözlemci; yeni "İhlal Bildir" sekmesi, kendi bildirimleri altta listelenir): kategori, olay tarihi/saati, otel, not; gönderirken skor ve öncelik önizlemesi
 - [ ] **Yönetici karar ekranı:** bildirimler önceliğe göre sıralı; her kartta öncelik rozeti ve **SLA geri sayımı**
 - [ ] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç). Hesaplayıcı hazır + test edildi, arayüzü yönetici ekranıyla gelecek
 - [ ] **Karar seçenekleri:** Geçici Kapatma · Kalıcı Önlem / Bakım Talebi · Gerekçeli Red (gerekçe zorunlu, en az 10 karakter). Karar zamanı kaydedilir → gerçekleşen müdahale süresi hesaplanır
@@ -141,6 +141,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 12 | `docs(proje-durumu)` | Faz 2.5: Karar Destek ve Aksiyon Sistemi planı (risk skoru, SLA, karar seçenekleri, analiz) |
 | 13 | `feat(karar-destek)` | Risk skoru (kategori+saat+tekrar), öncelik, SLA hesaplayıcıları ve birim testleri |
 | 14 | `feat(karar-destek)` | Veri katmanı: `ihlal_bildirimleri` tablosu (DB v2), DAO, bildirim/karar/analiz repository işlevleri, demo ihlal verisi (Belek 16, diğerleri 5) |
+| 15 | `feat(karar-destek)` | Gözlemci "İhlal Bildir" ekranı: kategori/saat/tarih, canlı risk skoru önizlemesi, öncelik rozetli bildirim kartları |
 
 ## 8. Nerede kaldık?
 

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_beyaz" android:elevation="6dp">
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="İhlal Bildir" />
+        <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="Gördüğün ihlali bildir; sistem risk skorunu hesaplayıp otel yönetimine öncelikli olarak iletir." />
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Otel" />
+        <Spinner android:id="@+id/spOtel" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="İhlal kategorisi" />
+        <Spinner android:id="@+id/spKategori" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:orientation="vertical">
+                <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Olay tarihi" />
+                <EditText android:id="@+id/etTarih" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:focusable="false" android:clickable="true" android:inputType="none" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical">
+                <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saat" />
+                <Spinner android:id="@+id/spSaat" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Açıklama" />
+        <EditText android:id="@+id/etNot" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="top" android:minLines="2" android:inputType="textMultiLine|textCapSentences" android:hint="Ne gördün? (opsiyonel)" />
+
+        <!-- Canlı risk önizlemesi -->
+        <LinearLayout android:id="@+id/kutuOnizleme" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:orientation="vertical" android:padding="14dp" android:background="@drawable/bg_kart_kum">
+            <TextView style="@style/Yazi.KartBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tahmini risk" />
+            <TextView android:id="@+id/tvOnizlemeBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textSize="22sp" android:textStyle="bold" android:textColor="@color/lacivert" />
+            <TextView android:id="@+id/tvOnizlemeDetay" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/tvMesaj" style="@style/Yazi.Mesaj" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp" android:layout_marginTop="6dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnBildir" style="@style/Btn.Primary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="İhlali Bildir" />
+    </LinearLayout>
+
+    <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="10dp"
+        android:text="Bildirimlerim" android:paddingHorizontal="4dp" />
+    <TextView android:id="@+id/tvBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"
+        android:gravity="center" android:padding="24dp" android:textColor="@color/metin_soluk" android:text="Henüz bildirim göndermedin." />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvIhlal" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false" android:paddingBottom="12dp" />
+</LinearLayout>
+</androidx.core.widget.NestedScrollView>

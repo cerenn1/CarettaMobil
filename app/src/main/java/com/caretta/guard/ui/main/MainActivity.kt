@@ -46,11 +46,13 @@ class MainActivity : AppCompatActivity() {
         b.bottomNav.setupWithNavController(navHost.navController)
 
         // Rol gelene kadar role özel sekmeleri gizle.
+        b.bottomNav.menu.findItem(R.id.ihlalFragment).isVisible = false
         b.bottomNav.menu.findItem(R.id.kapanisFragment).isVisible = false
         b.bottomNav.menu.findItem(R.id.yoneticiFragment).isVisible = false
         lifecycleScope.launch {
             val user = repo.kullaniciGetir(app.oturum.kullaniciId)
             if (user == null) { b.btnCikis.performClick(); return@launch }
+            b.bottomNav.menu.findItem(R.id.ihlalFragment).isVisible = user.rol == Rol.KULLANICI
             b.bottomNav.menu.findItem(R.id.kapanisFragment).isVisible = user.rol == Rol.OTEL_CALISANI && user.otelId != null
             b.bottomNav.menu.findItem(R.id.yoneticiFragment).isVisible = user.rol == Rol.OTEL_YONETICISI && user.otelId != null
         }

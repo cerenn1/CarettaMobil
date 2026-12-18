@@ -1,0 +1,63 @@
+package com.caretta.guard.ui.ihlal
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.caretta.guard.data.model.IhlalBildirimi
+import com.caretta.guard.data.model.IhlalDurumu
+import com.caretta.guard.databinding.FragmentKararBinding
+import com.caretta.guard.domain.SlaHesaplayici
+import com.caretta.guard.ui.oturum
+import com.caretta.guard.ui.repo
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Otel yöneticisinin karar ekranı: bildirimler öncelik + SLA durumuna göre sıralanır, karta dokunup karar verilir. */
+class KararFragment : Fragment() {
+    private var _b: FragmentKararBinding? = null
+    private val b get() = _b!!
+    private var liste: List<IhlalBildirimi> = emptyList()
+    private lateinit var adapter: IhlalAdapter
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        _b = FragmentKararBinding.inflate(i, c, false)
+        return b.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        adapter = IhlalAdapter { KararSheet.ac(it.id).show(childFragmentManager, "karar") }
+        b.rvIhlal.layoutManager = LinearLayoutManager(requireContext())
+        b.rvIhlal.adapter = adapter
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val user = repo.kullaniciGetir(oturum.kullaniciId) ?: return@launch
+            val otel = user.otelId?.let { repo.otelGetir(it) } ?: return@launch
+            b.tvOtelAdi.text = "${otel.ad} · ${otel.bolge}"
+            repo.otelIhlalleri(otel.id).observe(viewLifecycleOwner) { liste = it; yenile() }
+            // SLA sayaçları canlı kalsın: dakikada bir kartlar ve sayaçlar yeniden çizilir.
+            while (true) { delay(60_000); yenile() }
+        }
+    }
+
+    /** Bekleyenler önce: süresi aşılanlar, sonra risk skoru yüksek olanlar, sonra eski olanlar; karara bağlılar en altta (yeniden eskiye). */
+    private fun yenile() {
+        if (_b == null) return
+        val simdi = System.currentTimeMillis()
+        val bekleyen = liste.filter { it.durum == IhlalDurumu.BEKLIYOR }
+            .sortedWith(
+                compareByDescending<IhlalBildirimi> { SlaHesaplayici.asildiMi(it.olusturulma, it.oncelik, simdi) }
+                    .thenByDescending { it.riskSkoru }.thenBy { it.olusturulma }
+            )
+        val bitmis = liste.filter { it.durum == IhlalDurumu.KARARLANDI }.sortedByDescending { it.kararZamani }
+        adapter.submitList(bekleyen + bitmis) { adapter.notifyDataSetChanged() }
+        b.tvBekleyen.text = bekleyen.size.toString()
+        b.tvAsilan.text = bekleyen.count { SlaHesaplayici.asildiMi(it.olusturulma, it.oncelik, simdi) }.toString()
+        b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    override fun onDestroyView() { super.onDestroyView(); _b = null }
+}

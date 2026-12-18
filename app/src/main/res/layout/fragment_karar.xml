@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_beyaz" android:elevation="6dp">
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kararlar" />
+        <TextView android:id="@+id/tvOtelAdi" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+
+        <!-- Özet sayaçları -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp"
+                android:orientation="vertical" android:padding="14dp" android:background="@drawable/bg_kart_turkuaz">
+                <TextView android:id="@+id/tvBekleyen" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Karar bekleyen" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp"
+                android:orientation="vertical" android:padding="14dp" android:background="@drawable/bg_kart_kum">
+                <TextView android:id="@+id/tvAsilan" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Süresi aşılan" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Karar destek analizi (kategori dağılımı, saatler, ortalama müdahale) bu kapsayıcıya çizilir -->
+        <LinearLayout android:id="@+id/kutuAnaliz" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+        android:layout_marginBottom="4dp" android:paddingHorizontal="4dp" android:text="Bildirimler" />
+    <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
+        android:paddingHorizontal="4dp" android:text="Önce süresi aşılanlar, sonra risk skoru yüksek olanlar. Karar vermek için karta dokun." />
+    <TextView android:id="@+id/tvBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"
+        android:gravity="center" android:padding="24dp" android:textColor="@color/metin_soluk" android:text="Otelinize ait ihlal bildirimi yok." android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvIhlal" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false" android:paddingBottom="12dp" />
+</LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -81,10 +81,11 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 
 - [x] **Risk skoru (0–100)** — saf, test edilebilir fonksiyon. Üç bileşen: *kategori ağırlığı* (en çok 40), *saat aralığı* (20:00–08:00 yasak aralığında; gece 00–05 en yüksek, en çok 30), *tekrar sıklığı* (aynı otel + aynı kategori, son 14 günde; en çok 30). Öncelik: 0–29 Düşük · 30–54 Orta · 55–79 Yüksek · 80+ Kritik. 10 birim testi geçiyor.
 - [x] **İhlal Bildir formu** (gözlemci; yeni "İhlal Bildir" sekmesi, kendi bildirimleri altta listelenir): kategori, olay tarihi/saati, otel, not; gönderirken skor ve öncelik önizlemesi
-- [ ] **Yönetici karar ekranı:** bildirimler önceliğe göre sıralı; her kartta öncelik rozeti ve **SLA geri sayımı**
-- [ ] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç). Hesaplayıcı hazır + test edildi, arayüzü yönetici ekranıyla gelecek
-- [ ] **Karar seçenekleri:** Geçici Kapatma · Kalıcı Önlem / Bakım Talebi · Gerekçeli Red (gerekçe zorunlu, en az 10 karakter). Karar zamanı kaydedilir → gerçekleşen müdahale süresi hesaplanır
+- [x] **Yönetici karar ekranı:** bildirimler önceliğe göre sıralı; her kartta öncelik rozeti ve **SLA geri sayımı**
+- [x] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç); kartlarda geri sayım dakikada bir tazelenir
+- [x] **Karar seçenekleri:** Geçici Kapatma · Kalıcı Önlem / Bakım Talebi · Gerekçeli Red (gerekçe zorunlu, en az 10 karakter). Karar zamanı kaydedilir → gerçekleşen müdahale süresi hesaplanır
 - [ ] **Karar destek özeti (yönetici):** kategori dağılımı, sık ihlal saatleri (saat dilimi çubukları), ortalama müdahale süresi, SLA'ya uyum oranı, bekleyen/aşılan sayısı
+- Not: alt menü artık role göre ayrı menü dosyalarından kurulur (`menu_kullanici/calisan/yonetici`; Material en fazla 5 öğe kabul eder). Yöneticide: Ana Sayfa · Kayıtlarım · Harita · Kararlar · Yönetim.
 - Not: veritabanı sürümü 1→2'ye çıkıyor (yeni tablo); geliştirme aşamasında şema değişince yerel veri sıfırlanıp demo veri yeniden yüklenir.
 
 ### 5.3 Web'den aktarılacak kalan modüller
@@ -142,6 +143,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 13 | `feat(karar-destek)` | Risk skoru (kategori+saat+tekrar), öncelik, SLA hesaplayıcıları ve birim testleri |
 | 14 | `feat(karar-destek)` | Veri katmanı: `ihlal_bildirimleri` tablosu (DB v2), DAO, bildirim/karar/analiz repository işlevleri, demo ihlal verisi (Belek 16, diğerleri 5) |
 | 15 | `feat(karar-destek)` | Gözlemci "İhlal Bildir" ekranı: kategori/saat/tarih, canlı risk skoru önizlemesi, öncelik rozetli bildirim kartları |
+| 16 | `feat(karar-destek)` | Yönetici "Kararlar" sekmesi: öncelik+SLA sıralı liste, süre aşımı uyarısı, karar penceresi (3 karar, gerekçeli red doğrulaması); alt menü role göre ayrıldı |
 
 ## 8. Nerede kaldık?
 

@@ -66,6 +66,8 @@ class CarettaRepository(private val db: AppDatabase) {
     }
 
     suspend fun otelleriGetir(): List<Otel> = db.otelDao().hepsi()
+    suspend fun otelGetir(id: Long): Otel? = db.otelDao().getir(id)
+    suspend fun ihlalGetir(id: Long): IhlalBildirimi? = db.ihlalBildirimiDao().getir(id)
 
     suspend fun kayitOl(email: String, sifre: String, rol: Rol, otelId: Long?, davetKodu: String?): AuthSonuc {
         val eposta = email.trim().lowercase()

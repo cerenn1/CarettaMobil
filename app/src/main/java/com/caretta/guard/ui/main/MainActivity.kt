@@ -43,18 +43,18 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         }
         val navHost = supportFragmentManager.findFragmentById(b.navHost.id) as NavHostFragment
-        b.bottomNav.setupWithNavController(navHost.navController)
 
-        // Rol gelene kadar role özel sekmeleri gizle.
-        b.bottomNav.menu.findItem(R.id.ihlalFragment).isVisible = false
-        b.bottomNav.menu.findItem(R.id.kapanisFragment).isVisible = false
-        b.bottomNav.menu.findItem(R.id.yoneticiFragment).isVisible = false
+        // Alt menü rol belli olunca kurulur (her rolün menüsü ayrı dosya; en çok 5 öğe).
         lifecycleScope.launch {
             val user = repo.kullaniciGetir(app.oturum.kullaniciId)
             if (user == null) { b.btnCikis.performClick(); return@launch }
-            b.bottomNav.menu.findItem(R.id.ihlalFragment).isVisible = user.rol == Rol.KULLANICI
-            b.bottomNav.menu.findItem(R.id.kapanisFragment).isVisible = user.rol == Rol.OTEL_CALISANI && user.otelId != null
-            b.bottomNav.menu.findItem(R.id.yoneticiFragment).isVisible = user.rol == Rol.OTEL_YONETICISI && user.otelId != null
+            val menu = when {
+                user.rol == Rol.OTEL_CALISANI && user.otelId != null -> R.menu.menu_calisan
+                user.rol == Rol.OTEL_YONETICISI && user.otelId != null -> R.menu.menu_yonetici
+                else -> R.menu.menu_kullanici
+            }
+            b.bottomNav.inflateMenu(menu)
+            b.bottomNav.setupWithNavController(navHost.navController)
         }
     }
 }

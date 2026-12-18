@@ -25,7 +25,7 @@
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:background="@drawable/bg_sekme_cubugu" android:elevation="8dp"
-        app:menu="@menu/bottom_nav" app:labelVisibilityMode="labeled"
+        app:labelVisibilityMode="labeled"
         app:itemIconTint="@color/alt_sekme_renk" app:itemTextColor="@color/alt_sekme_renk"
         app:itemTextAppearanceActive="@style/AltSekmeYazi" app:itemTextAppearanceInactive="@style/AltSekmeYazi"
         app:itemActiveIndicatorStyle="@style/AltSekmeGosterge" />

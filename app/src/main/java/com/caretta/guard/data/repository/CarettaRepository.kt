@@ -168,6 +168,10 @@ class CarettaRepository(private val db: AppDatabase) {
     }
 
     // ---------- Otel yöneticisi paneli ----------
+    /** Haritada otel personeline gösterilecek: otelin yarıçapı (varsayılan 7 km) içindeki herkese ait kayıtlar. */
+    suspend fun otelCevresiKayitlari(otel: Otel, km: Double = 7.0): List<YuvaKaydi> =
+        db.yuvaKaydiDao().tumKayitlar().filter { haversineKm(otel.latitude, otel.longitude, it.latitude, it.longitude) <= km }
+
     suspend fun yoneticiOzeti(otelId: Long): YoneticiOzeti? {
         val otel = db.otelDao().getir(otelId) ?: return null
         val kullanicilar = db.userDao().otelKullanicilari(otelId)

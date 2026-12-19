@@ -8,7 +8,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
 import com.caretta.guard.R
+import androidx.lifecycle.lifecycleScope
+import com.caretta.guard.data.model.Otel
+import com.caretta.guard.data.model.Rol
 import com.caretta.guard.data.model.YuvaDurumu
+import kotlinx.coroutines.launch
 import com.caretta.guard.data.model.YuvaKaydi
 import com.caretta.guard.databinding.FragmentHaritaBinding
 import com.caretta.guard.ui.oturum
@@ -38,11 +42,30 @@ class HaritaFragment : Fragment() {
         b.map.controller.setCenter(GeoPoint(36.75, 30.9))
         // Harita bir kaydırma kapsayıcısı içinde değil ama yine de dokunuşları kendisine alsın.
         b.map.setOnTouchListener { v, _ -> v.parent.requestDisallowInterceptTouchEvent(true); false }
-        repo.yuvaKayitlari(oturum.kullaniciId).observe(viewLifecycleOwner) { cizIsaretciler(it) }
+        // Otel personelinde otel işaretçisi ve çevredeki (7 km) kayıtlar da gösterilir; gözlemcide yalnızca kendi kayıtları.
+        viewLifecycleOwner.lifecycleScope.launch {
+            otel = repo.kullaniciGetir(oturum.kullaniciId)?.takeIf { it.rol != Rol.KULLANICI }?.otelId?.let { repo.otelGetir(it) }
+            cevre = otel?.let { repo.otelCevresiKayitlari(it) }.orEmpty()
+            repo.yuvaKayitlari(oturum.kullaniciId).observe(viewLifecycleOwner) { kendi = it; cizIsaretciler() }
+        }
     }
 
-    private fun cizIsaretciler(liste: List<YuvaKaydi>) {
+    private var otel: Otel? = null
+    private var cevre: List<YuvaKaydi> = emptyList()
+    private var kendi: List<YuvaKaydi> = emptyList()
+
+    private fun cizIsaretciler() {
+        if (_b == null) return
+        val liste = (kendi + cevre).distinctBy { it.id }
         b.map.overlays.clear()
+        otel?.let { o ->
+            b.map.overlays.add(Marker(b.map).apply {
+                position = GeoPoint(o.latitude, o.longitude); setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                icon = DrawableCompat.wrap(ContextCompat.getDrawable(requireContext(), R.drawable.ic_isaret)!!.mutate()).also {
+                    DrawableCompat.setTint(it, ContextCompat.getColor(requireContext(), R.color.lacivert)) }
+                title = "🏨 ${o.ad}"; snippet = "${o.bolge} · otelinizin konumu"
+            })
+        }
         liste.forEach { k ->
             b.map.overlays.add(Marker(b.map).apply {
                 position = GeoPoint(k.latitude, k.longitude)
@@ -53,7 +76,7 @@ class HaritaFragment : Fragment() {
             })
         }
         b.map.invalidate()
-        b.tvHaritaOzet.text = if (liste.isEmpty()) "Henüz haritada gösterilecek kayıt yok." else "${liste.size} kayıt · işaretçiye dokunarak ayrıntıyı gör"
+        b.tvHaritaOzet.text = if (liste.isEmpty()) "Henüz haritada gösterilecek kayıt yok." else "${liste.size} kayıt" + (if (otel != null) " · otel çevresi (7 km)" else "") + " · işaretçiye dokun"
         if (liste.isNotEmpty()) {
             b.map.post {
                 if (liste.size == 1) {

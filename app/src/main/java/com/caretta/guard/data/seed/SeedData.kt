@@ -132,6 +132,26 @@ object SeedData {
             repeat(adet) { yuvaKaydiEkle(id, 1 + rnd.nextInt(60)) }
         }
 
+        // --- Otel personeli kayıtları: Harita sekmesi yönetici/çalışan hesaplarında da dolu görünsün diye.
+        //     Belek yöneticisine sahil şeridi boyunca 6, her çalışana kendi otelinin önünde 3 kayıt (ayrı tohum: önceki veri değişmez). ---
+        val rp = Random(11)
+        val personelNotlari = listOf("Sabah devriyesinde yuva izi bulundu, çevresi şeritle işaretlendi.", "Yuva çevresine koruma kafesi yerleştirildi.", "Gece turunda yavru çıkışı gözlendi.", "Işık ihlali tespit edildi, otel yönetimine bildirildi.")
+        suspend fun personelKaydi(userId: Long, lat: Double, lon: Double, gunOnce: Int, bolge: String) {
+            val durum = when (rp.nextInt(10)) { in 0..5 -> YuvaDurumu.AKTIF; in 6..8 -> YuvaDurumu.CIKIS_YAPTI; else -> YuvaDurumu.RISK_ALTINDA }
+            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = Tarih.gunOnce(gunOnce), durum = durum,
+                notlar = personelNotlari[rp.nextInt(personelNotlari.size)], bolge = bolge))
+            db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
+        }
+        // Belek sahil şeridi (yaklaşık, doğu-batı uzanan kıyı): batıdan doğuya eşit aralıklı noktalar
+        listOf(31.0300, 31.0420, 31.0540, 31.0660, 31.0780, 31.0900).forEachIndexed { i, lon ->
+            personelKaydi(belekYonetici, 36.8555 + rp.nextDouble() * 0.0015, lon + rp.nextDouble() * 0.004, 2 + i * 4, "Belek")
+        }
+        calisanlar.forEach { (otel, calisanId) ->
+            repeat(3) { j ->
+                personelKaydi(calisanId, otel.latitude + (rp.nextDouble() - 0.5) * 0.006, otel.longitude + (rp.nextDouble() - 0.5) * 0.006, 3 + j * 6, otel.bolge)
+            }
+        }
+
         // --- Kapanış kanıtları: son 30 gün, otel başına farklı uyum seviyesi ---
         val uyumSeviyeleri = listOf(0.93, 0.80, 0.60, 0.45, 0.97)
         calisanlar.forEachIndexed { i, (otel, calisanId) ->

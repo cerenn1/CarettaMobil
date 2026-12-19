@@ -91,7 +91,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 ### 5.3 Web'den aktarılacak kalan modüller
 - [x] **Harita (OSMDroid):** "Harita" sekmesi, tüm kayıtlar duruma göre renkli işaretçi + balon olarak (tamamlandı)
 - [x] Haritadan konum seçme (+5 bonus puan) — yuva formunda "Haritadan Seç" ile tam ekran OSMDroid seçici
-- [ ] Yuva kaydına opsiyonel fotoğraf
+- [x] Yuva kaydına opsiyonel fotoğraf — kamera/galeri, EXIF temizliği, kartta küçük resim (DB v4)
 - [ ] **PDF uyum raporu** (otel çalışanı/yöneticisi; dönem seçimi, takvim tablosu) — Android `PdfDocument` ile
 - [ ] **Katkı sertifikası PDF** (puan detay penceresinden)
 - [ ] Puan detayı + **liderlik tablosu** (ilk 10 + kendi sıran)
@@ -145,10 +145,14 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 15 | `feat(karar-destek)` | Gözlemci "İhlal Bildir" ekranı: kategori/saat/tarih, canlı risk skoru önizlemesi, öncelik rozetli bildirim kartları |
 | 16 | `feat(karar-destek)` | Yönetici "Kararlar" sekmesi: öncelik+SLA sıralı liste, süre aşımı uyarısı, karar penceresi (3 karar, gerekçeli red doğrulaması); alt menü role göre ayrıldı |
 | 17 | `feat(karar-destek)` | Yönetici karar destek özeti: ortalama müdahale süresi, SLA uyumu, kategori/saat/karar çubukları, kural tabanlı öneri |
+| 18 | `feat(harita)` | Otel personeli için demo yuva kayıtları (Belek sahil şeridi, her çalışana 3 kayıt) + Harita'da otel işaretçisi ve 7 km çevre kayıtları (DB v3) |
+| 19 | `feat(yuva-takip)` | Haritadan konum seçme: tam ekran OSMDroid seçici, "Konumu Kullan", yeni kayıtta +5 bonus puan |
+| 20 | `feat(yuva-takip)` | Yuva kaydına opsiyonel kanıt fotoğrafı: kamera/galeri, JPEG/PNG doğrulama, EXIF temizliği, formda önizleme, kayıt kartında küçük resim (DB v4) |
 
 ## 8. Nerede kaldık?
 
-**Şu an (18 Aralık 2026 akşamı):** Faz 2 ✔ · Harita sekmesi ✔ (kayıtlar işaretçi olarak) · **Faz 2.5 Karar Destek ve Aksiyon Sistemi ✔** (risk skoru, İhlal Bildir, yönetici Kararlar, SLA, karar seçenekleri, analiz özeti).
-Sıradaki adımlar: haritadan konum seçme (+5 puan, yuva formuna) → yuva kaydına opsiyonel fotoğraf → PDF uyum raporu ve katkı sertifikası → puan detayı + liderlik tablosu →
+**Şu an (19 Aralık 2026 akşamı):** Faz 2 ✔ · Harita ✔ (otel personelinde otel işaretçisi + 7 km çevre) · Faz 2.5 Karar Destek ✔ · **Haritadan konum seçme ✔ · Yuva fotoğrafı ✔**.
+Sıradaki adımlar: PDF uyum raporu ve katkı sertifikası → puan detayı + liderlik tablosu →
 "Etkimiz / Kapsam Alanımız" → demo koltuk satın alma + çalışan aktif/pasif → kayıt ekranında otel listesi → koyu tema + TR/EN → bölgesel karşılaştırma, risk uyarı kartı, sezon geri sayımı, rapor paylaşımı, dashboard grafikleri → README + son kontroller.
+Not: kayıt silinince yalnızca −10 puan geri alınır (haritadan bonus +5 geri alınmaz) — küçük bilinen fark.
 Karar destek tarafında ileride: bildirim fotoğrafı eklemek, SLA aşımında yerel bildirim, ihlal bildirimlerini haritada göstermek.

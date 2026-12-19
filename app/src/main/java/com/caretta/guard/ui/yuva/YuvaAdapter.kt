@@ -36,6 +36,12 @@ class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdap
         h.b.tvKonum.text = "📍 ${k.bolge ?: "Konum"} · %.4f, %.4f".format(k.latitude, k.longitude)
         h.b.tvNot.text = k.notlar.orEmpty()
         h.b.tvNot.visibility = if (k.notlar.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
+        // Kanıt fotoğrafı varsa küçültülmüş (1/4 çözünürlük) halde kartta göster
+        val kucuk = k.fotografYolu?.let { yol ->
+            java.io.File(yol).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }) }
+        }
+        h.b.ivFoto.setImageBitmap(kucuk)
+        h.b.ivFoto.visibility = if (kucuk != null) View.VISIBLE else View.GONE
     }
 
     private object Fark : DiffUtil.ItemCallback<YuvaKaydi>() {

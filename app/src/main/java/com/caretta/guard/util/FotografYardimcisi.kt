@@ -25,7 +25,7 @@ object FotografYardimcisi {
     private const val MAKS_KENAR = 1600
 
     /** @return uygulamanın özel klasörüne yazılmış temiz dosya. Arka plan iş parçacığında çağrılmalı. */
-    fun guvenliKaydet(context: Context, uri: Uri): File {
+    fun guvenliKaydet(context: Context, uri: Uri, klasorAdi: String = "kapanis"): File {
         val bayt = context.contentResolver.openInputStream(uri)?.use { girdi ->
             // minSdk 24'te readNBytes yok: 10 MB + 1 bayta kadar elle oku, sınırı aşarsa reddet.
             val cikti = java.io.ByteArrayOutputStream()
@@ -59,7 +59,7 @@ object FotografYardimcisi {
             bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, m, true)
         }
 
-        val klasor = File(context.filesDir, "kapanis").apply { mkdirs() }
+        val klasor = File(context.filesDir, klasorAdi).apply { mkdirs() }
         val dosya = File(klasor, UUID.randomUUID().toString() + if (png) ".png" else ".jpg")
         dosya.outputStream().use { bitmap.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 85, it) }
         return dosya

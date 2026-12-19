@@ -96,17 +96,17 @@ class CarettaRepository(private val db: AppDatabase) {
     /** id null ise yeni kayıt (+10 puan), değilse mevcut kaydı günceller (puan değişmez). */
     suspend fun yuvaKaydet(
         userId: Long, id: Long?, lat: Double, lon: Double, tarih: String,
-        durum: YuvaDurumu, notlar: String?, haritadanSecildi: Boolean = false
+        durum: YuvaDurumu, notlar: String?, haritadanSecildi: Boolean = false, fotografYolu: String? = null
     ) {
         val bolge = Bolgeler.enYakinAdi(lat, lon) ?: "Özel konum"
         val not = notlar?.trim()?.takeIf { it.isNotEmpty() }
         if (id == null) {
-            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge))
+            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, fotografYolu = fotografYolu))
             db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
             if (haritadanSecildi) db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 5, sebep = "HARITADAN_KONUM_SECILDI"))
         } else {
             val eski = db.yuvaKaydiDao().getir(id) ?: return
-            db.yuvaKaydiDao().guncelle(eski.copy(latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge))
+            db.yuvaKaydiDao().guncelle(eski.copy(latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, fotografYolu = fotografYolu))
         }
     }
 

@@ -15,6 +15,8 @@ import com.caretta.guard.data.model.YuvaDurumu
 import com.caretta.guard.databinding.SheetYuvaFormBinding
 import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.repo
+import com.caretta.guard.util.FotografHatasi
+import com.caretta.guard.util.FotografYardimcisi
 import com.caretta.guard.util.Tarih
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.datepicker.CalendarConstraints
@@ -30,6 +32,10 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
     private var yuvaId: Long? = null
     private var durum = YuvaDurumu.AKTIF
     private var tarih = Tarih.bugun()
+    private var fotoYol: String? = null   // kaydedilecek fotoğraf (özel klasörde, EXIF'i temizlenmiş)
+    private var cekimUri: android.net.Uri? = null
+    private val galeri = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) fotoSecildi(uri) }
+    private val kamera = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok -> if (ok) cekimUri?.let { fotoSecildi(it) } }
     private var haritadan = false   // konum haritadan seçildiyse yeni kayıtta +5 bonus puan
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
@@ -60,6 +66,14 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.pillCikis.setOnClickListener { durumSec(YuvaDurumu.CIKIS_YAPTI) }
         b.pillRisk.setOnClickListener { durumSec(YuvaDurumu.RISK_ALTINDA) }
         b.etTarih.setOnClickListener { tarihSec() }
+        b.btnFotoGaleri.setOnClickListener { galeri.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        b.btnFotoCek.setOnClickListener {
+            val klasor = java.io.File(requireContext().cacheDir, "foto").apply { mkdirs() }
+            val uri = androidx.core.content.FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.fileprovider",
+                java.io.File(klasor, "yuva_${System.currentTimeMillis()}.jpg"))
+            cekimUri = uri; kamera.launch(uri)
+        }
+        b.btnFotoKaldir.setOnClickListener { fotoYol = null; fotoGoster() }
         parentFragmentManager.setFragmentResultListener(KonumSecDialog.SONUC, viewLifecycleOwner) { _, r ->
             b.etLat.setText("%.5f".format(java.util.Locale.US, r.getDouble(KonumSecDialog.ARG_LAT)))
             b.etLon.setText("%.5f".format(java.util.Locale.US, r.getDouble(KonumSecDialog.ARG_LON)))
@@ -81,8 +95,26 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
                 b.etLat.setText(k.latitude.toString()); b.etLon.setText(k.longitude.toString())
                 b.etNot.setText(k.notlar.orEmpty())
                 tarih = k.tarih; tarihGoster(); durumSec(k.durum)
+                fotoYol = k.fotografYolu; fotoGoster()
             }
         }
+    }
+
+    private fun fotoSecildi(uri: android.net.Uri) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val dosya = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri, "yuva") }
+                fotoYol = dosya.path; fotoGoster(); b.tvMesaj.text = ""
+            } catch (e: FotografHatasi) { hata(e.message ?: "Fotoğraf eklenemedi") }
+            java.io.File(requireContext().cacheDir, "foto").listFiles()?.forEach { it.delete() }
+        }
+    }
+
+    private fun fotoGoster() {
+        val dosya = fotoYol?.let { java.io.File(it) }?.takeIf { it.exists() }
+        if (dosya == null) { fotoYol = null; b.ivFoto.setImageDrawable(null) } else b.ivFoto.setImageURI(android.net.Uri.fromFile(dosya))
+        b.ivFoto.visibility = if (dosya != null) View.VISIBLE else View.GONE
+        b.btnFotoKaldir.visibility = b.ivFoto.visibility
     }
 
     private fun haritaBilgi(secildi: Boolean) {
@@ -129,7 +161,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.btnKaydet.isEnabled = false
         val yeni = yuvaId == null
         viewLifecycleOwner.lifecycleScope.launch {
-            repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan)
+            repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan, fotoYol)
             val kok = requireActivity().findViewById<View>(android.R.id.content)
             dismiss()
             Snackbar.make(kok, if (yeni) (if (haritadan) "Kayıt eklendi · +10 puan, haritadan konum +5 bonus" else "Kayıt eklendi · +10 puan") else "Kayıt güncellendi", Snackbar.LENGTH_SHORT).show()

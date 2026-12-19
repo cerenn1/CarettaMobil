@@ -30,6 +30,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
     private var yuvaId: Long? = null
     private var durum = YuvaDurumu.AKTIF
     private var tarih = Tarih.bugun()
+    private var haritadan = false   // konum haritadan seçildiyse yeni kayıtta +5 bonus puan
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = SheetYuvaFormBinding.inflate(i, c, false)
@@ -47,6 +48,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.spBolge.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 if (pos == 0) return
+                haritaBilgi(false)
                 val bolge = Bolgeler.liste[pos - 1]
                 b.etLat.setText("%.4f".format(java.util.Locale.US, bolge.lat))
                 b.etLon.setText("%.4f".format(java.util.Locale.US, bolge.lon))
@@ -58,6 +60,16 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.pillCikis.setOnClickListener { durumSec(YuvaDurumu.CIKIS_YAPTI) }
         b.pillRisk.setOnClickListener { durumSec(YuvaDurumu.RISK_ALTINDA) }
         b.etTarih.setOnClickListener { tarihSec() }
+        parentFragmentManager.setFragmentResultListener(KonumSecDialog.SONUC, viewLifecycleOwner) { _, r ->
+            b.etLat.setText("%.5f".format(java.util.Locale.US, r.getDouble(KonumSecDialog.ARG_LAT)))
+            b.etLon.setText("%.5f".format(java.util.Locale.US, r.getDouble(KonumSecDialog.ARG_LON)))
+            haritaBilgi(true)
+        }
+        b.btnHaritadanSec.setOnClickListener {
+            val lat = b.etLat.text.toString().replace(',', '.').toDoubleOrNull()
+            val lon = b.etLon.text.toString().replace(',', '.').toDoubleOrNull()
+            KonumSecDialog.ac(lat, lon).show(parentFragmentManager, "konumSec")
+        }
         b.btnKaydet.setOnClickListener { kaydet() }
 
         val id = yuvaId
@@ -71,6 +83,12 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
                 tarih = k.tarih; tarihGoster(); durumSec(k.durum)
             }
         }
+    }
+
+    private fun haritaBilgi(secildi: Boolean) {
+        haritadan = secildi
+        b.tvHaritaBilgi.visibility = if (secildi) View.VISIBLE else View.GONE
+        b.tvHaritaBilgi.text = "✔ Konum haritadan seçildi"
     }
 
     private fun pill(tv: TextView, aktif: Boolean) {
@@ -111,10 +129,10 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.btnKaydet.isEnabled = false
         val yeni = yuvaId == null
         viewLifecycleOwner.lifecycleScope.launch {
-            repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString())
+            repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan)
             val kok = requireActivity().findViewById<View>(android.R.id.content)
             dismiss()
-            Snackbar.make(kok, if (yeni) "Kayıt eklendi · +10 puan" else "Kayıt güncellendi", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(kok, if (yeni) (if (haritadan) "Kayıt eklendi · +10 puan, haritadan konum +5 bonus" else "Kayıt eklendi · +10 puan") else "Kayıt güncellendi", Snackbar.LENGTH_SHORT).show()
         }
     }
 

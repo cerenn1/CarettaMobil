@@ -7,6 +7,9 @@
 
         <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Konum" />
         <Spinner android:id="@+id/spBolge" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnHaritadanSec" style="@style/Btn.OutlineDark"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="📍 Haritadan Seç (+5 puan)" />
+        <TextView android:id="@+id/tvHaritaBilgi" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" android:textSize="13sp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:orientation="vertical">
                 <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Enlem" android:textSize="13sp" />

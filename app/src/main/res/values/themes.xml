@@ -128,4 +128,12 @@
     <style name="AltSekmeGosterge" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/gok_mavi</item>
     </style>
+    <!-- Haritadan konum seçme penceresi: tam ekran, beyaz zemin -->
+    <style name="Tema_TamEkranDialog" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@color/beyaz</item>
+        <item name="android:statusBarColor">@color/beyaz</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/beyaz</item>
+    </style>
 </resources>

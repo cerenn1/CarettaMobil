@@ -90,7 +90,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 
 ### 5.3 Web'den aktarılacak kalan modüller
 - [x] **Harita (OSMDroid):** "Harita" sekmesi, tüm kayıtlar duruma göre renkli işaretçi + balon olarak (tamamlandı)
-- [ ] Haritadan konum seçme (+5 bonus puan) — yuva formuna entegre edilecek
+- [x] Haritadan konum seçme (+5 bonus puan) — yuva formunda "Haritadan Seç" ile tam ekran OSMDroid seçici
 - [ ] Yuva kaydına opsiyonel fotoğraf
 - [ ] **PDF uyum raporu** (otel çalışanı/yöneticisi; dönem seçimi, takvim tablosu) — Android `PdfDocument` ile
 - [ ] **Katkı sertifikası PDF** (puan detay penceresinden)

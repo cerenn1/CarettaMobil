@@ -1,5 +1,11 @@
 package com.caretta.guard.ui.panel
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.caretta.guard.util.PdfUretici
+import com.caretta.guard.ui.rapor.PdfOnizlemeDialog
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -92,7 +98,21 @@ class PanelFragment : Fragment() {
             .setTitle("Puan ve Rozet Detayı")
             .setMessage("Toplam puan: ${o.toplamPuan}\nYuva kaydı: ${o.yuvaKayitToplam}\n\n$adimlar$sonraki\n\nPuan kazanma: yuva kaydı +10, haritadan konum seçimi +5, kapanış kanıtı +5.")
             .setPositiveButton("Kapat", null)
+            .setNeutralButton("Katkı Sertifikası (PDF)") { _, _ -> sertifikaUret(o) }
             .show()
+    }
+
+    /** Puan özetinden tek sayfalık katkı sertifikası üretir ve önizlemede açar. */
+    private fun sertifikaUret(o: PanelOzeti) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val dosya = try {
+                withContext(Dispatchers.IO) { PdfUretici.katkiSertifikasi(requireContext(), o) }
+            } catch (e: Exception) {
+                android.util.Log.e("PdfUretici", "Sertifika oluşturulamadı", e)
+                android.widget.Toast.makeText(requireContext(), "Sertifika oluşturulamadı", android.widget.Toast.LENGTH_SHORT).show(); return@launch
+            }
+            PdfOnizlemeDialog.ac(dosya, "Katkı Sertifikası").show(parentFragmentManager, "pdf")
+        }
     }
 
     override fun onResume() { super.onResume(); vm.yenile() }

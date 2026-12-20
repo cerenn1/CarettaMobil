@@ -217,4 +217,63 @@ object PdfUretici {
         }
         s.y += 10f
     }
+
+    // ------------------------------------------------------------------ Katkı sertifikası
+    /** Tek sayfalık katkı sertifikası: puan, yuva kaydı sayısı, rozet ve durum dağılımı. */
+    fun katkiSertifikasi(context: Context, o: PanelOzeti): File {
+        val doc = PdfDocument()
+        val sayfa = doc.startPage(PdfDocument.PageInfo.Builder(G, Y, 1).create())
+        val c = sayfa.canvas
+        val orta = G / 2f
+        fun ortala(metin: String, y: Float, p: Paint) = c.drawText(metin, orta - p.measureText(metin) / 2f, y, p)
+
+        // Çift çerçeve ve köşe süsleri
+        c.drawRect(0f, 0f, G.toFloat(), Y.toFloat(), dolgu(Color.parseColor("#FBF5EA")))
+        c.drawRoundRect(RectF(24f, 24f, G - 24f, Y - 24f), 14f, 14f, cizgi(DENIZ, 3f))
+        c.drawRoundRect(RectF(34f, 34f, G - 34f, Y - 34f), 10f, 10f, cizgi(TURKUAZ, 1f))
+        listOf(48f to 48f, G - 48f to 48f, 48f to Y - 48f, G - 48f to Y - 48f).forEach { (x, y) -> c.drawCircle(x, y, 5f, dolgu(TURKUAZ)) }
+
+        ortala("CarettaGuard", 110f, yazi(14f, TURKUAZ, true))
+        ortala("KATKI SERTİFİKASI", 160f, yazi(30f, LACIVERT, true))
+        c.drawLine(orta - 60f, 178f, orta + 60f, 178f, cizgi(TURKUAZ, 2.5f))
+        ortala("Caretta caretta yuvalama alanlarının korunmasına yaptığı katkılardan dolayı", 222f, yazi(11f, SOLUK))
+        ortala(o.user.ad.ifBlank { o.user.email }, 270f, yazi(24f, DENIZ, true))
+        ortala(o.user.email + (o.otel?.let { " · ${it.ad}" } ?: ""), 292f, yazi(10f, SOLUK))
+        ortala("bu sertifikayı almaya hak kazanmıştır.", 322f, yazi(11f, SOLUK))
+
+        // Rozet madalyası
+        val rozetRengi = when (o.rozet?.name) { "ALTIN" -> Color.parseColor("#D4A62A"); "GUMUS" -> Color.parseColor("#9AA6AC"); "BRONZ" -> Color.parseColor("#C47F3B"); else -> KUM_CIZGI }
+        c.drawCircle(orta, 410f, 52f, dolgu(rozetRengi))
+        c.drawCircle(orta, 410f, 44f, cizgi(Color.WHITE, 2f))
+        ortala(o.rozet?.etiket?.uppercase() ?: "KATILIMCI", 405f, yazi(13f, Color.WHITE, true))
+        ortala("ROZET", 423f, yazi(9f, Color.WHITE, true))
+
+        // İstatistik kutuları
+        val kutuG = 140f; val bosluk = 18f
+        val x0 = orta - (3 * kutuG + 2 * bosluk) / 2f
+        listOf("TOPLAM PUAN" to "${o.toplamPuan}", "YUVA KAYDI" to "${o.yuvaKayitToplam}",
+            "AKTİF YUVA" to "${o.durumDagilimi[com.caretta.guard.data.model.YuvaDurumu.AKTIF] ?: 0}").forEachIndexed { i, (b, d) ->
+            val x = x0 + i * (kutuG + bosluk)
+            c.drawRoundRect(RectF(x, 500f, x + kutuG, 566f), 10f, 10f, dolgu(KUM))
+            val pb = yazi(8.5f, DENIZ, true); c.drawText(b, x + kutuG / 2 - pb.measureText(b) / 2, 520f, pb)
+            val pd = yazi(22f, LACIVERT, true); c.drawText(d, x + kutuG / 2 - pd.measureText(d) / 2, 552f, pd)
+        }
+        val dagilim = com.caretta.guard.data.model.YuvaDurumu.entries.joinToString("  ·  ") { "${it.etiket}: ${o.durumDagilimi[it] ?: 0}" }
+        ortala(dagilim, 596f, yazi(9.5f, SOLUK))
+
+        // İmza alanı ve doğrulama numarası
+        val tarih = SimpleDateFormat("dd.MM.yyyy", Locale("tr")).format(Date())
+        c.drawLine(K + 40f, 700f, K + 200f, 700f, cizgi(SOLUK, 0.8f))
+        c.drawText("Düzenlenme tarihi: $tarih", K + 40f, 716f, yazi(9f, SOLUK))
+        c.drawLine(G - K - 200f, 700f, G - K - 40f, 700f, cizgi(SOLUK, 0.8f))
+        c.drawText("CarettaGuard Platformu", G - K - 200f, 716f, yazi(9f, SOLUK))
+        val no = "CG-" + Integer.toHexString((o.user.id.toString() + o.toplamPuan + tarih).hashCode()).uppercase().padStart(8, '0')
+        ortala("Sertifika no: $no", 770f, yazi(8.5f, SOLUK))
+
+        doc.finishPage(sayfa)
+        val f = dosya(context, "katki_sertifikasi_${Tarih.bugun()}.pdf")
+        f.outputStream().use { doc.writeTo(it) }
+        doc.close()
+        return f
+    }
 }

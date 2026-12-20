@@ -5,6 +5,7 @@ import androidx.room.withTransaction
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.domain.KapsamAlani
+import com.caretta.guard.domain.BolgeselKarsilastirma
 import com.caretta.guard.domain.HatirlatmaPlani
 import com.caretta.guard.domain.RiskHesaplayici
 import com.caretta.guard.domain.RiskUyarisi
@@ -40,7 +41,10 @@ data class PanelOzeti(
     val takipGunSayisi: Int?,          // son 30 günden otelin platformda olduğu gün sayısı
     val bugunKanitVarMi: Boolean?,
     val sonYuvaKaydi: YuvaKaydi?,
-    val riskUyarisi: RiskUyarisi.Sonuc? = null   // yalnızca otel rollerinde; sorun yoksa null
+    val riskUyarisi: RiskUyarisi.Sonuc? = null,   // yalnızca otel rollerinde; sorun yoksa null
+    val otelIli: String? = null,                                    // bölgesel karşılaştırmanın "bölgesi"
+    val karsilastirma: BolgeselKarsilastirma.Sonuc? = null,         // yeterli otel yoksa null
+    val cevreDagilimi: Map<YuvaDurumu, Int>? = null                 // otel rolleri: otelin 7 km çevresindeki tüm kayıtlar
 )
 
 data class CalisanSatiri(val user: User, val kanitGunSayisi: Int)
@@ -313,8 +317,22 @@ class CarettaRepository(private val db: AppDatabase) {
             sonrakiRozeteKalan = sonraki?.let { maxOf(0, it.esikYuvaKaydi - kayitSayisi) },
             uyumOrani = uyum, kanitGunSayisi = kanitGun, takipGunSayisi = takipGun, bugunKanitVarMi = bugunVar,
             sonYuvaKaydi = db.yuvaKaydiDao().sonKayit(userId),
-            riskUyarisi = if (otel != null) riskUyarisi(user, otel, uyum, takipGun ?: 0) else null
+            riskUyarisi = if (otel != null) riskUyarisi(user, otel, uyum, takipGun ?: 0) else null,
+            otelIli = otel?.let(::otelIli),
+            karsilastirma = if (otel != null && uyum != null && (takipGun ?: 0) > 0) bolgeselKarsilastirma(otel, uyum) else null,
+            cevreDagilimi = otel?.let { o -> otelCevresiKayitlari(o).groupingBy { it.durum }.eachCount() }
         )
+    }
+
+    /** Otelin "bölgesi": koordinatına en yakın resmi kumsalın ili (Antalya, Muğla…); eşleşmezse otelin kendi bölge adı. */
+    private fun otelIli(o: Otel): String = KapsamAlani.enYakinKumsal(o.latitude, o.longitude)?.il ?: o.bolge
+
+    /** Diğer otellerin son 30 günlük oranları (7 günden az takip edilen yeni oteller hariç); adlar dışarı verilmez. */
+    private suspend fun bolgeselKarsilastirma(otel: Otel, benim: Double): BolgeselKarsilastirma.Sonuc? {
+        val il = otelIli(otel)
+        val digerleri = db.otelDao().hepsi().filter { it.id != otel.id }
+            .mapNotNull { o -> uyumOrani(o.id).takeIf { BolgeselKarsilastirma.karsilastirilabilir(it.takipGun) }?.let { otelIli(o) to it.oran } }
+        return BolgeselKarsilastirma.hesapla(benim, digerleri.filter { it.first == il }.map { it.second }, digerleri.map { it.second })
     }
 
     /** Ana Panel risk kartı: art arda kanıtsız gün, düşük uyum ve (yöneticide) SLA durumu. */

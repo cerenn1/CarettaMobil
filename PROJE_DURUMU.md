@@ -91,6 +91,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 ### 5.3 Web'den aktarılacak kalan modüller
 - [x] **Harita (OSMDroid):** "Harita" sekmesi, tüm kayıtlar duruma göre renkli işaretçi + balon olarak (tamamlandı)
 - [x] Haritadan konum seçme (+5 bonus puan) — yuva formunda "Haritadan Seç" ile tam ekran OSMDroid seçici
+- [x] **GPS ile mevcut konum** — yuva formunda "🎯 Konumum (GPS)" (LocationManager, ek kütüphane yok): çalışma anında izin, doğruluk bilgisi ("±8 m, iyi doğruluk"), izin reddi / konum kapalı / 15 sn zaman aşımı mesajları, "bir daha sorma" durumunda Ayarlar kısayolu. Harita seçicide "Konumum" butonu + mavi "Buradasın" noktası (seçim yine dokunuşla → +5 bonus kötüye kullanılamaz)
 - [x] Yuva kaydına opsiyonel fotoğraf — kamera/galeri, EXIF temizliği, kartta küçük resim (DB v4)
 - [x] **PDF uyum raporu** (otel çalışanı/yöneticisi; 30/90/365 gün dönem seçimi, ay ay kanıt takvimi, çalışan katkısı, ihlal/karar özeti) — Android `PdfDocument` + `PdfRenderer` önizleme
 - [x] **Katkı sertifikası PDF** (puan detay penceresinden; rozet madalyası, puan/kayıt kutuları, sertifika no)
@@ -157,6 +158,10 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 26 | `chore(seed)` | Demo kapanış kanıtları 365 güne yayıldı, otellere katılım tarihi (420/400/380/200/21 gün önce) eklendi |
 | 27 | `feat(puansistemi)` | Liderlik sıralaması ve son puan hareketleri sorguları, `SiralamaHesaplayici` + testleri |
 | 28 | `feat(puansistemi)` | Puan detayı alt sayfası ve liderlik tablosu (ilk 10 + kendi sıran, e-posta maskeleme) |
+| 29 | `docs(proje-durumu)` | 365 günlük uyum oranı ve liderlik tablosu adımları işlendi |
+| 30 | `feat(konum)` | `KonumAlici` (LocationManager, taze son konum → tek ölçüm), `KonumKalitesi` + testleri, konum izinleri |
+| 31 | `feat(yuva-takip)` | Yuva formunda GPS ile mevcut konum: izin akışı, doğruluk bilgisi, hata mesajları |
+| 32 | `feat(harita)` | Konum seçicide "Konumum" butonu ve "Buradasın" noktası; izin varsa harita mevcut konumda açılır |
 
 ## 8. Nerede kaldık?
 

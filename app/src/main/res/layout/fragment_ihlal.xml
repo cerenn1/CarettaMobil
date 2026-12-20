@@ -30,6 +30,20 @@
         <EditText android:id="@+id/etNot" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="top" android:minLines="2" android:inputType="textMultiLine|textCapSentences" android:hint="Ne gördün? (opsiyonel)" />
 
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Kanıt fotoğrafı (opsiyonel)" />
+        <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Yüksek/Kritik bildirimlerde fotoğraf, yönetimin doğrulamasını hızlandırır. Konum ve cihaz bilgisi (EXIF) silinir." />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnFotoCek" style="@style/Btn.OutlineDark"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="📷 Fotoğraf Çek" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnFotoGaleri" style="@style/Btn.OutlineDark"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:maxLines="1" android:text="🖼 Galeriden" />
+        </LinearLayout>
+        <ImageView android:id="@+id/ivFoto" android:layout_width="match_parent" android:layout_height="160dp" android:layout_marginTop="8dp"
+            android:scaleType="centerCrop" android:visibility="gone" android:contentDescription="Seçilen ihlal fotoğrafı" />
+        <TextView android:id="@+id/btnFotoKaldir" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:padding="6dp" android:text="✕ Fotoğrafı kaldır" android:textStyle="bold" android:visibility="gone" />
+
         <!-- Canlı risk önizlemesi -->
         <LinearLayout android:id="@+id/kutuOnizleme" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
             android:orientation="vertical" android:padding="14dp" android:background="@drawable/bg_kart_kum">

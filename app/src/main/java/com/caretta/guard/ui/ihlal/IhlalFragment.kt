@@ -21,7 +21,14 @@ import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointBackward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import com.caretta.guard.util.FotografHatasi
+import com.caretta.guard.util.FotografYardimcisi
 
 /** Gözlemci: ihlal bildirir; seçimler değiştikçe risk skoru ve öncelik canlı önizlenir. */
 class IhlalFragment : Fragment() {
@@ -29,6 +36,10 @@ class IhlalFragment : Fragment() {
     private val b get() = _b!!
     private var oteller: List<Otel> = emptyList()
     private var tarih = Tarih.bugun()
+    private var fotoYol: String? = null   // EXIF'i temizlenmiş, uygulamanın özel klasöründeki fotoğraf
+    private var cekimUri: android.net.Uri? = null
+    private val galeri = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) fotoSecildi(uri) }
+    private val kamera = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) cekimUri?.let { fotoSecildi(it) } }
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = FragmentIhlalBinding.inflate(i, c, false)
@@ -52,6 +63,14 @@ class IhlalFragment : Fragment() {
         }
         b.spOtel.onItemSelectedListener = degisti; b.spKategori.onItemSelectedListener = degisti; b.spSaat.onItemSelectedListener = degisti
         b.btnBildir.setOnClickListener { bildir() }
+        b.btnFotoGaleri.setOnClickListener { galeri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        b.btnFotoCek.setOnClickListener {
+            val klasor = java.io.File(requireContext().cacheDir, "foto").apply { mkdirs() }
+            val uri = FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.fileprovider",
+                java.io.File(klasor, "ihlal_${System.currentTimeMillis()}.jpg"))
+            cekimUri = uri; kamera.launch(uri)
+        }
+        b.btnFotoKaldir.setOnClickListener { fotoYol = null; fotoGoster() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             oteller = repo.otelleriGetir()
@@ -89,15 +108,34 @@ class IhlalFragment : Fragment() {
         picker.show(childFragmentManager, "ihlal_tarih")
     }
 
+    /** Yuva formundakiyle aynı güvenli akış: boyut + dosya imzası kontrolü, EXIF temizliği, UUID ad. */
+    private fun fotoSecildi(uri: android.net.Uri) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri, "ihlal") }
+                fotoYol = dosya.path; fotoGoster(); b.tvMesaj.text = ""
+            } catch (e: FotografHatasi) { b.tvMesaj.text = e.message ?: "Fotoğraf eklenemedi" }
+            java.io.File(requireContext().cacheDir, "foto").listFiles()?.forEach { it.delete() }
+        }
+    }
+
+    private fun fotoGoster() {
+        val dosya = fotoYol?.let { java.io.File(it) }?.takeIf { it.exists() }
+        if (dosya == null) { fotoYol = null; b.ivFoto.setImageDrawable(null) } else b.ivFoto.setImageURI(android.net.Uri.fromFile(dosya))
+        b.ivFoto.visibility = if (dosya != null) View.VISIBLE else View.GONE
+        b.btnFotoKaldir.visibility = b.ivFoto.visibility
+    }
+
     private fun bildir() {
         val otel = secilenOtel() ?: return
         if (tarih > Tarih.bugun()) { b.tvMesaj.text = "Gelecek bir tarih girilemez"; return }
         b.btnBildir.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            val sonuc = repo.ihlalBildir(oturum.kullaniciId, otel.id, secilenKategori(), tarih, b.spSaat.selectedItemPosition, b.etNot.text.toString())
+            val sonuc = repo.ihlalBildir(oturum.kullaniciId, otel.id, secilenKategori(), tarih, b.spSaat.selectedItemPosition, b.etNot.text.toString(), fotoYol)
             if (_b == null) return@launch
             b.btnBildir.isEnabled = true
             b.etNot.setText(""); b.tvMesaj.text = ""
+            fotoYol = null; fotoGoster()
             onizle()
             Snackbar.make(b.root, "Bildirildi · risk ${sonuc.riskSkoru} (${sonuc.oncelik.etiket})", Snackbar.LENGTH_LONG).show()
         }

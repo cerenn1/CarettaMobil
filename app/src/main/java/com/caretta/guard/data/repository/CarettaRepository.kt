@@ -9,6 +9,7 @@ import com.caretta.guard.domain.RiskHesaplayici
 import com.caretta.guard.domain.RiskUyarisi
 import com.caretta.guard.domain.SiralamaHesaplayici
 import com.caretta.guard.domain.UyumHesaplayici
+import com.caretta.guard.domain.KaydedenEtiketi
 import com.caretta.guard.domain.UyelikKurallari
 import com.caretta.guard.domain.SlaHesaplayici
 import com.caretta.guard.util.SifreYardimcisi
@@ -45,7 +46,8 @@ data class YoneticiOzeti(
     val kullanilanKoltuk: Int,          // aktif çalışan sayısı (koltuk sayan)
     val calisanlar: List<CalisanSatiri>,
     val bolgeselKayitlar: List<YuvaKaydi>,
-    val satinAlmalar: List<KoltukSatinAlma> = emptyList()
+    val satinAlmalar: List<KoltukSatinAlma> = emptyList(),
+    val kaydedenEtiketleri: Map<Long, String> = emptyMap()   // yuva kaydı id → "kim kaydetti" (KaydedenEtiketi)
 )
 
 /** Yöneticinin karar vermesini destekleyen kısa analiz (tek otel). */
@@ -336,7 +338,10 @@ class CarettaRepository(private val db: AppDatabase) {
         val bolgesel = db.yuvaKaydiDao().tumKayitlar()
             .filter { haversineKm(otel.latitude, otel.longitude, it.latitude, it.longitude) <= 7.0 }
             .take(10)
-        return YoneticiOzeti(otel, db.userDao().aktifCalisanSayisi(otelId), calisanlar, bolgesel, db.koltukSatinAlmaDao().otelGecmisi(otelId))
+        val kaydedenler = bolgesel.map { it.userId }.distinct().associateWith { db.userDao().getir(it) }
+        val etiketler = bolgesel.associate { it.id to KaydedenEtiketi.hesapla(kaydedenler[it.userId], otelId) }
+        return YoneticiOzeti(otel, db.userDao().aktifCalisanSayisi(otelId), calisanlar, bolgesel,
+            db.koltukSatinAlmaDao().otelGecmisi(otelId), etiketler)
     }
 
     // ---------- Karar destek: ihlal bildirimi, risk skoru, yönetici kararı ----------

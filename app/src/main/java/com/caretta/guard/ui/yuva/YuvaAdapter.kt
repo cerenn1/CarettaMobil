@@ -16,6 +16,9 @@ import com.caretta.guard.util.Tarih
 class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdapter<YuvaKaydi, YuvaAdapter.VH>(Fark) {
     class VH(val b: ItemYuvaBinding) : RecyclerView.ViewHolder(b.root)
 
+    /** Yönetici listesinde "kim kaydetti" satırı; null dönerse (veya atanmazsa) satır gizli kalır. */
+    var kaydedenEtiketi: ((YuvaKaydi) -> String?)? = null
+
     override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(ItemYuvaBinding.inflate(LayoutInflater.from(p.context), p, false))
 
     override fun onBindViewHolder(h: VH, pos: Int) {
@@ -36,6 +39,9 @@ class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdap
         h.b.tvKonum.text = "📍 ${k.bolge ?: "Konum"} · %.4f, %.4f".format(k.latitude, k.longitude)
         h.b.tvNot.text = k.notlar.orEmpty()
         h.b.tvNot.visibility = if (k.notlar.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
+        val kaydeden = kaydedenEtiketi?.invoke(k)
+        h.b.tvKaydeden.text = kaydeden?.let { "👤 Kaydeden: $it" }
+        h.b.tvKaydeden.visibility = if (kaydeden != null) View.VISIBLE else View.GONE
         // Kanıt fotoğrafı varsa küçültülmüş (1/4 çözünürlük) halde kartta göster
         val kucuk = k.fotografYolu?.let { yol ->
             java.io.File(yol).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }) }

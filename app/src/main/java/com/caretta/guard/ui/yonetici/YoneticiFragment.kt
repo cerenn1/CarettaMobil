@@ -111,6 +111,7 @@ class YoneticiFragment : Fragment() {
             }
             bb.listeCalisan.addView(satir.root)
         }
+        adapter.kaydedenEtiketi = { ozet.kaydedenEtiketleri[it.id] }
         adapter.submitList(ozet.bolgeselKayitlar)
         bb.tvBolgeselBos.visibility = if (ozet.bolgeselKayitlar.isEmpty()) View.VISIBLE else View.GONE
     }

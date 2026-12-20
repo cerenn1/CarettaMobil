@@ -132,5 +132,6 @@ data class IhlalBildirimi(
     val kararGerekcesi: String? = null,
     val kararVerenId: Long? = null,
     val kararZamani: Long? = null,
+    val fotografYolu: String? = null,   // opsiyonel kanıt fotoğrafı (EXIF temizlenmiş, UUID adlı); Yüksek/Kritik'te yoksa şüphe rozeti
     val olusturulma: Long = System.currentTimeMillis()
 )

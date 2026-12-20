@@ -61,7 +61,12 @@ interface YuvaKaydiDao {
     @Query("SELECT * FROM yuva_kayitlari ORDER BY tarih DESC, id DESC") suspend fun tumKayitlar(): List<YuvaKaydi>
     @Query("SELECT durum, COUNT(*) AS adet FROM yuva_kayitlari WHERE userId = :userId GROUP BY durum")
     suspend fun durumDagilimi(userId: Long): List<DurumSayisi>
+    @Query("SELECT userId AS kisiId, olusturulma AS zaman FROM yuva_kayitlari WHERE userId IN (:kisiler)")
+    suspend fun kisiZamanlari(kisiler: List<Long>): List<KisiZamani>
 }
+
+/** Bir kişinin bir kayıt/ihlal giriş zamanı (şüpheli kayıt kuralı için). */
+data class KisiZamani(val kisiId: Long, val zaman: Long)
 
 @Dao
 interface KapanisKanitiDao {
@@ -112,6 +117,10 @@ interface IhlalBildirimiDao {
     fun bildirenBildirimleri(userId: Long): LiveData<List<IhlalBildirimi>>
 
     @Query("SELECT * FROM ihlal_bildirimleri WHERE otelId = :otelId") suspend fun otelTumu(otelId: Long): List<IhlalBildirimi>
+
+    /** Şüphe kuralı "kısa sürede çoklu kayıt" için: verilen kişilerin tüm bildirim zamanları. */
+    @Query("SELECT bildirenId AS kisiId, olusturulma AS zaman FROM ihlal_bildirimleri WHERE bildirenId IN (:kisiler)")
+    suspend fun kisiZamanlari(kisiler: List<Long>): List<KisiZamani>
 
     /** Tekrar sıklığı: aynı otel + kategoride [baslangic, bitis) aralığındaki bildirim sayısı. */
     @Query("SELECT COUNT(*) FROM ihlal_bildirimleri WHERE otelId = :otelId AND kategori = :kategori AND olusturulma >= :baslangic AND olusturulma < :bitis")

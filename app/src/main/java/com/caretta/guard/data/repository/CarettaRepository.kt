@@ -10,6 +10,8 @@ import com.caretta.guard.domain.RiskUyarisi
 import com.caretta.guard.domain.SiralamaHesaplayici
 import com.caretta.guard.domain.UyumHesaplayici
 import com.caretta.guard.domain.KaydedenEtiketi
+import com.caretta.guard.domain.SupheRozeti
+import com.caretta.guard.domain.SupheliKayitKurallari
 import com.caretta.guard.domain.UyelikKurallari
 import com.caretta.guard.domain.SlaHesaplayici
 import com.caretta.guard.util.SifreYardimcisi
@@ -47,7 +49,8 @@ data class YoneticiOzeti(
     val calisanlar: List<CalisanSatiri>,
     val bolgeselKayitlar: List<YuvaKaydi>,
     val satinAlmalar: List<KoltukSatinAlma> = emptyList(),
-    val kaydedenEtiketleri: Map<Long, String> = emptyMap()   // yuva kaydı id → "kim kaydetti" (KaydedenEtiketi)
+    val kaydedenEtiketleri: Map<Long, String> = emptyMap(),   // yuva kaydı id → "kim kaydetti" (KaydedenEtiketi)
+    val supheRozetleri: Map<Long, List<SupheRozeti>> = emptyMap()   // yuva kaydı id → şüphe rozetleri
 )
 
 /** Yöneticinin karar vermesini destekleyen kısa analiz (tek otel). */
@@ -334,14 +337,44 @@ class CarettaRepository(private val db: AppDatabase) {
         val bas = Tarih.gunOnce(UYUM_DONEMI_GUN - 1)
         val calisanlar = kullanicilar.filter { it.rol == Rol.OTEL_CALISANI }
             .map { CalisanSatiri(it, db.kapanisKanitiDao().kullaniciKanitSayisi(it.id, bas, Tarih.bugun())) }
-        // Otelin 7 km çevresindeki herkese ait yuva kayıtları
-        val bolgesel = db.yuvaKaydiDao().tumKayitlar()
-            .filter { haversineKm(otel.latitude, otel.longitude, it.latitude, it.longitude) <= 7.0 }
-            .take(10)
-        val kaydedenler = bolgesel.map { it.userId }.distinct().associateWith { db.userDao().getir(it) }
-        val etiketler = bolgesel.associate { it.id to KaydedenEtiketi.hesapla(kaydedenler[it.userId], otelId) }
+        // Otelin 7 km çevresindeki herkese ait son 10 yuva kaydı + ekibin 7 km DIŞINDA girdiği kayıtlar (doğrulama için)
+        val tumu = db.yuvaKaydiDao().tumKayitlar()
+        val ekip = kullanicilar.map { it.id }.toSet()
+        val yakin = tumu.filter { haversineKm(otel.latitude, otel.longitude, it.latitude, it.longitude) <= SupheliKayitKurallari.UZAK_KM }.take(10)
+        val ekipUzak = tumu.filter { it.userId in ekip && SupheliKayitKurallari.konumUzakMi(otel.latitude, otel.longitude, it.latitude, it.longitude) }
+        val aday = (yakin + ekipUzak).distinctBy { it.id }
+        val kaydedenler = aday.map { it.userId }.distinct().associateWith { db.userDao().getir(it) }
+        val etiketler = aday.associate { it.id to KaydedenEtiketi.hesapla(kaydedenler[it.userId], otelId) }
+        val rozetler = yuvaSupheRozetleri(aday, kaydedenler)
+        // Rozetli (şüpheli) kayıtlar en üstte, sonra en yeni tarih
+        val bolgesel = aday.sortedWith(compareByDescending<YuvaKaydi> { rozetler[it.id].orEmpty().isNotEmpty() }.thenByDescending { it.tarih })
         return YoneticiOzeti(otel, db.userDao().aktifCalisanSayisi(otelId), calisanlar, bolgesel,
-            db.koltukSatinAlmaDao().otelGecmisi(otelId), etiketler)
+            db.koltukSatinAlmaDao().otelGecmisi(otelId), etiketler, rozetler)
+    }
+
+    // ---------- Şüpheli / doğrulanmamış kayıt rozetleri (Karar Destek) ----------
+    /** Kişi id → o kişinin tüm yuva kaydı + ihlal bildirimi giriş zamanları ("kısa sürede çoklu kayıt" kuralı için). */
+    private suspend fun kisiZamanlari(kisiler: List<Long>): Map<Long, List<Long>> {
+        if (kisiler.isEmpty()) return emptyMap()
+        return (db.yuvaKaydiDao().kisiZamanlari(kisiler) + db.ihlalBildirimiDao().kisiZamanlari(kisiler))
+            .groupBy({ it.kisiId }, { it.zaman })
+    }
+
+    private suspend fun yuvaSupheRozetleri(kayitlar: List<YuvaKaydi>, kaydedenler: Map<Long, User?>): Map<Long, List<SupheRozeti>> {
+        val zamanlar = kisiZamanlari(kaydedenler.keys.toList())
+        val otelKonumu = kaydedenler.values.mapNotNull { it?.otelId }.distinct()
+            .associateWith { db.otelDao().getir(it)?.let { o -> o.latitude to o.longitude } }
+        return kayitlar.associate { k ->
+            val kaydeden = kaydedenler[k.userId]
+            val konum = kaydeden?.takeIf { it.rol.otelRolumu }?.otelId?.let { otelKonumu[it] }
+            k.id to SupheliKayitKurallari.yuvaRozetleri(k.olusturulma, k.latitude, k.longitude, konum, zamanlar[k.userId].orEmpty())
+        }
+    }
+
+    /** Kararlar ekranı: her ihlal için şüphe rozetleri (fotoğrafsız Yüksek/Kritik, 10 dakikada çoklu giriş). */
+    suspend fun ihlalSupheRozetleri(liste: List<IhlalBildirimi>): Map<Long, List<SupheRozeti>> {
+        val zamanlar = kisiZamanlari(liste.map { it.bildirenId }.distinct())
+        return liste.associate { it.id to SupheliKayitKurallari.ihlalRozetleri(it.olusturulma, it.oncelik, it.fotografYolu, zamanlar[it.bildirenId].orEmpty()) }
     }
 
     // ---------- Karar destek: ihlal bildirimi, risk skoru, yönetici kararı ----------
@@ -354,12 +387,14 @@ class CarettaRepository(private val db: AppDatabase) {
         return RiskHesaplayici.hesapla(kategori, saat, tekrar)
     }
 
-    suspend fun ihlalBildir(bildirenId: Long, otelId: Long, kategori: IhlalKategorisi, olayTarihi: String, olaySaati: Int, notlar: String?): IhlalBildirimi {
+    suspend fun ihlalBildir(bildirenId: Long, otelId: Long, kategori: IhlalKategorisi, olayTarihi: String, olaySaati: Int, notlar: String?,
+                            fotografYolu: String? = null): IhlalBildirimi {
         val simdi = System.currentTimeMillis()
         val sonuc = ihlalOnizleme(otelId, kategori, olaySaati)
         val b = IhlalBildirimi(
             bildirenId = bildirenId, otelId = otelId, kategori = kategori, olayTarihi = olayTarihi, olaySaati = olaySaati,
-            notlar = notlar?.trim()?.takeIf { it.isNotEmpty() }, riskSkoru = sonuc.skor, oncelik = sonuc.oncelik, olusturulma = simdi
+            notlar = notlar?.trim()?.takeIf { it.isNotEmpty() }, riskSkoru = sonuc.skor, oncelik = sonuc.oncelik,
+            fotografYolu = fotografYolu, olusturulma = simdi
         )
         return b.copy(id = db.ihlalBildirimiDao().ekle(b))
     }

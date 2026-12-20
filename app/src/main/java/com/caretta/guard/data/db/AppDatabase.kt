@@ -8,7 +8,7 @@ import com.caretta.guard.data.model.*
 
 @Database(
     entities = [Otel::class, User::class, YuvaKaydi::class, KapanisKaniti::class, KullaniciPuani::class, IhlalBildirimi::class, KoltukSatinAlma::class],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

@@ -31,7 +31,7 @@ class CarettaApp : Application() {
         repository = CarettaRepository(db)
         oturum = OturumYoneticisi(this)
         CoroutineScope(Dispatchers.IO).launch {
-            SeedData.yukle(db)
+            SeedData.yukle(db, java.io.File(filesDir, "ihlal"))
             seedHazir.complete(Unit)
         }
     }

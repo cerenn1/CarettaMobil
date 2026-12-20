@@ -37,9 +37,30 @@ object SeedData {
         IhlalKategorisi.COP_ATIK to "Kumsalda plastik atık ve yiyecek artıkları var."
     )
 
-    suspend fun yukle(db: AppDatabase) {
+    /**
+     * Demo ihlallerinde kullanılacak örnek "kanıt fotoğrafı": gerçek bir fotoğraf repoya konmasın diye
+     * kum/deniz/gece ışığı çizilerek üretilir. Dosya uygulamanın özel klasöründe durur; EXIF içermez.
+     */
+    private fun demoKanitFotografi(klasor: java.io.File): String? = try {
+        val bmp = android.graphics.Bitmap.createBitmap(640, 420, android.graphics.Bitmap.Config.RGB_565)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        c.drawColor(0xFF1E2A44.toInt())                                   // gece gökyüzü
+        p.color = 0xFF2F6F72.toInt(); c.drawRect(0f, 200f, 640f, 290f, p)  // deniz
+        p.color = 0xFFE6D3B3.toInt(); c.drawRect(0f, 290f, 640f, 420f, p)  // kum
+        p.color = 0xFFFFE08A.toInt(); c.drawCircle(520f, 150f, 26f, p)     // sahile vuran ışık
+        p.alpha = 70; c.drawCircle(520f, 150f, 70f, p); p.alpha = 255
+        p.color = 0xFFFFFFFF.toInt(); p.textSize = 30f; c.drawText("Demo kanıt fotoğrafı", 24f, 60f, p)
+        klasor.mkdirs()
+        val dosya = java.io.File(klasor, "demo_ihlal_kaniti.jpg")
+        dosya.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it) }
+        dosya.path
+    } catch (e: Exception) { null }
+
+    suspend fun yukle(db: AppDatabase, demoFotoKlasoru: java.io.File? = null) {
         if (db.userDao().sayi() > 0) return
         val rnd = Random(42)
+        val demoFoto = demoFotoKlasoru?.let { demoKanitFotografi(it) }
 
         // --- Oteller (Antalya kıyı şeridi) ---
         val oteller = listOf(
@@ -98,7 +119,9 @@ object SeedData {
                 var b = IhlalBildirimi(
                     bildirenId = gonulluler[ri.nextInt(gonulluler.size)], otelId = otel.id, kategori = kat,
                     olayTarihi = Tarih.gunOnce((onceSaat / 24).toInt()), olaySaati = saat, notlar = ihlalNotlari[kat],
-                    riskSkoru = sonuc.skor, oncelik = sonuc.oncelik, olusturulma = olusturulma
+                    riskSkoru = sonuc.skor, oncelik = sonuc.oncelik, olusturulma = olusturulma,
+                    // Her 3 bildirimden 2'si fotoğraflı (rastgele sayı tüketmez, önceki veri değişmez)
+                    fotografYolu = if (j % 3 != 2) demoFoto else null
                 )
                 if (!bekleyenMi) {
                     val karar = when (ri.nextInt(10)) { in 0..3 -> Karar.GECICI_KAPATMA; in 4..7 -> Karar.KALICI_ONLEM_BAKIM; else -> Karar.GEREKCELI_RED }
@@ -113,6 +136,12 @@ object SeedData {
             }
         }
 
+        // Kayıtların giriş zamanı tarihine uygun olsun (varsayılan "şimdi" olursa hepsi aynı saniyede girilmiş görünür ve
+        // "kısa sürede çoklu kayıt" kuralını yanlışlıkla tetikler). 02:00'den başlayıp 13'er dakika kayan sayaç; rastgelelik yok.
+        var zamanSayaci = 0
+        fun kayitZamani(gunOnce: Int): Long =
+            Tarih.tarihToUtcMilis(Tarih.gunOnce(gunOnce)) + 2 * saatMs + (zamanSayaci++ % 97) * 13 * 60_000L
+
         // --- Yuva kayıtları: demo kullanıcıya 12 (Bronz rozet), diğerlerine 2-9 ---
         suspend fun yuvaKaydiEkle(userId: Long, gunOnce: Int) {
             val b = bolgeler[rnd.nextInt(bolgeler.size)]
@@ -123,7 +152,7 @@ object SeedData {
                     latitude = b.lat + (rnd.nextDouble() - 0.5) * 0.02,
                     longitude = b.lon + (rnd.nextDouble() - 0.5) * 0.02,
                     tarih = Tarih.gunOnce(gunOnce), durum = durum,
-                    notlar = notlar[rnd.nextInt(notlar.size)], bolge = b.ad
+                    notlar = notlar[rnd.nextInt(notlar.size)], bolge = b.ad, olusturulma = kayitZamani(gunOnce)
                 )
             )
             db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
@@ -140,7 +169,7 @@ object SeedData {
         suspend fun personelKaydi(userId: Long, lat: Double, lon: Double, gunOnce: Int, bolge: String) {
             val durum = when (rp.nextInt(10)) { in 0..5 -> YuvaDurumu.AKTIF; in 6..8 -> YuvaDurumu.CIKIS_YAPTI; else -> YuvaDurumu.RISK_ALTINDA }
             db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = Tarih.gunOnce(gunOnce), durum = durum,
-                notlar = personelNotlari[rp.nextInt(personelNotlari.size)], bolge = bolge))
+                notlar = personelNotlari[rp.nextInt(personelNotlari.size)], bolge = bolge, olusturulma = kayitZamani(gunOnce)))
             db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
         }
         // Belek sahil şeridi (yaklaşık, doğu-batı uzanan kıyı): batıdan doğuya eşit aralıklı noktalar
@@ -193,8 +222,25 @@ object SeedData {
         db.userDao().aktifDurumuAyarla(eski, false)
         listOf(Triple(36.8570, 31.0490, 75), Triple(36.8552, 31.0615, 68)).forEach { (lat, lon, gun) ->
             db.yuvaKaydiDao().ekle(YuvaKaydi(userId = eski, latitude = lat, longitude = lon, tarih = Tarih.gunOnce(gun),
-                durum = YuvaDurumu.CIKIS_YAPTI, notlar = "Pasif yapılmadan önce girilen kayıt (silinmez).", bolge = "Belek"))
+                durum = YuvaDurumu.CIKIS_YAPTI, notlar = "Pasif yapılmadan önce girilen kayıt (silinmez).", bolge = "Belek", olusturulma = kayitZamani(gun)))
             db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = eski, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
+        }
+
+        // --- Şüpheli kayıt demosu (rastgelelik yok): Yönetim/Kararlar ekranında rozetler görünsün diye ---
+        // (1) Belek çalışanı, otelinden ~31 km uzakta (Side) bir yuva kaydı girmiş → "Konum otelden uzak"
+        val belekCalisan = calisanlar[0].second
+        db.yuvaKaydiDao().ekle(YuvaKaydi(userId = belekCalisan, latitude = 36.7690, longitude = 31.3870, tarih = Tarih.gunOnce(1),
+            durum = YuvaDurumu.AKTIF, notlar = "İzin günü Side'de görülen yuva işaretlendi.", bolge = "Side", olusturulma = kayitZamani(1)))
+        db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = belekCalisan, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
+        // (2) Aynı gönüllü 4 dakika arayla Belek'e iki fotoğrafsız bildirim göndermiş → "Kısa sürede çoklu kayıt" (+ Yüksek/Kritik ise "Fotoğraf kanıtı yok")
+        val ardArda = gonulluler[1]
+        listOf(IhlalKategorisi.YUVA_YAKINI_RAHATSIZLIK to 50L, IhlalKategorisi.GECE_ISIK_IHLALI to 46L).forEach { (kat, dkOnce) ->
+            val zaman = simdi - dkOnce * 60_000L
+            val tekrar = db.ihlalBildirimiDao().tekrarSayisi(oteller[0].id, kat, zaman - 14 * 24 * saatMs, zaman)
+            val sonuc = RiskHesaplayici.hesapla(kat, 23, tekrar)
+            db.ihlalBildirimiDao().ekle(IhlalBildirimi(bildirenId = ardArda, otelId = oteller[0].id, kategori = kat,
+                olayTarihi = Tarih.gunOnce(0), olaySaati = 23, notlar = ihlalNotlari[kat], riskSkoru = sonuc.skor,
+                oncelik = sonuc.oncelik, olusturulma = zaman))
         }
     }
 }

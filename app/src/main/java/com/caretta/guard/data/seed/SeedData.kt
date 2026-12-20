@@ -42,11 +42,11 @@ object SeedData {
 
         // --- Oteller (Antalya kıyı şeridi) ---
         val oteller = listOf(
-            Otel(ad = "Belek Palm Resort", bolge = "Belek", latitude = 36.8605, longitude = 31.0580, davetKodu = "BELEK2026", koltukSayisi = 5),
-            Otel(ad = "Side Mare Hotel", bolge = "Side", latitude = 36.7655, longitude = 31.3880, davetKodu = "SIDE2026X", koltukSayisi = 3),
-            Otel(ad = "Kemer Olympos Beach", bolge = "Kemer", latitude = 36.5990, longitude = 30.5570, davetKodu = "KEMER2026", koltukSayisi = 4),
-            Otel(ad = "Patara Dunes Lodge", bolge = "Patara", latitude = 36.2590, longitude = 29.3120, davetKodu = "PATARA026", koltukSayisi = 2),
-            Otel(ad = "Dalyan Lagoon Hotel", bolge = "Dalyan-İztuzu", latitude = 36.7880, longitude = 28.6240, davetKodu = "DALYAN026", koltukSayisi = 1)
+            Otel(ad = "Belek Palm Resort", bolge = "Belek", latitude = 36.8605, longitude = 31.0580, davetKodu = "BELEK2026", koltukSayisi = 5, katilimTarihi = Tarih.gunOnce(420)),
+            Otel(ad = "Side Mare Hotel", bolge = "Side", latitude = 36.7655, longitude = 31.3880, davetKodu = "SIDE2026X", koltukSayisi = 3, katilimTarihi = Tarih.gunOnce(400)),
+            Otel(ad = "Kemer Olympos Beach", bolge = "Kemer", latitude = 36.5990, longitude = 30.5570, davetKodu = "KEMER2026", koltukSayisi = 4, katilimTarihi = Tarih.gunOnce(380)),
+            Otel(ad = "Patara Dunes Lodge", bolge = "Patara", latitude = 36.2590, longitude = 29.3120, davetKodu = "PATARA026", koltukSayisi = 2, katilimTarihi = Tarih.gunOnce(200)),
+            Otel(ad = "Dalyan Lagoon Hotel", bolge = "Dalyan-İztuzu", latitude = 36.7880, longitude = 28.6240, davetKodu = "DALYAN026", koltukSayisi = 1, katilimTarihi = Tarih.gunOnce(21))
         ).map { it.copy(id = db.otelDao().ekle(it)) }
 
         // --- Kullanıcılar ---
@@ -156,9 +156,22 @@ object SeedData {
         val uyumSeviyeleri = listOf(0.93, 0.80, 0.60, 0.45, 0.97)
         calisanlar.forEachIndexed { i, (otel, calisanId) ->
             for (gun in 0 until 30) {
-                if (rnd.nextDouble() < uyumSeviyeleri[i]) {
+                if (rnd.nextDouble() < uyumSeviyeleri[i] && Tarih.gunOnce(gun) >= otel.katilimTarihi) {
                     db.kapanisKanitiDao().ekle(KapanisKaniti(otelId = otel.id, kullaniciId = calisanId, tarih = Tarih.gunOnce(gun)))
                     db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = calisanId, puan = 5, sebep = "KAPANIS_KANITI_YUKLENDI"))
+                }
+            }
+        }
+
+        // --- Eski kapanış kanıtları: 30-364 gün önce (90/365 günlük raporlar gerçekçi görünsün diye).
+        //     Ayrı tohum (önceki veri değişmez); yalnızca katılım tarihinden sonrası; eski günlere puan yazılmaz. ---
+        val rk = Random(13)
+        calisanlar.forEachIndexed { i, (otel, calisanId) ->
+            for (gun in 30 until 365) {
+                val tarih = Tarih.gunOnce(gun)
+                if (tarih < otel.katilimTarihi) continue
+                if (rk.nextDouble() < uyumSeviyeleri[i]) {
+                    db.kapanisKanitiDao().ekle(KapanisKaniti(otelId = otel.id, kullaniciId = calisanId, tarih = tarih))
                 }
             }
         }

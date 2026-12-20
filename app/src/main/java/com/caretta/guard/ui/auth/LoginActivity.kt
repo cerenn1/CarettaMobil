@@ -55,6 +55,7 @@ class LoginActivity : AppCompatActivity() {
         b.pillGozlemci.setOnClickListener { rolSec(Rol.KULLANICI) }
         b.pillCalisan.setOnClickListener { rolSec(Rol.OTEL_CALISANI) }
         b.pillYonetici.setOnClickListener { rolSec(Rol.OTEL_YONETICISI) }
+        b.btnEtki.setOnClickListener { EtkiSheet().show(supportFragmentManager, "etki") }
         b.btnHeroKayit.setOnClickListener {
             modSec(true)
             b.scroll.post { b.scroll.smoothScrollTo(0, b.kartAuth.top - 16) }

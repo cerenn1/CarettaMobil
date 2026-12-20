@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Etkimiz / Kapsam Alanımız: web'deki #etki-alani-section. Üç AYRI veri kümesi ayrı kutularda, birbirine karıştırılmaz. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/beyaz">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Etkimiz / Kapsam Alanımız" />
+        <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="Herkese açık, kişisel veri içermez. Kayıt konumları cihaz dışına gönderilmeden bölgelere ayrılır." />
+
+        <!-- 1) Resmi korumalı yuvalama kumsalları -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:orientation="vertical" android:padding="18dp" android:background="@drawable/bg_kart_kum">
+            <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏖️ Resmi Korumalı Yuvalama Kumsalları" />
+            <LinearLayout android:id="@+id/kutuKumsal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
+            <TextView android:id="@+id/tvKumsalKaynak" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 2) Mavi Bayrak (ayrı sertifika) -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:orientation="vertical" android:padding="18dp" android:background="@drawable/bg_kart_gok">
+            <TextView android:id="@+id/tvMaviBaslik" style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:text="Bu, yukarıdaki yuvalama kumsalı listesinden ayrı ve farklı bir sertifikadır — karıştırılmamalıdır." />
+            <TextView android:id="@+id/tvMaviSayilar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:textSize="15sp" android:textColor="@color/metin" android:lineSpacingMultiplier="1.3" />
+            <TextView android:id="@+id/tvMaviKaynak" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 3) Platformun kendi verisi -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:orientation="vertical" android:padding="18dp" android:background="@drawable/bg_kart_adacayi">
+            <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📊 Platformun Kendi Verisi" />
+            <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:text="Bu bölüm resmi ulusal veri DEĞİL — platforma girilen gerçek kayıtlardan anlık hesaplanır." />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/tvToplamKayit" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" />
+                    <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="toplam yuva/gözlem kaydı" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/tvAktifOtel" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" />
+                    <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="aktif otel" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Kayıtlarımızın bulunduğu bölgeler" />
+            <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp"
+                android:text="Bölgeler, kayıtlı konumlara göre otomatik gruplanır (en yakın resmi kumsal, 25 km). 3'ten az kayıtlı bölgeler gizlilik için &quot;Diğer Bölge&quot;de toplanır." />
+            <LinearLayout android:id="@+id/kutuBolge" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

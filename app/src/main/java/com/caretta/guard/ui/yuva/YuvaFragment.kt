@@ -74,7 +74,7 @@ class YuvaFragment : Fragment() {
             val kayit = adapter.currentList.getOrNull(vh.bindingAdapterPosition) ?: return
             viewLifecycleOwner.lifecycleScope.launch {
                 repo.yuvaSil(kayit)
-                Snackbar.make(b.root, "Kayıt silindi", Snackbar.LENGTH_LONG)
+                Snackbar.make(b.root, if (kayit.haritadanSecildi) "Kayıt silindi · −15 puan" else "Kayıt silindi · −10 puan", Snackbar.LENGTH_LONG)
                     .setAnchorView(b.fabEkle)
                     .setAction("Geri Al") { viewLifecycleOwner.lifecycleScope.launch { repo.yuvaGeriAl(kayit) } }
                     .show()

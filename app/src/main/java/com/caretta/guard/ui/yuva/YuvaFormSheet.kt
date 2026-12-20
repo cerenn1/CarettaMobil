@@ -92,7 +92,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         } else {
             viewLifecycleOwner.lifecycleScope.launch {
                 val k = repo.yuvaGetir(id) ?: return@launch dismiss()
-                b.etLat.setText(k.latitude.toString()); b.etLon.setText(k.longitude.toString())
+                b.etLat.setText("%.5f".format(java.util.Locale.US, k.latitude)); b.etLon.setText("%.5f".format(java.util.Locale.US, k.longitude))
                 b.etNot.setText(k.notlar.orEmpty())
                 tarih = k.tarih; tarihGoster(); durumSec(k.durum)
                 fotoYol = k.fotografYolu; fotoGoster()

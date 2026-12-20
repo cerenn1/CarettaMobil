@@ -49,6 +49,7 @@ data class YuvaKaydi(
     val durum: YuvaDurumu,
     val notlar: String? = null,
     val bolge: String? = null,
+    val haritadanSecildi: Boolean = false,   // konum haritadan seçildiyse +5 bonus verildi (silinince geri alınır)
     val fotografYolu: String? = null,   // opsiyonel kanıt fotoğrafı (uygulamanın özel klasöründe, UUID adlı)
     val olusturulma: Long = System.currentTimeMillis()
 )

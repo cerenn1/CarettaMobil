@@ -101,7 +101,7 @@ class CarettaRepository(private val db: AppDatabase) {
         val bolge = Bolgeler.enYakinAdi(lat, lon) ?: "Özel konum"
         val not = notlar?.trim()?.takeIf { it.isNotEmpty() }
         if (id == null) {
-            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, fotografYolu = fotografYolu))
+            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, haritadanSecildi = haritadanSecildi, fotografYolu = fotografYolu))
             db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
             if (haritadanSecildi) db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 5, sebep = "HARITADAN_KONUM_SECILDI"))
         } else {
@@ -114,12 +114,14 @@ class CarettaRepository(private val db: AppDatabase) {
     suspend fun yuvaSil(k: YuvaKaydi) {
         db.yuvaKaydiDao().sil(k)
         db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = k.userId, puan = -10, sebep = "YUVA_KAYDI_SILINDI"))
+        if (k.haritadanSecildi) db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = k.userId, puan = -5, sebep = "HARITA_BONUSU_GERI_ALINDI"))
     }
 
     /** "Geri Al": aynı id ile kaydı yeniden yazar ve puanı iade eder. */
     suspend fun yuvaGeriAl(k: YuvaKaydi) {
         db.yuvaKaydiDao().geriYukle(k)
         db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = k.userId, puan = 10, sebep = "YUVA_KAYDI_GERI_ALINDI"))
+        if (k.haritadanSecildi) db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = k.userId, puan = 5, sebep = "HARITADAN_KONUM_SECILDI"))
     }
 
     // ---------- Kapanış kanıtı ----------

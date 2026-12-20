@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/beyaz">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puan ve Rozet Detayı" />
+
+        <!-- Özet: puan, rozet, sonraki rozete ilerleme -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:orientation="vertical" android:padding="18dp" android:background="@drawable/bg_kart_kum">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/tvToplam" style="@style/Yazi.Sayi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="40sp" />
+                <TextView android:id="@+id/tvRozetCip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp" android:paddingVertical="6dp" android:textColor="@color/beyaz" android:textSize="13sp" android:textStyle="bold" />
+            </LinearLayout>
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbRozet"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                app:trackThickness="10dp" app:trackCornerRadius="5dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp"
+                app:trackColor="#EADFCB" app:indicatorColor="@color/deniz" />
+            <TextView android:id="@+id/tvIlerleme" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+        </LinearLayout>
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Rozet basamakları" />
+        <LinearLayout android:id="@+id/kutuBasamak" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" />
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Son puan hareketleri" />
+        <LinearLayout android:id="@+id/kutuHareket" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="🏆 Liderlik tablosu" />
+        <TextView android:id="@+id/tvLiderAlt" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" />
+        <LinearLayout android:id="@+id/kutuLider" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
+
+        <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textSize="13sp"
+            android:text="Puan nasıl kazanılır: yuva/gözlem kaydı +10, konumu haritadan seçmek +5 bonus, günlük kapanış kanıtı (otel çalışanı) +5. Rozetler yuva kaydı sayısına göre verilir: Bronz 5, Gümüş 20, Altın 50." />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSertifika" style="@style/Btn.Primary"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="📄 Katkı Sertifikası (PDF)" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

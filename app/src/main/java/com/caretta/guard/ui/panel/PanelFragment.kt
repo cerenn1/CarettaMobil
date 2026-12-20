@@ -63,7 +63,7 @@ class PanelFragment : Fragment() {
             b.tvRozet.visibility = View.GONE; b.tvRozetYok.visibility = View.VISIBLE
             b.tvRozetYok.text = "Henüz rozet yok · Bronz rozete ${o.sonrakiRozeteKalan} kayıt kaldı"
         }
-        b.kartPuan.setOnClickListener { puanDetayi(o) }
+        b.kartPuan.setOnClickListener { PuanDetaySheet().show(childFragmentManager, "puanDetay") }
 
         // Uyum kartı sadece otel çalışanında
         val uyum = o.uyumOrani
@@ -85,34 +85,6 @@ class PanelFragment : Fragment() {
         val son = o.sonYuvaKaydi
         b.tvYuvaDetay.text = if (son != null) "Son kayıt: ${Tarih.goster(son.tarih)} · ${son.durum.etiket}"
         else "Sahada gözlemlediğin yuvaları kaydederek başla."
-    }
-
-    /** Web'deki "Puan ve Rozet Detayı" modalı. */
-    private fun puanDetayi(o: PanelOzeti) {
-        val adimlar = Rozet.entries.joinToString("\n") {
-            val kazanildi = o.yuvaKayitToplam >= it.esikYuvaKaydi
-            "${if (kazanildi) "✓" else "○"}  ${it.etiket}: ${it.esikYuvaKaydi} yuva kaydı"
-        }
-        val sonraki = o.sonrakiRozet?.let { "\n\nSonraki rozet: ${it.etiket} (${o.sonrakiRozeteKalan} kayıt kaldı)" } ?: "\n\nEn yüksek rozete ulaştınız 🎉"
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Puan ve Rozet Detayı")
-            .setMessage("Toplam puan: ${o.toplamPuan}\nYuva kaydı: ${o.yuvaKayitToplam}\n\n$adimlar$sonraki\n\nPuan kazanma: yuva kaydı +10, haritadan konum seçimi +5, kapanış kanıtı +5.")
-            .setPositiveButton("Kapat", null)
-            .setNeutralButton("Katkı Sertifikası (PDF)") { _, _ -> sertifikaUret(o) }
-            .show()
-    }
-
-    /** Puan özetinden tek sayfalık katkı sertifikası üretir ve önizlemede açar. */
-    private fun sertifikaUret(o: PanelOzeti) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val dosya = try {
-                withContext(Dispatchers.IO) { PdfUretici.katkiSertifikasi(requireContext(), o) }
-            } catch (e: Exception) {
-                android.util.Log.e("PdfUretici", "Sertifika oluşturulamadı", e)
-                android.widget.Toast.makeText(requireContext(), "Sertifika oluşturulamadı", android.widget.Toast.LENGTH_SHORT).show(); return@launch
-            }
-            PdfOnizlemeDialog.ac(dosya, "Katkı Sertifikası").show(parentFragmentManager, "pdf")
-        }
     }
 
     override fun onResume() { super.onResume(); vm.yenile() }

@@ -3,6 +3,7 @@ package com.caretta.guard.data.seed
 import com.caretta.guard.data.db.AppDatabase
 import com.caretta.guard.data.model.*
 import com.caretta.guard.util.SifreYardimcisi
+import com.caretta.guard.domain.UyelikKurallari
 import com.caretta.guard.util.Tarih
 import com.caretta.guard.domain.RiskHesaplayici
 import kotlin.random.Random
@@ -42,10 +43,10 @@ object SeedData {
 
         // --- Oteller (Antalya kıyı şeridi) ---
         val oteller = listOf(
-            Otel(ad = "Belek Palm Resort", bolge = "Belek", latitude = 36.8605, longitude = 31.0580, davetKodu = "BELEK2026", koltukSayisi = 5, katilimTarihi = Tarih.gunOnce(420)),
-            Otel(ad = "Side Mare Hotel", bolge = "Side", latitude = 36.7655, longitude = 31.3880, davetKodu = "SIDE2026X", koltukSayisi = 3, katilimTarihi = Tarih.gunOnce(400)),
-            Otel(ad = "Kemer Olympos Beach", bolge = "Kemer", latitude = 36.5990, longitude = 30.5570, davetKodu = "KEMER2026", koltukSayisi = 4, katilimTarihi = Tarih.gunOnce(380)),
-            Otel(ad = "Patara Dunes Lodge", bolge = "Patara", latitude = 36.2590, longitude = 29.3120, davetKodu = "PATARA026", koltukSayisi = 2, katilimTarihi = Tarih.gunOnce(200)),
+            Otel(ad = "Belek Palm Resort", bolge = "Belek", latitude = 36.8605, longitude = 31.0580, davetKodu = "BELEK2026", koltukSayisi = 5, katilimTarihi = Tarih.gunOnce(420), uyelikDurumu = UyelikDurumu.AKTIF),
+            Otel(ad = "Side Mare Hotel", bolge = "Side", latitude = 36.7655, longitude = 31.3880, davetKodu = "SIDE2026X", koltukSayisi = 3, katilimTarihi = Tarih.gunOnce(400), uyelikDurumu = UyelikDurumu.AKTIF),
+            Otel(ad = "Kemer Olympos Beach", bolge = "Kemer", latitude = 36.5990, longitude = 30.5570, davetKodu = "KEMER2026", koltukSayisi = 4, katilimTarihi = Tarih.gunOnce(380), uyelikDurumu = UyelikDurumu.AKTIF),
+            Otel(ad = "Patara Dunes Lodge", bolge = "Patara", latitude = 36.2590, longitude = 29.3120, davetKodu = "PATARA026", koltukSayisi = 2, katilimTarihi = Tarih.gunOnce(200), uyelikDurumu = UyelikDurumu.AKTIF),
             Otel(ad = "Dalyan Lagoon Hotel", bolge = "Dalyan-İztuzu", latitude = 36.7880, longitude = 28.6240, davetKodu = "DALYAN026", koltukSayisi = 1, katilimTarihi = Tarih.gunOnce(21))
         ).map { it.copy(id = db.otelDao().ekle(it)) }
 
@@ -174,6 +175,26 @@ object SeedData {
                     db.kapanisKanitiDao().ekle(KapanisKaniti(otelId = otel.id, kullaniciId = calisanId, tarih = tarih))
                 }
             }
+        }
+
+        // --- Üyelik: AKTİF otellerin satın alma geçmişi (1 deneme koltuğu + satın alınanlar). Dalyan hâlâ DENEME (1/1 dolu).
+        //     Rastgelelik yok, önceki veriyi etkilemez. ---
+        oteller.filter { it.uyelikDurumu == UyelikDurumu.AKTIF }.forEach { otel ->
+            val adet = otel.koltukSayisi - UyelikKurallari.DENEME_KOLTUK_SAYISI
+            val zaman = Tarih.tarihToUtcMilis(otel.katilimTarihi) + 3 * 86_400_000L
+            db.koltukSatinAlmaDao().ekle(KoltukSatinAlma(otelId = otel.id, satinAlanId = if (otel.id == oteller[0].id) belekYonetici else null,
+                koltukSayisi = adet, toplamTutarUsd = UyelikKurallari.toplamTutar(adet), durum = SatinAlmaDurumu.TAMAMLANDI,
+                olusturulma = zaman, tamamlanma = zaman + 60_000))
+        }
+
+        // --- Aktif/pasif demosu (Belek): bir aktif gece vardiyası çalışanı ve geçmiş kayıtları duran PASİF bir eski çalışan ---
+        kullanici("gece@belek.com", "Belek Gece Vardiyası", Rol.OTEL_CALISANI, oteller[0])
+        val eski = kullanici("eski@belek.com", "Belek Eski Çalışan", Rol.OTEL_CALISANI, oteller[0])
+        db.userDao().aktifDurumuAyarla(eski, false)
+        listOf(Triple(36.8570, 31.0490, 75), Triple(36.8552, 31.0615, 68)).forEach { (lat, lon, gun) ->
+            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = eski, latitude = lat, longitude = lon, tarih = Tarih.gunOnce(gun),
+                durum = YuvaDurumu.CIKIS_YAPTI, notlar = "Pasif yapılmadan önce girilen kayıt (silinmez).", bolge = "Belek"))
+            db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = eski, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
         }
     }
 }

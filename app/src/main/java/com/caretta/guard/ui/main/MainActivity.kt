@@ -52,6 +52,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val user = repo.kullaniciGetir(app.oturum.kullaniciId)
             if (user == null) { b.btnCikis.performClick(); return@launch }
+            // Web'deki JwtAuthFilter#isEnabled karşılığı: oturum açıkken pasif yapılan çalışan uygulamayı açınca çıkış yapılır
+            if (!user.aktif) {
+                android.widget.Toast.makeText(this@MainActivity, "Hesabınız pasif yapıldı. Otel yöneticinizle görüşün.", android.widget.Toast.LENGTH_LONG).show()
+                b.btnCikis.performClick(); return@launch
+            }
             val menu = when {
                 user.rol == Rol.OTEL_CALISANI && user.otelId != null -> R.menu.menu_calisan
                 user.rol == Rol.OTEL_YONETICISI && user.otelId != null -> R.menu.menu_yonetici

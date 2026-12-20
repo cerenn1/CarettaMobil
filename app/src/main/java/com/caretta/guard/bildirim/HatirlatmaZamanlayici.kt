@@ -38,7 +38,7 @@ object HatirlatmaZamanlayici {
         val oturum = app.oturum
         val user = if (oturum.girisYapildiMi) app.repository.kullaniciGetir(oturum.kullaniciId) else null
         val otelId = user?.otelId
-        if (user == null || !user.rol.otelRolumu || otelId == null) { iptal(c); return }
+        if (user == null || !user.aktif || !user.rol.otelRolumu || otelId == null) { iptal(c); return }
 
         val am = c.getSystemService(AlarmManager::class.java)
         val simdi = System.currentTimeMillis()

@@ -7,8 +7,8 @@ import androidx.room.RoomDatabase
 import com.caretta.guard.data.model.*
 
 @Database(
-    entities = [Otel::class, User::class, YuvaKaydi::class, KapanisKaniti::class, KullaniciPuani::class, IhlalBildirimi::class],
-    version = 6,
+    entities = [Otel::class, User::class, YuvaKaydi::class, KapanisKaniti::class, KullaniciPuani::class, IhlalBildirimi::class, KoltukSatinAlma::class],
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -18,6 +18,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun kapanisKanitiDao(): KapanisKanitiDao
     abstract fun kullaniciPuaniDao(): KullaniciPuaniDao
     abstract fun ihlalBildirimiDao(): IhlalBildirimiDao
+    abstract fun koltukSatinAlmaDao(): KoltukSatinAlmaDao
 
     companion object {
         @Volatile private var instance: AppDatabase? = null

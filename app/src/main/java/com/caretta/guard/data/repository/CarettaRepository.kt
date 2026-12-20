@@ -1,6 +1,7 @@
 package com.caretta.guard.data.repository
 
 import androidx.lifecycle.LiveData
+import androidx.room.withTransaction
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.domain.HatirlatmaPlani
@@ -8,6 +9,7 @@ import com.caretta.guard.domain.RiskHesaplayici
 import com.caretta.guard.domain.RiskUyarisi
 import com.caretta.guard.domain.SiralamaHesaplayici
 import com.caretta.guard.domain.UyumHesaplayici
+import com.caretta.guard.domain.UyelikKurallari
 import com.caretta.guard.domain.SlaHesaplayici
 import com.caretta.guard.util.SifreYardimcisi
 import com.caretta.guard.util.Tarih
@@ -40,9 +42,10 @@ data class PanelOzeti(
 data class CalisanSatiri(val user: User, val kanitGunSayisi: Int)
 data class YoneticiOzeti(
     val otel: Otel,
-    val kullanilanKoltuk: Int,
+    val kullanilanKoltuk: Int,          // aktif çalışan sayısı (koltuk sayan)
     val calisanlar: List<CalisanSatiri>,
-    val bolgeselKayitlar: List<YuvaKaydi>
+    val bolgeselKayitlar: List<YuvaKaydi>,
+    val satinAlmalar: List<KoltukSatinAlma> = emptyList()
 )
 
 /** Yöneticinin karar vermesini destekleyen kısa analiz (tek otel). */
@@ -91,7 +94,10 @@ class CarettaRepository(private val db: AppDatabase) {
         val user = db.userDao().emailIle(email.trim().lowercase())
             ?: return AuthSonuc.Hata("E-posta veya şifre hatalı")
         val ozet = SifreYardimcisi.ozetle(sifre, user.tuz)
-        return if (ozet == user.sifreHash) AuthSonuc.Basarili(user) else AuthSonuc.Hata("E-posta veya şifre hatalı")
+        if (ozet != user.sifreHash) return AuthSonuc.Hata("E-posta veya şifre hatalı")
+        // Şifre doğruysa söylenir: yanlış şifreyle hesabın pasif olup olmadığı öğrenilemesin
+        if (!user.aktif) return AuthSonuc.Hata("Hesabınız otel yöneticisi tarafından pasif yapıldı. Yöneticinizle görüşün.")
+        return AuthSonuc.Basarili(user)
     }
 
     suspend fun otelleriGetir(): List<Otel> = db.otelDao().hepsi()
@@ -106,6 +112,11 @@ class CarettaRepository(private val db: AppDatabase) {
             val otel = otelId?.let { db.otelDao().getir(it) } ?: return AuthSonuc.Hata("Lütfen bir otel seçin")
             // Seçilen otelin davet kodu doğru girilmeli (web'deki akışla aynı).
             if (otel.davetKodu != davetKodu.orEmpty().trim().uppercase()) return AuthSonuc.Hata("Davet kodu geçersiz")
+            // Koltuk sınırı yalnızca çalışan kaydında (web: AuthService#rolVeOteliDogrula)
+            if (rol == Rol.OTEL_CALISANI) {
+                val aktif = db.userDao().aktifCalisanSayisi(otel.id)
+                if (!UyelikKurallari.bosKoltukVarMi(aktif, otel.koltukSayisi)) return AuthSonuc.Hata(UyelikKurallari.koltukSinirMesaji(aktif, otel.koltukSayisi))
+            }
         }
         val tuz = SifreYardimcisi.tuzUret()
         val yeni = User(
@@ -116,6 +127,61 @@ class CarettaRepository(private val db: AppDatabase) {
     }
 
     suspend fun kullaniciGetir(id: Long): User? = db.userDao().getir(id)
+
+    // ---------- Otel ekleme (kayıt ekranındaki "Listede yok, yeni otel ekle") ----------
+    /** Yeni otel: benzersiz 8 haneli davet kodu, 1 deneme koltuğu, DENEME üyelik, katılım bugün. Hata mesajı veya otel döner. */
+    suspend fun otelEkle(ad: String, bolge: String, lat: Double, lon: Double): Pair<Otel?, String?> {
+        val temizAd = ad.trim()
+        if (temizAd.length < 3) return null to "Otel adı en az 3 karakter olmalı"
+        if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null to "Geçerli bir konum girin"
+        if (db.otelDao().hepsi().any { it.ad.equals(temizAd, ignoreCase = true) }) return null to "Bu adla bir otel zaten kayıtlı; listeden seçin"
+        var kod: String
+        do { kod = UyelikKurallari.davetKoduUret() } while (db.otelDao().davetKoduyla(kod) != null)
+        val otel = Otel(ad = temizAd, bolge = bolge.trim().ifEmpty { "Diğer" }, latitude = lat, longitude = lon,
+            davetKodu = kod, koltukSayisi = UyelikKurallari.DENEME_KOLTUK_SAYISI)
+        return otel.copy(id = db.otelDao().ekle(otel)) to null
+    }
+
+    // ---------- Yönetici: çalışan aktif/pasif + koltuk satın alma ----------
+    /**
+     * Yönetici kendi otelindeki bir çalışanı aktif/pasif yapar (yatay yetki: başka otelin çalışanına dokunamaz).
+     * Pasif yapmak koltuğu boşaltır; yeniden aktif yapmak boş koltuk ister. Geçmiş kayıtları silinmez. Hata mesajı ya da null döner.
+     */
+    suspend fun calisanDurumuDegistir(yoneticiId: Long, calisanId: Long, aktif: Boolean): String? {
+        val yonetici = db.userDao().getir(yoneticiId)
+        val calisan = db.userDao().getir(calisanId)
+        if (yonetici?.rol != Rol.OTEL_YONETICISI || calisan == null || calisan.rol != Rol.OTEL_CALISANI ||
+            calisan.otelId == null || calisan.otelId != yonetici.otelId) return "Bu otele bağlı böyle bir çalışan bulunamadı"
+        if (calisan.aktif == aktif) return null
+        if (aktif) {
+            val otel = db.otelDao().getir(calisan.otelId) ?: return "Otel bulunamadı"
+            val dolu = db.userDao().aktifCalisanSayisi(otel.id)
+            if (!UyelikKurallari.bosKoltukVarMi(dolu, otel.koltukSayisi))
+                return "Boş koltuk yok ($dolu/${otel.koltukSayisi}). Çalışanı aktif yapmak için koltuk satın alın veya başka bir çalışanı pasif yapın."
+        }
+        db.userDao().aktifDurumuAyarla(calisanId, aktif)
+        return null
+    }
+
+    /**
+     * Demo koltuk satın alma (web'deki Stripe Checkout + webhook akışının yerel karşılığı; gerçek ödeme ALINMAZ).
+     * Önce BEKLIYOR kayıt açılır, "ödeme" onaylanınca TAMAMLANDI olur, koltuklar eklenir ve üyelik AKTIF olur.
+     */
+    suspend fun koltukSatinAl(yoneticiId: Long, adet: Int): String? {
+        if (!UyelikKurallari.gecerliAdetMi(adet)) return "Tek seferde ${UyelikKurallari.EN_AZ_KOLTUK}–${UyelikKurallari.EN_FAZLA_KOLTUK} koltuk alınabilir"
+        val yonetici = db.userDao().getir(yoneticiId)
+        if (yonetici?.rol != Rol.OTEL_YONETICISI) return "Koltuk satın alma yalnızca otel yöneticisine açık"
+        val otel = yonetici.otelId?.let { db.otelDao().getir(it) } ?: return "Otel bulunamadı"
+        // Tek işlem (transaction): yarıda kalırsa ne kayıt ne koltuk eklenir — web'deki "iki kez koltuk ekleme" riskinin karşılığı
+        db.withTransaction {
+            val kayit = KoltukSatinAlma(otelId = otel.id, satinAlanId = yoneticiId, koltukSayisi = adet, toplamTutarUsd = UyelikKurallari.toplamTutar(adet))
+            val id = db.koltukSatinAlmaDao().ekle(kayit)
+            db.koltukSatinAlmaDao().guncelle(kayit.copy(id = id, durum = SatinAlmaDurumu.TAMAMLANDI, tamamlanma = System.currentTimeMillis()))
+            val guncel = db.otelDao().getir(otel.id) ?: return@withTransaction
+            db.otelDao().guncelle(guncel.copy(koltukSayisi = guncel.koltukSayisi + adet, uyelikDurumu = UyelikDurumu.AKTIF))
+        }
+        return null
+    }
 
     // ---------- Yuva kayıtları ----------
     fun yuvaKayitlari(userId: Long): LiveData<List<YuvaKaydi>> = db.yuvaKaydiDao().kullaniciKayitlari(userId)
@@ -270,7 +336,7 @@ class CarettaRepository(private val db: AppDatabase) {
         val bolgesel = db.yuvaKaydiDao().tumKayitlar()
             .filter { haversineKm(otel.latitude, otel.longitude, it.latitude, it.longitude) <= 7.0 }
             .take(10)
-        return YoneticiOzeti(otel, kullanicilar.size, calisanlar, bolgesel)
+        return YoneticiOzeti(otel, db.userDao().aktifCalisanSayisi(otelId), calisanlar, bolgesel, db.koltukSatinAlmaDao().otelGecmisi(otelId))
     }
 
     // ---------- Karar destek: ihlal bildirimi, risk skoru, yönetici kararı ----------

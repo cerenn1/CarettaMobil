@@ -16,6 +16,7 @@ interface OtelDao {
     @Query("SELECT * FROM oteller WHERE id = :id") suspend fun getir(id: Long): Otel?
     @Query("SELECT * FROM oteller WHERE davetKodu = :kod") suspend fun davetKoduyla(kod: String): Otel?
     @Query("SELECT COUNT(*) FROM oteller") suspend fun sayi(): Int
+    @Update suspend fun guncelle(otel: Otel)
 }
 
 @Dao
@@ -25,6 +26,18 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE id = :id") suspend fun getir(id: Long): User?
     @Query("SELECT COUNT(*) FROM users") suspend fun sayi(): Int
     @Query("SELECT * FROM users WHERE otelId = :otelId ORDER BY rol, email") suspend fun otelKullanicilari(otelId: Long): List<User>
+    /** Koltuk sayan: otelin AKTİF çalışanları (yönetici koltuktan sayılmaz, web ile aynı). */
+    @Query("SELECT COUNT(*) FROM users WHERE otelId = :otelId AND rol = 'OTEL_CALISANI' AND aktif = 1")
+    suspend fun aktifCalisanSayisi(otelId: Long): Int
+    @Query("UPDATE users SET aktif = :aktif WHERE id = :id") suspend fun aktifDurumuAyarla(id: Long, aktif: Boolean)
+}
+
+@Dao
+interface KoltukSatinAlmaDao {
+    @Insert suspend fun ekle(s: KoltukSatinAlma): Long
+    @Update suspend fun guncelle(s: KoltukSatinAlma)
+    @Query("SELECT * FROM koltuk_satin_almalar WHERE otelId = :otelId ORDER BY olusturulma DESC")
+    suspend fun otelGecmisi(otelId: Long): List<KoltukSatinAlma>
 }
 
 /** Panel kartları için yuva istatistik satırı: durum + adet. */

@@ -17,7 +17,8 @@ data class Otel(
     val longitude: Double,
     val davetKodu: String,
     val koltukSayisi: Int = 1,
-    val katilimTarihi: String = com.caretta.guard.util.Tarih.bugun()   // platforma katıldığı gün (yyyy-MM-dd); uyum oranı bu günden itibaren hesaplanır
+    val katilimTarihi: String = com.caretta.guard.util.Tarih.bugun(),   // platforma katıldığı gün (yyyy-MM-dd); uyum oranı bu günden itibaren hesaplanır
+    val uyelikDurumu: UyelikDurumu = UyelikDurumu.DENEME
 )
 
 @Entity(
@@ -33,7 +34,25 @@ data class User(
     val tuz: String,
     val rol: Rol = Rol.KULLANICI,
     val otelId: Long? = null,
+    val aktif: Boolean = true,   // yönetici çalışanı pasif yapınca false: giriş yapamaz, geçmiş kayıtları silinmez
     val olusturulma: Long = System.currentTimeMillis()
+)
+
+/** Web'deki koltuk_satin_almalar tablosu: her "N koltuk satın al" işlemi bir kayıt (satın alma geçmişi). */
+@Entity(
+    tableName = "koltuk_satin_almalar",
+    indices = [Index("otelId")],
+    foreignKeys = [ForeignKey(Otel::class, ["id"], ["otelId"], onDelete = ForeignKey.CASCADE)]
+)
+data class KoltukSatinAlma(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val otelId: Long,
+    val satinAlanId: Long?,
+    val koltukSayisi: Int,
+    val toplamTutarUsd: Int,
+    val durum: SatinAlmaDurumu = SatinAlmaDurumu.BEKLIYOR,
+    val olusturulma: Long = System.currentTimeMillis(),
+    val tamamlanma: Long? = null
 )
 
 @Entity(

@@ -63,3 +63,13 @@ enum class Karar(val etiket: String, val gerekceZorunlu: Boolean) {
     KALICI_ONLEM_BAKIM("Kalıcı Önlem / Bakım Talebi", false),
     GEREKCELI_RED("Gerekçeli Red", true)
 }
+
+/** Web projedeki uyelik.entity.UyelikDurumu karşılığı: hiç koltuk satın alınmadıysa DENEME, satın alma tamamlanınca AKTIF. */
+enum class UyelikDurumu(val etiket: String) {
+    DENEME("Deneme"),
+    AKTIF("Aktif (Premium)"),
+    PASIF("Pasif")   // web'de de yalnızca tanımlı; abonelik iptali için ileride kullanılacak
+}
+
+/** Koltuk satın alma kaydının durumu (web: SatinAlmaDurumu). Demo akışta ödeme anında TAMAMLANDI olur. */
+enum class SatinAlmaDurumu { BEKLIYOR, TAMAMLANDI }

@@ -35,6 +35,9 @@ object Tarih {
         return bicim.format(takvim.time)
     }
 
+    /** İki "yyyy-MM-dd" tarih arasındaki gün farkı (b - a). Saat dilimi kaymasından etkilenmesin diye UTC ile hesaplanır. */
+    fun gunFarki(a: String, b: String): Int = ((tarihToUtcMilis(b) - tarihToUtcMilis(a)) / 86_400_000L).toInt()
+
     /** Web'deki Mevsim.hesapla ile aynı: Mayıs-Eylül yuvalama sezonu. */
     fun sezondaMi(tarih: String): Boolean = tarih.substring(5, 7).toIntOrNull() in 5..9
 

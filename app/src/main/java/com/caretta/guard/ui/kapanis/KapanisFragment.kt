@@ -113,7 +113,8 @@ class KapanisFragment : Fragment() {
             b.gauge.setProgressCompat(uyum.toInt(), true)
             b.gauge.setIndicatorColor(renk)
             b.tvGauge.text = "%" + uyum.toInt()
-            b.tvDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · 30 günde ${o.kanitGunSayisi} gün kanıt"
+            b.tvDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · ${o.takipGunSayisi} takip gününde ${o.kanitGunSayisi} gün kanıt" +
+                (o.otel?.katilimTarihi?.takeIf { it > Tarih.gunOnce(29) }?.let { "\n(Otel ${Tarih.goster(it)} tarihinde katıldı; önceki günler sayılmaz)" } ?: "")
             val yuklendi = o.bugunKanitVarMi == true
             b.tvBugun.text = if (yuklendi) "✓ Bugün kanıt yüklendi" else "⚠ Bugün kanıt bekleniyor"
             b.tvBugun.setTextColor(ContextCompat.getColor(requireContext(), if (yuklendi) R.color.beyaz else R.color.metin))

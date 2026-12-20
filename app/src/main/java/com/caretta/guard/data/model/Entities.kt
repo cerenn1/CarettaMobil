@@ -16,7 +16,8 @@ data class Otel(
     val latitude: Double,
     val longitude: Double,
     val davetKodu: String,
-    val koltukSayisi: Int = 1
+    val koltukSayisi: Int = 1,
+    val katilimTarihi: String = com.caretta.guard.util.Tarih.bugun()   // platforma katıldığı gün (yyyy-MM-dd); uyum oranı bu günden itibaren hesaplanır
 )
 
 @Entity(

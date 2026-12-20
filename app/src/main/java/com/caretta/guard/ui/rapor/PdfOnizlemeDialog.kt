@@ -40,6 +40,7 @@ class PdfOnizlemeDialog : DialogFragment() {
         b.btnPdfPaylas.setOnClickListener { paylas(dosya) }
 
         val genislik = resources.displayMetrics.widthPixels
+        b.tvPdfBilgi.text = "Sayfalar hazırlanıyor…"
         viewLifecycleOwner.lifecycleScope.launch {
             val sayfalar = withContext(Dispatchers.IO) { ciz(dosya, genislik) }
             b.tvPdfBilgi.text = "${dosya.name} · ${sayfalar.size} sayfa · ${dosya.length() / 1024} KB"

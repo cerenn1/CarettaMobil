@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.domain.RiskHesaplayici
+import com.caretta.guard.domain.UyumHesaplayici
 import com.caretta.guard.domain.SlaHesaplayici
 import com.caretta.guard.util.SifreYardimcisi
 import com.caretta.guard.util.Tarih
@@ -27,6 +28,7 @@ data class PanelOzeti(
     val sonrakiRozeteKalan: Int?,
     val uyumOrani: Double?,
     val kanitGunSayisi: Int?,
+    val takipGunSayisi: Int?,          // son 30 günden otelin platformda olduğu gün sayısı
     val bugunKanitVarMi: Boolean?,
     val sonYuvaKaydi: YuvaKaydi?
 )
@@ -57,8 +59,9 @@ data class UyumRaporuVerisi(
     val hazirlayan: User,
     val baslangic: String,
     val bitis: String,
-    val gunler: List<Pair<String, Boolean>>,   // (tarih, o gün kanıt var mı) — eskiden yeniye
+    val gunler: List<Pair<String, UyumHesaplayici.GunDurumu>>,   // eskiden yeniye
     val kanitGunSayisi: Int,
+    val takipGunSayisi: Int,
     val oran: Double,
     val calisanlar: List<CalisanSatiri>,
     val ihlal: KararDestekOzeti
@@ -149,10 +152,17 @@ class CarettaRepository(private val db: AppDatabase) {
     }
 
     // ---------- Otel uyum oranı: (kanıt yüklenen gün / dönemdeki gün) x 100 ----------
-    suspend fun uyumOrani(otelId: Long): Pair<Double, Int> {
-        val kanit = db.kapanisKanitiDao()
-            .donemdekiKanitGunSayisi(otelId, Tarih.gunOnce(UYUM_DONEMI_GUN - 1), Tarih.bugun())
-        return Pair(kanit * 100.0 / UYUM_DONEMI_GUN, kanit)
+    data class Uyum(val oran: Double, val kanitGun: Int, val takipGun: Int)
+
+    /** Son 30 günün uyum oranı; otel daha yeni katıldıysa yalnızca katılımdan bu yana olan günler sayılır. */
+    suspend fun uyumOrani(otelId: Long): Uyum {
+        val otel = db.otelDao().getir(otelId)
+        val bas = Tarih.gunOnce(UYUM_DONEMI_GUN - 1); val bit = Tarih.bugun()
+        val katilim = otel?.katilimTarihi ?: bas
+        val takipBas = UyumHesaplayici.takipBaslangici(bas, katilim)
+        val kanit = db.kapanisKanitiDao().donemdekiKanitGunSayisi(otelId, takipBas, bit)
+        val takip = UyumHesaplayici.takipGunSayisi(bas, bit, katilim)
+        return Uyum(UyumHesaplayici.oran(kanit, takip), kanit, takip)
     }
 
     // ---------- PDF uyum raporu ----------
@@ -162,11 +172,12 @@ class CarettaRepository(private val db: AppDatabase) {
         val hazirlayan = db.userDao().getir(hazirlayanId) ?: return null
         val bas = Tarih.gunOnce(gun - 1)
         val bit = Tarih.bugun()
-        val kanitli = db.kapanisKanitiDao().donemKanitTarihleri(otelId, bas, bit).toHashSet()
-        val gunler = (gun - 1 downTo 0).map { Tarih.gunOnce(it) }.map { it to (it in kanitli) }
+        val kanitli = db.kapanisKanitiDao().donemKanitTarihleri(otelId, UyumHesaplayici.takipBaslangici(bas, otel.katilimTarihi), bit).toHashSet()
+        val gunler = (gun - 1 downTo 0).map { Tarih.gunOnce(it) }.map { it to UyumHesaplayici.gunDurumu(it, otel.katilimTarihi, it in kanitli) }
+        val takip = UyumHesaplayici.takipGunSayisi(bas, bit, otel.katilimTarihi)
         val calisanlar = db.userDao().otelKullanicilari(otelId).filter { it.rol == Rol.OTEL_CALISANI }
             .map { CalisanSatiri(it, db.kapanisKanitiDao().kullaniciKanitSayisi(it.id, bas, bit)) }
-        return UyumRaporuVerisi(otel, hazirlayan, bas, bit, gunler, kanitli.size, kanitli.size * 100.0 / gun, calisanlar, kararDestekOzeti(otelId))
+        return UyumRaporuVerisi(otel, hazirlayan, bas, bit, gunler, kanitli.size, takip, UyumHesaplayici.oran(kanitli.size, takip), calisanlar, kararDestekOzeti(otelId))
     }
 
     // ---------- Panel özeti ----------
@@ -180,19 +191,21 @@ class CarettaRepository(private val db: AppDatabase) {
         var otel: Otel? = null
         var uyum: Double? = null
         var kanitGun: Int? = null
+        var takipGun: Int? = null
         var bugunVar: Boolean? = null
         if (user.rol.otelRolumu && user.otelId != null) {
             otel = db.otelDao().getir(user.otelId)
-            val (oran, gun) = uyumOrani(user.otelId)
-            uyum = oran
-            kanitGun = gun
+            val u = uyumOrani(user.otelId)
+            uyum = u.oran
+            kanitGun = u.kanitGun
+            takipGun = u.takipGun
             bugunVar = db.kapanisKanitiDao().gunKanitVarMi(user.otelId, Tarih.bugun()) > 0
         }
         return PanelOzeti(
             user = user, otel = otel, yuvaKayitToplam = kayitSayisi, durumDagilimi = dagilim,
             toplamPuan = db.kullaniciPuaniDao().toplam(userId), rozet = rozet, sonrakiRozet = sonraki,
             sonrakiRozeteKalan = sonraki?.let { maxOf(0, it.esikYuvaKaydi - kayitSayisi) },
-            uyumOrani = uyum, kanitGunSayisi = kanitGun, bugunKanitVarMi = bugunVar,
+            uyumOrani = uyum, kanitGunSayisi = kanitGun, takipGunSayisi = takipGun, bugunKanitVarMi = bugunVar,
             sonYuvaKaydi = db.yuvaKaydiDao().sonKayit(userId)
         )
     }

@@ -35,6 +35,9 @@ object Tarih {
         return bicim.format(takvim.time)
     }
 
+    /** Verilen [referans] tarihten [gunOnce] gün öncesi (UTC ile, saat diliminden bağımsız). */
+    fun gunOnce(gunOnce: Int, referans: String): String = utcMilisToTarih(tarihToUtcMilis(referans) - gunOnce * 86_400_000L)
+
     /** İki "yyyy-MM-dd" tarih arasındaki gün farkı (b - a). Saat dilimi kaymasından etkilenmesin diye UTC ile hesaplanır. */
     fun gunFarki(a: String, b: String): Int = ((tarihToUtcMilis(b) - tarihToUtcMilis(a)) / 86_400_000L).toInt()
 

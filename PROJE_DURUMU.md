@@ -2,7 +2,7 @@
 
 > Bu dosya projenin **hafızasıdır**. Her faz/commit sonunda güncellenir. Sunum hazırlığında ve projeye ara verip
 > döndüğümüzde ilk buradan başlanır.
-> **Son güncelleme:** 17 Aralık 2026 · **Teslim:** en geç 24 Aralık 2026 gecesi (25 Aralık 00:00'dan önce)
+> **Son güncelleme:** 20 Aralık 2026 · **Teslim:** en geç 24 Aralık 2026 gecesi (25 Aralık 00:00'dan önce)
 
 ## 1. Proje özeti
 
@@ -104,7 +104,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] **Katkı sertifikası PDF** (puan detay penceresinden; rozet madalyası, puan/kayıt kutuları, sertifika no)
 - [x] Puan detayı + **liderlik tablosu** (ilk 10 + kendi sıran) — alt sayfa: rozet ilerlemesi, rozet basamakları, son puan hareketleri, maskelenmiş e-postalı sıralama, sertifika butonu
 - [x] **Uyum oranı katılım tarihinden itibaren:** `Otel.katilimTarihi` (DB v6); oran = kanıtlı gün / max(dönem başı, katılım)…bugün arası gün. Raporda katılım öncesi günler gri
-- [ ] "Etkimiz / Kapsam Alanımız" bölümü (açılış sayfası; resmi kumsal / mavi bayrak / platform verisi ayrı kutularda)
+- [x] **"Etkimiz / Kapsam Alanımız"** — giriş ekranındaki "🌍 Etkimiz / Kapsam Alanımız" butonu (web'deki gibi girişsiz). Üç ayrı kutu, birbirine karıştırılmaz: 21 resmi korumalı yuvalama kumsalı (il il), 2026 Mavi Bayrak sayıları (ayrı sertifika notuyla), platformun kendi verisi (toplam yuva kaydı, en az bir kanıt yüklemiş otel sayısı, kayıtların bölge dağılımı çubuklarla). Bölge ataması cihaz içinde Haversine ile en yakın resmi kumsala (25 km), harici servise koordinat gönderilmez; 3'ten az kayıtlı bölgeler "Diğer Bölge"de toplanır (k-anonimlik). `KapsamAlani` + 4 test
 - [x] Koltuk satın alma (Stripe yerine yerel **demo** akışı) ve üyelik durumu — `KoltukSatinAlma` tablosu (DB v7), adet × 49 USD (örnek fiyat), işlem (transaction) içinde BEKLİYOR → TAMAMLANDI, koltuk artışı + üyelik AKTİF; Yönetim ekranında koltuk çubuğu ve satın alma geçmişi. Deneme oteli 1 koltukla başlar; koltuk doluysa çalışan kaydı reddedilir
 - [x] Yönetici: çalışan aktif/pasif yapma — anahtar + onay penceresi; pasif çalışan giriş yapamaz (açık oturumu da kapatılır, hatırlatma alarmı kurulmaz), koltuk kullanmaz; geçmiş kayıt/kanıtları silinmez. Yeniden aktif yapmak boş koltuk ister. Yatay yetki: yönetici yalnızca kendi otelinin çalışanını değiştirebilir. (Web'den bilinçli fark: web tüm çalışanları koltuk sayıyordu, mobilde yalnızca aktifler sayılıyor)
 - [x] Kayıt ekranında otel listesi + "yeni otel ekle" — yalnızca **Yönetici** kaydında görünür (web'de bu işlem giriş gerektiriyordu); bölge seçince koordinat dolar, benzersiz 8 haneli davet kodu üretilir ve forma otomatik yazılır
@@ -114,7 +114,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [ ] **Hem açık hem koyu tema desteği** (web yalnızca açık; mobilde ikisi de olacak, sistem temasına uyum + elle değiştirme anahtarı). Koyu palet web renklerinin türevi olacak.
 
 ### 5.5 Ekstra özellikler (web'de olmayan, farklılaştırıcı)
-- [ ] **Bölgesel karşılaştırma:** "Bölgenizdeki otellerin ortalaması %X, siz %Y'desiniz"
+- [x] **Bölgesel karşılaştırma** (Ana Panel, otel rolleri): "Bölgenizdeki (Antalya) otellerin ortalaması %X, siz %Y" + iki çubuk, fark (▲/▼ puan) ve sıra. Bölge = otel koordinatına en yakın resmi kumsalın ili. Gizlilik: en az 3 başka otel olmadan ortalama verilmez (bölgede yetmezse platform geneli, o da yetmezse bilgi notu), diğer otellerin adları gösterilmez; 7 günden az takip edilen yeni oteller ortalamaya girmez. `BolgeselKarsilastirma` + testler
 - [x] **Risk uyarı kartı:** Ana Panel'de (otel rolleri) art arda ≥2 gün kanıtsızlık, son 30 günde %80 altı uyum (en az 7 takip günü), yöneticide SLA'sı aşılan / dolmak üzere olan ihlaller; turuncu (uyarı) / kırmızı (kritik) kart + ilgili sekmeye götüren buton
 - [x] **Yerel bildirimler** (AlarmManager + BroadcastReceiver, ek kütüphane yok; Android 13+ bildirim izni bir kez sorulur):
   - SLA: Kritik/Yüksek ihlalin müdahale süresinin %75'i dolunca yöneticiye "… kaldı" uyarısı (aynı ihlal için bir kez) → dokununca Kararlar
@@ -123,9 +123,10 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
   - Cihaz yeniden başlayınca alarmlar yeniden kurulur; çıkışta günlük hatırlatma iptal edilir; alıcı tetiklenince durumu yeniden kontrol eder (kanıt yüklendiyse / karar verildiyse sessiz)
   - Not: kesin (exact) alarm Android 13+'ta ayrı izin istediği için 10–20 dk'lık pencereli alarm kullanıldı. Test için alıcı yalnızca **debug** derlemede dışa açık (`src/debug/AndroidManifest.xml`).
 - [x] **Liderlik tablosu** (yukarıdaki puan modülüyle birlikte; yarışma sıralaması 1-2-2-4)
-- [ ] **Sezon takvimi / geri sayım:** 1 Mayıs–30 Eylül yuvalama sezonu, 20:00–08:00 sahil yasağı geri sayımı
+- [x] **Sezon takvimi / geri sayım** (Ana Panel, tüm roller): sezon dışında "N gün — sezonun başlamasına (1 Mayıs)", sezonda bitişe kalan gün + ilerleme çubuğu ve "🌙 Sahil yasağı şu an geçerli · bitişine X" / "☀️ Sahil açık · gece yasağına X"; ekran açıkken dakikada bir tazelenir. `SezonTakvimi` + testler
 - [x] **Uyum raporu paylaşımı:** önizlemedeki "Paylaş" butonu, FileProvider üzerinden sistem paylaşım menüsü (PDF)
-- [ ] Dashboard: durum dağılımı grafikleri
+- [x] **Dashboard durum dağılımı grafikleri** (Ana Panel → Yuva Kayıtları kartı): kendi kayıtlarının Aktif / Çıkış Yaptı / Risk Altında yığılmış çubuğu + renkli lejant (sayı, %); otel rollerinde ayrıca otelin 7 km çevresindeki tüm kayıtların dağılımı. Ek kütüphane yok (`DagilimCubugu`), ekran okuyucu için açıklama metni var
+- [x] **Uyum raporu ek bölümleri:** dönem menüsüne "📅 Özel tarih aralığı…" (MaterialDatePicker aralık seçici; gelecek günler seçilemez, en fazla 365 gün — web ile aynı doğrulama), PDF'e "Eksik Günler" (ardışık günler aralık olarak: "2 gün eksik: 02.12.2026, 05.12.2026" / "… arası kesintisiz") ve "Yasal Bağlam" (web metniyle aynı, doğrulanmamış ceza tutarı yazılmaz) bölümleri; uzun metinler satırlara bölünür. `RaporDonemi` + 5 test
 
 ### 5.6 Son faz (Faz 3 / teslim öncesi)
 - [ ] Edge-case ve hata kontrolleri, boş durumlar
@@ -190,6 +191,13 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 45 | `feat(karar-destek)` | Kararlar ve Yönetim ekranında şüphe rozetleri, özet satırı, bildirim fotoğrafı önizlemesi |
 | 46 | `feat(karar-destek)` | İhlal Bildir formuna kamera / galeriden kanıt fotoğrafı |
 | 47 | `docs(proje-durumu)` | "Kim kaydetti" ve şüpheli kayıt rozetleri işlendi |
+| 48 | `feat(istatistik)` | Kapsam alanı hesabı: 21 resmi kumsal, Mavi Bayrak, 25 km bölge eşleşmesi, k-anonimlik (`KapsamAlani` + testleri) |
+| 49 | `feat(istatistik)` | Giriş ekranından girişsiz açılan "Etkimiz / Kapsam Alanımız" penceresi |
+| 50 | `feat(istatistik)` | Sezon geri sayımı ve bölgesel uyum karşılaştırması hesaplayıcıları (`SezonTakvimi`, `BolgeselKarsilastirma` + testleri) |
+| 51 | `feat(panel)` | Ana Panel: sezon/gece yasağı geri sayımı, bölgesel karşılaştırma kartı, durum dağılımı grafikleri |
+| 52 | `feat(raporlama)` | Rapor dönemi doğrulaması, eksik gün aralıkları, yasal bağlam metni (`RaporDonemi` + testleri) |
+| 53 | `feat(raporlama)` | Uyum raporunda özel başlangıç–bitiş seçimi, "Eksik Günler" ve "Yasal Bağlam" bölümleri |
+| 54 | `docs(proje-durumu)` | Adım 6 tamamlandı |
 
 ## 8. Nerede kaldık?
 
@@ -198,8 +206,8 @@ Eksik analizi sonrası onaylanan 7 adımın **ilk 4'ü ✔**: (1) 365 günlük d
 **2. oturum (20 Aralık 2026):** (5) Yönetim ve üyelik ✔ — çalışan aktif/pasif, demo koltuk satın alma + üyelik durumu, kayıtta "yeni otel ekle" (emülatörde test edildi: pasif giriş engeli, koltuk 5→7, Dalyan'da koltuk dolu hatası, yeni otel + davet koduyla yönetici kaydı).
 Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz) — şifre `demo123`.
 (6) başladı: "kim kaydetti" ✔ · şüpheli kayıt rozetleri ✔ · ihlal bildirimine kanıt fotoğrafı ✔ (emülatörde test: Kararlar'da "4 bildirimde şüphe rozeti", Yönetim'de Side'deki kayıt "Konum otelden uzak" ile en üstte, gözlemci kamerayla çekip bildirdi → kartta küçük resim).
-**Sıradaki:** (6) kalanlar: "Etkimiz / Kapsam Alanımız", bölgesel karşılaştırma, sezon geri sayımı, dashboard grafikleri, uyum raporunda Eksik Günler / Yasal Bağlam / tarih aralığı →
-(7) koyu tema, TR/EN, boş durum/hata kontrolleri, README (ekran görüntüleri), Pixel 8 / API 34 final testi.
+(6) tamamlandı ✔ — Etkimiz / Kapsam Alanımız (giriş ekranı), Ana Panel'de sezon geri sayımı + bölgesel karşılaştırma + durum dağılımı grafikleri, uyum raporunda özel tarih aralığı + Eksik Günler + Yasal Bağlam (emülatörde test: 132 gün sezona, Belek %93,3 vs Antalya ort. %56,7 · 4 otel içinde 1., 01–20.12.2026 raporu %90 · "2 gün eksik: 02.12.2026, 05.12.2026").
+**Sıradaki:** (7) koyu tema, TR/EN, boş durum/hata kontrolleri, README (ekran görüntüleri), Pixel 8 / API 34 final testi.
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
 Karar destek tarafında ileride: ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔ · bildirim fotoğrafı ✔)

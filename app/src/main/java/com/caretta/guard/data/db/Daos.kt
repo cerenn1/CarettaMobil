@@ -63,7 +63,12 @@ interface YuvaKaydiDao {
     suspend fun durumDagilimi(userId: Long): List<DurumSayisi>
     @Query("SELECT userId AS kisiId, olusturulma AS zaman FROM yuva_kayitlari WHERE userId IN (:kisiler)")
     suspend fun kisiZamanlari(kisiler: List<Long>): List<KisiZamani>
+    /** Yalnızca koordinatlar (kimlik yok) — "Kapsam Alanımız" bölge dağılımı için. */
+    @Query("SELECT latitude AS lat, longitude AS lon FROM yuva_kayitlari")
+    suspend fun tumKonumlar(): List<Konum>
 }
+
+data class Konum(val lat: Double, val lon: Double)
 
 /** Bir kişinin bir kayıt/ihlal giriş zamanı (şüpheli kayıt kuralı için). */
 data class KisiZamani(val kisiId: Long, val zaman: Long)
@@ -81,6 +86,9 @@ interface KapanisKanitiDao {
     suspend fun kullaniciKanitSayisi(kullaniciId: Long, baslangic: String, bitis: String): Int
     @Query("SELECT COUNT(*) FROM kapanis_kanitlari WHERE otelId = :otelId AND tarih = :tarih")
     suspend fun gunKanitVarMi(otelId: Long, tarih: String): Int
+    /** Web ile aynı tanım: en az bir kapanış kanıtı yüklemiş (platformu gerçekten kullanan) otel sayısı. */
+    @Query("SELECT COUNT(DISTINCT otelId) FROM kapanis_kanitlari")
+    suspend fun aktifOtelSayisi(): Int
 }
 
 /** Liderlik tablosu satırı. */

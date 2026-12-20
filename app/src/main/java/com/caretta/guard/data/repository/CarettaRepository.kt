@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.room.withTransaction
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
+import com.caretta.guard.domain.KapsamAlani
 import com.caretta.guard.domain.HatirlatmaPlani
 import com.caretta.guard.domain.RiskHesaplayici
 import com.caretta.guard.domain.RiskUyarisi
@@ -88,11 +89,21 @@ data class UyumRaporuVerisi(
     val ihlal: KararDestekOzeti
 )
 
+/** "Etkimiz / Kapsam Alanımız" — yalnızca platformun kendi verisi (resmi listeler `KapsamAlani` içinde sabit). */
+data class PlatformKapsami(val toplamYuvaKaydi: Int, val aktifOtel: Int, val bolgeler: List<KapsamAlani.BolgeSayisi>)
+
 class CarettaRepository(private val db: AppDatabase) {
 
     companion object {
         const val UYUM_DONEMI_GUN = 30
     }
+
+    // ---------- Etkimiz / Kapsam Alanımız (giriş gerektirmez, kişisel veri içermez) ----------
+    suspend fun platformKapsami(): PlatformKapsami = PlatformKapsami(
+        toplamYuvaKaydi = db.yuvaKaydiDao().toplamSayi(),
+        aktifOtel = db.kapanisKanitiDao().aktifOtelSayisi(),
+        bolgeler = KapsamAlani.bolgeDagilimi(db.yuvaKaydiDao().tumKonumlar().map { it.lat to it.lon })
+    )
 
     // ---------- Auth ----------
     suspend fun girisYap(email: String, sifre: String): AuthSonuc {

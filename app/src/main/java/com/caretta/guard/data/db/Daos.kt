@@ -55,6 +55,8 @@ interface KapanisKanitiDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun ekle(kanit: KapanisKaniti): Long
     @Query("SELECT COUNT(*) FROM kapanis_kanitlari WHERE otelId = :otelId AND tarih BETWEEN :baslangic AND :bitis")
     suspend fun donemdekiKanitGunSayisi(otelId: Long, baslangic: String, bitis: String): Int
+    @Query("SELECT tarih FROM kapanis_kanitlari WHERE otelId = :otelId AND tarih BETWEEN :baslangic AND :bitis")
+    suspend fun donemKanitTarihleri(otelId: Long, baslangic: String, bitis: String): List<String>
     @Query("SELECT * FROM kapanis_kanitlari WHERE otelId = :otelId AND tarih = :tarih LIMIT 1")
     suspend fun gunKaniti(otelId: Long, tarih: String): KapanisKaniti?
     @Query("SELECT COUNT(*) FROM kapanis_kanitlari WHERE kullaniciId = :kullaniciId AND tarih BETWEEN :baslangic AND :bitis")

@@ -51,6 +51,19 @@ data class KararDestekOzeti(
     val kararDagilimi: List<Pair<Karar, Int>>
 )
 
+/** PDF uyum raporunun tüm içeriği: dönem, gün gün kanıt durumu, çalışan katkısı ve ihlal/karar özeti. */
+data class UyumRaporuVerisi(
+    val otel: Otel,
+    val hazirlayan: User,
+    val baslangic: String,
+    val bitis: String,
+    val gunler: List<Pair<String, Boolean>>,   // (tarih, o gün kanıt var mı) — eskiden yeniye
+    val kanitGunSayisi: Int,
+    val oran: Double,
+    val calisanlar: List<CalisanSatiri>,
+    val ihlal: KararDestekOzeti
+)
+
 class CarettaRepository(private val db: AppDatabase) {
 
     companion object {
@@ -140,6 +153,20 @@ class CarettaRepository(private val db: AppDatabase) {
         val kanit = db.kapanisKanitiDao()
             .donemdekiKanitGunSayisi(otelId, Tarih.gunOnce(UYUM_DONEMI_GUN - 1), Tarih.bugun())
         return Pair(kanit * 100.0 / UYUM_DONEMI_GUN, kanit)
+    }
+
+    // ---------- PDF uyum raporu ----------
+    /** [gun] günlük dönem (30/90/365) için rapor verisini toplar. Oran = kanıt yüklenen gün / dönemdeki gün × 100. */
+    suspend fun uyumRaporuVerisi(otelId: Long, hazirlayanId: Long, gun: Int): UyumRaporuVerisi? {
+        val otel = db.otelDao().getir(otelId) ?: return null
+        val hazirlayan = db.userDao().getir(hazirlayanId) ?: return null
+        val bas = Tarih.gunOnce(gun - 1)
+        val bit = Tarih.bugun()
+        val kanitli = db.kapanisKanitiDao().donemKanitTarihleri(otelId, bas, bit).toHashSet()
+        val gunler = (gun - 1 downTo 0).map { Tarih.gunOnce(it) }.map { it to (it in kanitli) }
+        val calisanlar = db.userDao().otelKullanicilari(otelId).filter { it.rol == Rol.OTEL_CALISANI }
+            .map { CalisanSatiri(it, db.kapanisKanitiDao().kullaniciKanitSayisi(it.id, bas, bit)) }
+        return UyumRaporuVerisi(otel, hazirlayan, bas, bit, gunler, kanitli.size, kanitli.size * 100.0 / gun, calisanlar, kararDestekOzeti(otelId))
     }
 
     // ---------- Panel özeti ----------

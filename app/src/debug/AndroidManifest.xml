@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YALNIZCA debug derlemesi: hatırlatma alıcısı adb ile tetiklenip test edilebilsin diye dışa açılır.
+     Örnek: adb shell am broadcast -a com.caretta.guard.KANIT_KONTROLU -n com.caretta.guard/.bildirim.HatirlatmaAlicisi
+     Release derlemede main manifest'teki exported="false" geçerlidir. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <receiver android:name="com.caretta.guard.bildirim.HatirlatmaAlicisi" android:exported="true" tools:replace="android:exported" />
+    </application>
+</manifest>

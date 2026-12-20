@@ -293,6 +293,10 @@ class CarettaRepository(private val db: AppDatabase) {
         return b.copy(id = db.ihlalBildirimiDao().ekle(b))
     }
 
+    /** Bildirim zamanlayıcısı için: otelin hâlâ karar bekleyen ihlalleri. */
+    suspend fun bekleyenIhlaller(otelId: Long): List<IhlalBildirimi> =
+        db.ihlalBildirimiDao().otelTumu(otelId).filter { it.durum == IhlalDurumu.BEKLIYOR }
+
     fun otelIhlalleri(otelId: Long): LiveData<List<IhlalBildirimi>> = db.ihlalBildirimiDao().otelBildirimleri(otelId)
     fun benimIhlallerim(userId: Long): LiveData<List<IhlalBildirimi>> = db.ihlalBildirimiDao().bildirenBildirimleri(userId)
 

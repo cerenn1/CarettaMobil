@@ -10,6 +10,11 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
+    <!-- Yerel bildirimler: SLA uyarısı (yönetici), 19:30 kanıt ve sezon hatırlatması. Android 13+ çalışma anında izin ister. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Cihaz yeniden başlayınca alarmlar silinir; açılışta yeniden kurmak için -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".CarettaApp"
         android:allowBackup="true"
@@ -28,6 +33,14 @@
             </intent-filter>
         </activity>
         <activity android:name=".ui.main.MainActivity" android:exported="false" />
+
+        <!-- Hatırlatma alarmlarını alan sınıf. Dışarıya kapalı: yalnızca sistem (alarm, açılış) ve uygulamanın kendisi tetikler. -->
+        <receiver android:name=".bildirim.HatirlatmaAlicisi" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Kamera çekimini uygulamaya güvenle aktarmak için (dışarıya açık değil) -->
         <provider

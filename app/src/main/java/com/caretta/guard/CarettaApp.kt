@@ -26,6 +26,7 @@ class CarettaApp : Application() {
             osmdroidBasePath = java.io.File(cacheDir, "osmdroid")
             osmdroidTileCache = java.io.File(cacheDir, "osmdroid/tiles")
         }
+        com.caretta.guard.bildirim.Bildirimler.kanallariOlustur(this)
         val db = AppDatabase.getir(this)
         repository = CarettaRepository(db)
         oturum = OturumYoneticisi(this)

@@ -7,6 +7,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.caretta.guard.R
+import com.caretta.guard.bildirim.Bildirimler
+import com.caretta.guard.bildirim.HatirlatmaZamanlayici
 import com.caretta.guard.data.model.Rol
 import com.caretta.guard.databinding.ActivityMainBinding
 import com.caretta.guard.ui.app
@@ -22,6 +24,7 @@ import kotlinx.coroutines.launch
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var b: ActivityMainBinding
+    private val bildirimIzni = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +42,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         b.btnCikis.setOnClickListener {
+            HatirlatmaZamanlayici.iptal(this)
             app.oturum.cikisYap()
             startActivity(Intent(this, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         }
@@ -55,6 +59,24 @@ class MainActivity : AppCompatActivity() {
             }
             b.bottomNav.inflateMenu(menu)
             b.bottomNav.setupWithNavController(navHost.navController)
+
+            // Bildirime dokunarak gelindiyse ilgili sekmeye geç (menüde varsa)
+            val hedef = intent.getIntExtra(Bildirimler.EKSTRA_HEDEF, 0)
+            if (hedef != 0 && b.bottomNav.menu.findItem(hedef) != null) b.bottomNav.selectedItemId = hedef
+
+            if (user.rol.otelRolumu) {
+                bildirimIzniIste()
+                HatirlatmaZamanlayici.planla(applicationContext)
+            }
         }
+    }
+
+    /** Android 13+: bildirim izni bir kez sorulur (reddedilirse tekrar tekrar rahatsız edilmez). */
+    private fun bildirimIzniIste() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || Bildirimler.izinVarMi(this)) return
+        val p = getSharedPreferences("bildirimler", MODE_PRIVATE)
+        if (p.getBoolean("izin_soruldu", false)) return
+        p.edit().putBoolean("izin_soruldu", true).apply()
+        bildirimIzni.launch(android.Manifest.permission.POST_NOTIFICATIONS)
     }
 }

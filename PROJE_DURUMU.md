@@ -92,8 +92,8 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] **Harita (OSMDroid):** "Harita" sekmesi, tüm kayıtlar duruma göre renkli işaretçi + balon olarak (tamamlandı)
 - [x] Haritadan konum seçme (+5 bonus puan) — yuva formunda "Haritadan Seç" ile tam ekran OSMDroid seçici
 - [x] Yuva kaydına opsiyonel fotoğraf — kamera/galeri, EXIF temizliği, kartta küçük resim (DB v4)
-- [ ] **PDF uyum raporu** (otel çalışanı/yöneticisi; dönem seçimi, takvim tablosu) — Android `PdfDocument` ile
-- [ ] **Katkı sertifikası PDF** (puan detay penceresinden)
+- [x] **PDF uyum raporu** (otel çalışanı/yöneticisi; 30/90/365 gün dönem seçimi, ay ay kanıt takvimi, çalışan katkısı, ihlal/karar özeti) — Android `PdfDocument` + `PdfRenderer` önizleme
+- [x] **Katkı sertifikası PDF** (puan detay penceresinden; rozet madalyası, puan/kayıt kutuları, sertifika no)
 - [ ] Puan detayı + **liderlik tablosu** (ilk 10 + kendi sıran)
 - [ ] "Etkimiz / Kapsam Alanımız" bölümü (açılış sayfası; resmi kumsal / mavi bayrak / platform verisi ayrı kutularda)
 - [ ] Koltuk satın alma (Stripe yerine yerel **demo** akışı) ve üyelik durumu
@@ -109,7 +109,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [ ] **Risk uyarı kartı:** birkaç gündür kanıt yüklenmediyse panelde uyarı (+ yerel bildirim)
 - [ ] **Liderlik tablosu** (yukarıdaki puan modülüyle birlikte)
 - [ ] **Sezon takvimi / geri sayım:** 1 Mayıs–30 Eylül yuvalama sezonu, 20:00–08:00 sahil yasağı geri sayımı
-- [ ] **Uyum raporu paylaşımı:** Android paylaşım menüsüyle (PDF/metin)
+- [x] **Uyum raporu paylaşımı:** önizlemedeki "Paylaş" butonu, FileProvider üzerinden sistem paylaşım menüsü (PDF)
 - [ ] Dashboard: durum dağılımı grafikleri
 
 ### 5.6 Son faz (Faz 3 / teslim öncesi)
@@ -148,11 +148,15 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 18 | `feat(harita)` | Otel personeli için demo yuva kayıtları (Belek sahil şeridi, her çalışana 3 kayıt) + Harita'da otel işaretçisi ve 7 km çevre kayıtları (DB v3) |
 | 19 | `feat(yuva-takip)` | Haritadan konum seçme: tam ekran OSMDroid seçici, "Konumu Kullan", yeni kayıtta +5 bonus puan |
 | 20 | `feat(yuva-takip)` | Yuva kaydına opsiyonel kanıt fotoğrafı: kamera/galeri, JPEG/PNG doğrulama, EXIF temizliği, formda önizleme, kayıt kartında küçük resim (DB v4) |
+| 21 | `fix(yuva-takip)` | Kayıt silinince haritadan konum bonusu (+5) da geri alınıyor, geri alınca iade ediliyor (YuvaKaydi.haritadanSecildi, DB v5) |
+| 22 | `feat(raporlama)` | PdfDocument ile uyum raporu üretimi: özet kutuları, ay ay kanıt takvimi, çalışan katkısı, ihlal/karar özeti, çok sayfa + alt bilgi |
+| 23 | `feat(raporlama)` | Dönem seçimi (30/90/365 gün), tam ekran PDF önizleme (PdfRenderer) ve paylaşım; Otel Paneli + Yönetim ekranına buton |
+| 24 | `feat(raporlama)` | Puan detay penceresinden tek sayfa katkı sertifikası PDF'i |
 
 ## 8. Nerede kaldık?
 
-**Şu an (19 Aralık 2026 akşamı):** Faz 2 ✔ · Harita ✔ (otel personelinde otel işaretçisi + 7 km çevre) · Faz 2.5 Karar Destek ✔ · **Haritadan konum seçme ✔ · Yuva fotoğrafı ✔**.
-Sıradaki adımlar: PDF uyum raporu ve katkı sertifikası → puan detayı + liderlik tablosu →
-"Etkimiz / Kapsam Alanımız" → demo koltuk satın alma + çalışan aktif/pasif → kayıt ekranında otel listesi → koyu tema + TR/EN → bölgesel karşılaştırma, risk uyarı kartı, sezon geri sayımı, rapor paylaşımı, dashboard grafikleri → README + son kontroller.
-Not: kayıt silinince yalnızca −10 puan geri alınır (haritadan bonus +5 geri alınmaz) — küçük bilinen fark.
+**Şu an (20 Aralık 2026):** Faz 2 ✔ · Harita ✔ · Faz 2.5 Karar Destek ✔ · Haritadan konum seçme ✔ · Yuva fotoğrafı ✔ · **PDF uyum raporu + katkı sertifikası + paylaşım ✔** (bonus geri alma düzeltmesi dahil).
+Sıradaki adımlar: puan detayı + liderlik tablosu → "Etkimiz / Kapsam Alanımız" → demo koltuk satın alma + çalışan aktif/pasif → kayıt ekranında otel listesi →
+koyu tema + TR/EN → bölgesel karşılaştırma, risk uyarı kartı, sezon geri sayımı, dashboard grafikleri → README + son kontroller.
+Not: demo kapanış kanıtları yalnızca son 30 günü kapsıyor; 90/365 günlük raporda önceki aylar "eksik" görünür (gerçekçi, demo verisi sınırı).
 Karar destek tarafında ileride: bildirim fotoğrafı eklemek, SLA aşımında yerel bildirim, ihlal bildirimlerini haritada göstermek.

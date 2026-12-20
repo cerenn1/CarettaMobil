@@ -18,6 +18,7 @@ import com.caretta.guard.R
 import com.caretta.guard.data.model.Rol
 import com.caretta.guard.data.model.Rozet
 import com.caretta.guard.data.repository.PanelOzeti
+import com.caretta.guard.domain.RiskUyarisi
 import com.caretta.guard.databinding.FragmentPanelBinding
 import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.repo
@@ -52,6 +53,7 @@ class PanelFragment : Fragment() {
         b.tvRol.text = o.user.rol.etiket
         b.satirOtel.visibility = if (o.otel != null) View.VISIBLE else View.GONE
         b.tvOtel.text = o.otel?.ad.orEmpty()
+        riskKarti(o)
 
         // Puan ve rozet
         b.tvPuan.text = "${o.toplamPuan} puan"
@@ -85,6 +87,37 @@ class PanelFragment : Fragment() {
         val son = o.sonYuvaKaydi
         b.tvYuvaDetay.text = if (son != null) "Son kayıt: ${Tarih.goster(son.tarih)} · ${son.durum.etiket}"
         else "Sahada gözlemlediğin yuvaları kaydederek başla."
+    }
+
+    /** Risk uyarı kartı: maddeler önem sırasıyla; buton kullanıcıyı sorunu çözeceği sekmeye götürür. */
+    private fun riskKarti(o: PanelOzeti) {
+        val r = o.riskUyarisi
+        b.kartRisk.visibility = if (r != null) View.VISIBLE else View.GONE
+        if (r == null) return
+        val kritik = r.seviye == RiskUyarisi.Seviye.KRITIK
+        b.kartRisk.setBackgroundResource(if (kritik) R.drawable.bg_kart_risk_kritik else R.drawable.bg_kart_risk_uyari)
+        b.tvRiskBaslik.text = (if (kritik) "⛔ " else "⚠ ") + r.baslik
+        b.tvRiskBaslik.setTextColor(renk(if (kritik) R.color.hata else R.color.uyari))
+        b.kutuRiskMadde.removeAllViews()
+        r.maddeler.forEach { m ->
+            b.kutuRiskMadde.addView(android.widget.TextView(requireContext()).apply {
+                text = "• " + m.metin
+                textSize = 14f
+                setTextColor(renk(R.color.metin))
+                setPadding(0, 4, 0, 4)
+            })
+        }
+        // Yönetici + SLA sorunu → Kararlar; çalışan → Otel Paneli (kanıt yükleme); yönetici + kanıt sorunu → Yönetim
+        val slaSorunu = r.maddeler.any { it.tur == RiskUyarisi.Tur.SLA }
+        val (hedef, etiket) = when {
+            o.user.rol == Rol.OTEL_YONETICISI && slaSorunu -> R.id.kararFragment to "Kararlara Git →"
+            o.user.rol == Rol.OTEL_YONETICISI -> R.id.yoneticiFragment to "Yönetime Git →"
+            else -> R.id.kapanisFragment to "Kanıt Yükle →"
+        }
+        b.btnRiskAksiyon.text = etiket
+        b.btnRiskAksiyon.setOnClickListener {
+            requireActivity().findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav).selectedItemId = hedef
+        }
     }
 
     override fun onResume() { super.onResume(); vm.yenile() }

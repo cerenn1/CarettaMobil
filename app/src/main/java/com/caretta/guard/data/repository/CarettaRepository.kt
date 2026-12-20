@@ -3,7 +3,9 @@ package com.caretta.guard.data.repository
 import androidx.lifecycle.LiveData
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
+import com.caretta.guard.domain.HatirlatmaPlani
 import com.caretta.guard.domain.RiskHesaplayici
+import com.caretta.guard.domain.RiskUyarisi
 import com.caretta.guard.domain.SiralamaHesaplayici
 import com.caretta.guard.domain.UyumHesaplayici
 import com.caretta.guard.domain.SlaHesaplayici
@@ -31,7 +33,8 @@ data class PanelOzeti(
     val kanitGunSayisi: Int?,
     val takipGunSayisi: Int?,          // son 30 günden otelin platformda olduğu gün sayısı
     val bugunKanitVarMi: Boolean?,
-    val sonYuvaKaydi: YuvaKaydi?
+    val sonYuvaKaydi: YuvaKaydi?,
+    val riskUyarisi: RiskUyarisi.Sonuc? = null   // yalnızca otel rollerinde; sorun yoksa null
 )
 
 data class CalisanSatiri(val user: User, val kanitGunSayisi: Int)
@@ -227,8 +230,29 @@ class CarettaRepository(private val db: AppDatabase) {
             toplamPuan = db.kullaniciPuaniDao().toplam(userId), rozet = rozet, sonrakiRozet = sonraki,
             sonrakiRozeteKalan = sonraki?.let { maxOf(0, it.esikYuvaKaydi - kayitSayisi) },
             uyumOrani = uyum, kanitGunSayisi = kanitGun, takipGunSayisi = takipGun, bugunKanitVarMi = bugunVar,
-            sonYuvaKaydi = db.yuvaKaydiDao().sonKayit(userId)
+            sonYuvaKaydi = db.yuvaKaydiDao().sonKayit(userId),
+            riskUyarisi = if (otel != null) riskUyarisi(user, otel, uyum, takipGun ?: 0) else null
         )
+    }
+
+    /** Ana Panel risk kartı: art arda kanıtsız gün, düşük uyum ve (yöneticide) SLA durumu. */
+    private suspend fun riskUyarisi(user: User, otel: Otel, uyum: Double?, takipGun: Int, simdi: Long = System.currentTimeMillis()): RiskUyarisi.Sonuc? {
+        val bugun = Tarih.bugun()
+        val kanitli = db.kapanisKanitiDao().donemKanitTarihleri(otel.id, Tarih.gunOnce(70), bugun).toSet()
+        // Bugün ancak sahil yasağı (20:00) başladıktan sonra "eksik" sayılır; gün içinde hâlâ yüklenebilir.
+        val saat = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val ardisik = RiskUyarisi.ardisikEksikGun(kanitli, bugun, otel.katilimTarihi, bugunuSay = saat >= 20)
+        var asilan = 0
+        var yaklasan = 0
+        if (user.rol == Rol.OTEL_YONETICISI) {
+            val bekleyen = db.ihlalBildirimiDao().otelTumu(otel.id).filter { it.durum == IhlalDurumu.BEKLIYOR }
+            asilan = bekleyen.count { SlaHesaplayici.asildiMi(it.olusturulma, it.oncelik, simdi) }
+            yaklasan = bekleyen.count { b ->
+                !SlaHesaplayici.asildiMi(b.olusturulma, b.oncelik, simdi) &&
+                    HatirlatmaPlani.slaUyariZamani(b.olusturulma, b.oncelik)?.let { simdi >= it } == true
+            }
+        }
+        return RiskUyarisi.hesapla(ardisik, uyum, takipGun, asilan, yaklasan)
     }
 
     // ---------- Otel yöneticisi paneli ----------

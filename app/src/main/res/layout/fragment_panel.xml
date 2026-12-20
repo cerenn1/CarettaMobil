@@ -8,6 +8,18 @@
         <TextView android:id="@+id/tvEmailEtiket" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginBottom="16dp" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/deniz" />
 
+        <!-- Risk uyarı kartı (yalnızca otel rollerinde ve bir sorun varsa) -->
+        <LinearLayout android:id="@+id/kartRisk" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="18dp"
+            android:background="@drawable/bg_kart_risk_uyari" android:elevation="2dp" android:visibility="gone">
+            <TextView android:id="@+id/tvRiskBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="16sp" android:textStyle="bold" android:textColor="@color/metin" />
+            <LinearLayout android:id="@+id/kutuRiskMadde" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:orientation="vertical" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnRiskAksiyon" style="@style/Btn.OutlineDark"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="13sp" />
+        </LinearLayout>
+
         <!-- Hesabım (gökyüzü tonu) -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
             android:padding="20dp" android:background="@drawable/bg_kart_gok" android:elevation="2dp">

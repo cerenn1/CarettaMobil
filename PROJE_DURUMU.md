@@ -98,9 +98,9 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] Puan detayı + **liderlik tablosu** (ilk 10 + kendi sıran) — alt sayfa: rozet ilerlemesi, rozet basamakları, son puan hareketleri, maskelenmiş e-postalı sıralama, sertifika butonu
 - [x] **Uyum oranı katılım tarihinden itibaren:** `Otel.katilimTarihi` (DB v6); oran = kanıtlı gün / max(dönem başı, katılım)…bugün arası gün. Raporda katılım öncesi günler gri
 - [ ] "Etkimiz / Kapsam Alanımız" bölümü (açılış sayfası; resmi kumsal / mavi bayrak / platform verisi ayrı kutularda)
-- [ ] Koltuk satın alma (Stripe yerine yerel **demo** akışı) ve üyelik durumu
-- [ ] Yönetici: çalışan aktif/pasif yapma
-- [ ] Kayıt ekranında otel listesi + "yeni otel ekle"
+- [x] Koltuk satın alma (Stripe yerine yerel **demo** akışı) ve üyelik durumu — `KoltukSatinAlma` tablosu (DB v7), adet × 49 USD (örnek fiyat), işlem (transaction) içinde BEKLİYOR → TAMAMLANDI, koltuk artışı + üyelik AKTİF; Yönetim ekranında koltuk çubuğu ve satın alma geçmişi. Deneme oteli 1 koltukla başlar; koltuk doluysa çalışan kaydı reddedilir
+- [x] Yönetici: çalışan aktif/pasif yapma — anahtar + onay penceresi; pasif çalışan giriş yapamaz (açık oturumu da kapatılır, hatırlatma alarmı kurulmaz), koltuk kullanmaz; geçmiş kayıt/kanıtları silinmez. Yeniden aktif yapmak boş koltuk ister. Yatay yetki: yönetici yalnızca kendi otelinin çalışanını değiştirebilir. (Web'den bilinçli fark: web tüm çalışanları koltuk sayıyordu, mobilde yalnızca aktifler sayılıyor)
+- [x] Kayıt ekranında otel listesi + "yeni otel ekle" — yalnızca **Yönetici** kaydında görünür (web'de bu işlem giriş gerektiriyordu); bölge seçince koordinat dolar, benzersiz 8 haneli davet kodu üretilir ve forma otomatik yazılır
 - [ ] **TR / EN dil seçeneği** (web'deki "ENGLISH" butonu)
 
 ### 5.4 Tema
@@ -172,13 +172,20 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 34 | `feat(bildirim)` | SLA uyarı zamanı, 19:30 kanıt hatırlatması, sezon duyurusu ve risk uyarısı kuralları (`HatirlatmaPlani`, `RiskUyarisi` + testleri) |
 | 35 | `feat(panel)` | Ana Panel'e risk uyarı kartı |
 | 36 | `feat(bildirim)` | Yerel bildirim altyapısı: kanallar, AlarmManager zamanlayıcı, alıcı (açılışta yeniden kurma), bildirim izni, dokununca ilgili sekme |
+| 37 | `docs(proje-durumu)` | Bildirimler ve risk uyarı kartı işlendi |
+| 38 | `feat(uyelik)` | Veri katmanı: `User.aktif`, `Otel.uyelikDurumu`, `koltuk_satin_almalar` (DB v7), `UyelikKurallari` + testleri, pasif giriş engeli, koltuk sınırı, otel ekleme |
+| 39 | `feat(uyelik)` | Yönetim ekranı: çalışan aktif/pasif anahtarı, koltuk çubuğu, demo koltuk satın alma penceresi ve satın alma geçmişi |
+| 40 | `feat(auth)` | Kayıt ekranında yönetici için "yeni otel ekle" formu, davet kodu otomatik doldurma |
+| 41 | `docs(proje-durumu)` | Adım 5 (yönetim ve üyelik) işlendi |
 
 ## 8. Nerede kaldık?
 
 **Şu an (20 Aralık 2026, akşam):** Faz 2 ✔ · Harita ✔ · Faz 2.5 Karar Destek ✔ · Haritadan konum seçme ✔ · Yuva fotoğrafı ✔ · PDF uyum raporu + katkı sertifikası ✔ ·
 Eksik analizi sonrası onaylanan 7 adımın **ilk 4'ü ✔**: (1) 365 günlük demo kanıt + katılım tarihinden uyum oranı, (2) puan detayı + liderlik tablosu, (3) GPS ile mevcut konum, (4) SLA/sezon/kanıt bildirimleri + risk uyarı kartı.
-**Sıradaki oturum (adım 5–7 + madde 9):** (5) çalışan aktif/pasif, demo koltuk satın alma + üyelik durumu, kayıtta "yeni otel ekle", bölgesel kayıtlarda "kim kaydetti" →
-(6) "Etkimiz / Kapsam Alanımız", bölgesel karşılaştırma, sezon geri sayımı, dashboard grafikleri → (7) koyu tema, TR/EN, README (ekran görüntüleri), Pixel 8 / API 34 final testi.
+**2. oturum (20 Aralık 2026):** (5) Yönetim ve üyelik ✔ — çalışan aktif/pasif, demo koltuk satın alma + üyelik durumu, kayıtta "yeni otel ekle" (emülatörde test edildi: pasif giriş engeli, koltuk 5→7, Dalyan'da koltuk dolu hatası, yeni otel + davet koduyla yönetici kaydı).
+Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz) — şifre `demo123`.
+**Sıradaki:** (6) "Etkimiz / Kapsam Alanımız", bölgesel karşılaştırma, sezon geri sayımı, dashboard grafikleri, bölgesel kayıtlarda "kim kaydetti", uyum raporunda Eksik Günler / Yasal Bağlam / tarih aralığı, Kararlar ekranında şüpheli kayıt rozetleri →
+(7) koyu tema, TR/EN, boş durum/hata kontrolleri, README (ekran görüntüleri), Pixel 8 / API 34 final testi.
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
 Karar destek tarafında ileride: bildirim fotoğrafı eklemek, ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔)

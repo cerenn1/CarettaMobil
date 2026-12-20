@@ -85,6 +85,13 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] **Müdahale süresi (SLA):** Kritik 4 sa · Yüksek 12 sa · Orta 24 sa · Düşük 72 sa; süre aşımı uyarısı (kırmızı "SÜRE AŞILDI" rozeti, panelde sayaç); kartlarda geri sayım dakikada bir tazelenir
 - [x] **Karar seçenekleri:** Geçici Kapatma · Kalıcı Önlem / Bakım Talebi · Gerekçeli Red (gerekçe zorunlu, en az 10 karakter). Karar zamanı kaydedilir → gerçekleşen müdahale süresi hesaplanır
 - [x] **Karar destek özeti (yönetici):** kategori dağılımı, sık ihlal saatleri (saat dilimi çubukları), ortalama müdahale süresi, SLA'ya uyum oranı, bekleyen/aşılan sayısı
+- [x] **Bölgesel kayıtlarda "kim kaydetti"** (Yönetim → Bölgedeki Yuva Kayıtları): kendi ekibinin kaydında "Ekibiniz · e-posta", başka otelin personelinde "Başka bir otelin personeli", gönüllüde "Sahil Gönüllüsü". Gizlilik: yalnızca yöneticinin kendi ekibinin e-postası görünür, ekip dışı kişiler anonim (web tüm kayıtlarda sabit "Sahil Gönüllüsü" yazıyordu). `KaydedenEtiketi` + 3 test
+- [x] **Şüpheli / doğrulanmamış kayıt rozetleri** (`SupheliKayitKurallari` + 4 test; otomatik uyarıdır, kaydı reddetmez):
+  - "⚠️ Konum otelden uzak" — otel personelinin girdiği yuva koordinatı kendi otelinin 7 km çevresi dışında (Yönetim ekranında ekibin 7 km dışı kayıtları da doğrulama için listelenir). İhlal bildiriminde koordinat olmadığı için bu kural yalnızca yuva kayıtlarına uygulanır
+  - "⚠️ Kısa sürede çoklu kayıt" — aynı kişi 10 dakika içinde birden fazla yuva kaydı/ihlal bildirimi girdi (iki tablo birlikte sayılır)
+  - "⚠️ Fotoğraf kanıtı yok" — Yüksek/Kritik öncelikli ihlal bildiriminde fotoğraf yok
+  - Kararlar ekranında üstte "Karar bekleyen N bildirimde şüphe rozeti var" özeti; Yönetim ekranında rozetli kayıtlar listenin başında
+- [x] **İhlal bildirimine kanıt fotoğrafı** (DB v8, `IhlalBildirimi.fotografYolu`): formda kamera / galeri, EXIF temizliği + içerik doğrulama (yuva fotoğrafıyla aynı `FotografYardimcisi`), kartlarda küçük resim. Demo veride bildirimlerin ~2/3'ü fotoğraflı; Belek'te gönüllü1'in 4 dk arayla girdiği 2 fotoğrafsız bildirim rozetleri tetikler (Belek toplam 18 bildirim). Kamerayla anlık çekim emülatörde test edildi
 - Not: alt menü artık role göre ayrı menü dosyalarından kurulur (`menu_kullanici/calisan/yonetici`; Material en fazla 5 öğe kabul eder). Yöneticide: Ana Sayfa · Kayıtlarım · Harita · Kararlar · Yönetim.
 - Not: veritabanı sürümü 1→2'ye çıkıyor (yeni tablo); geliştirme aşamasında şema değişince yerel veri sıfırlanıp demo veri yeniden yüklenir.
 
@@ -177,6 +184,12 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 39 | `feat(uyelik)` | Yönetim ekranı: çalışan aktif/pasif anahtarı, koltuk çubuğu, demo koltuk satın alma penceresi ve satın alma geçmişi |
 | 40 | `feat(auth)` | Kayıt ekranında yönetici için "yeni otel ekle" formu, davet kodu otomatik doldurma |
 | 41 | `docs(proje-durumu)` | Adım 5 (yönetim ve üyelik) işlendi |
+| 42 | `feat(yuva-takip)` | Bölgesel yuva kayıtlarında "kim kaydetti" etiketi (`KaydedenEtiketi` + testleri), ekip dışı kaydedenler anonim |
+| 43 | `feat(karar-destek)` | Şüpheli kayıt kuralları: 7 km dışı konum, 10 dk'da çoklu kayıt, fotoğrafsız Yüksek/Kritik (`SupheliKayitKurallari` + testleri) |
+| 44 | `feat(karar-destek)` | İhlal bildirimine fotoğraf alanı (DB v8), rozet hesaplama, demo veri (gerçekçi kayıt zamanları, tetikleyen kayıtlar) |
+| 45 | `feat(karar-destek)` | Kararlar ve Yönetim ekranında şüphe rozetleri, özet satırı, bildirim fotoğrafı önizlemesi |
+| 46 | `feat(karar-destek)` | İhlal Bildir formuna kamera / galeriden kanıt fotoğrafı |
+| 47 | `docs(proje-durumu)` | "Kim kaydetti" ve şüpheli kayıt rozetleri işlendi |
 
 ## 8. Nerede kaldık?
 
@@ -184,8 +197,9 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 Eksik analizi sonrası onaylanan 7 adımın **ilk 4'ü ✔**: (1) 365 günlük demo kanıt + katılım tarihinden uyum oranı, (2) puan detayı + liderlik tablosu, (3) GPS ile mevcut konum, (4) SLA/sezon/kanıt bildirimleri + risk uyarı kartı.
 **2. oturum (20 Aralık 2026):** (5) Yönetim ve üyelik ✔ — çalışan aktif/pasif, demo koltuk satın alma + üyelik durumu, kayıtta "yeni otel ekle" (emülatörde test edildi: pasif giriş engeli, koltuk 5→7, Dalyan'da koltuk dolu hatası, yeni otel + davet koduyla yönetici kaydı).
 Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz) — şifre `demo123`.
-**Sıradaki:** (6) "Etkimiz / Kapsam Alanımız", bölgesel karşılaştırma, sezon geri sayımı, dashboard grafikleri, bölgesel kayıtlarda "kim kaydetti", uyum raporunda Eksik Günler / Yasal Bağlam / tarih aralığı, Kararlar ekranında şüpheli kayıt rozetleri →
+(6) başladı: "kim kaydetti" ✔ · şüpheli kayıt rozetleri ✔ · ihlal bildirimine kanıt fotoğrafı ✔ (emülatörde test: Kararlar'da "4 bildirimde şüphe rozeti", Yönetim'de Side'deki kayıt "Konum otelden uzak" ile en üstte, gözlemci kamerayla çekip bildirdi → kartta küçük resim).
+**Sıradaki:** (6) kalanlar: "Etkimiz / Kapsam Alanımız", bölgesel karşılaştırma, sezon geri sayımı, dashboard grafikleri, uyum raporunda Eksik Günler / Yasal Bağlam / tarih aralığı →
 (7) koyu tema, TR/EN, boş durum/hata kontrolleri, README (ekran görüntüleri), Pixel 8 / API 34 final testi.
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
-Karar destek tarafında ileride: bildirim fotoğrafı eklemek, ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔)
+Karar destek tarafında ileride: ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔ · bildirim fotoğrafı ✔)

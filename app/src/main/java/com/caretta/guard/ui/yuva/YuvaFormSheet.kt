@@ -17,6 +17,8 @@ import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.repo
 import com.caretta.guard.util.FotografHatasi
 import com.caretta.guard.util.FotografYardimcisi
+import com.caretta.guard.util.KonumAlici
+import com.caretta.guard.domain.KonumKalitesi
 import com.caretta.guard.util.Tarih
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.datepicker.CalendarConstraints
@@ -37,6 +39,9 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
     private val galeri = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) fotoSecildi(uri) }
     private val kamera = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok -> if (ok) cekimUri?.let { fotoSecildi(it) } }
     private var haritadan = false   // konum haritadan seçildiyse yeni kayıtta +5 bonus puan
+    private val konumIzni = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { sonuc ->
+        if (sonuc.values.any { it }) mevcutKonumuAl() else izinReddedildi()
+    }
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = SheetYuvaFormBinding.inflate(i, c, false)
@@ -79,6 +84,9 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
             b.etLon.setText("%.5f".format(java.util.Locale.US, r.getDouble(KonumSecDialog.ARG_LON)))
             haritaBilgi(true)
         }
+        b.btnMevcutKonum.setOnClickListener {
+            if (KonumAlici.izinVarMi(requireContext())) mevcutKonumuAl() else konumIzni.launch(KonumAlici.IZINLER)
+        }
         b.btnHaritadanSec.setOnClickListener {
             val lat = b.etLat.text.toString().replace(',', '.').toDoubleOrNull()
             val lon = b.etLon.text.toString().replace(',', '.').toDoubleOrNull()
@@ -117,10 +125,58 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.btnFotoKaldir.visibility = b.ivFoto.visibility
     }
 
-    private fun haritaBilgi(secildi: Boolean) {
-        haritadan = secildi
-        b.tvHaritaBilgi.visibility = if (secildi) View.VISIBLE else View.GONE
-        b.tvHaritaBilgi.text = "✔ Konum haritadan seçildi"
+    private fun haritaBilgi(secildi: Boolean) = konumBilgi(if (secildi) "✔ Konum haritadan seçildi" else null, secildi)
+
+    /** Koordinatların nereden geldiğini gösteren satır; +5 bonus yalnızca haritadan seçimde verilir. */
+    private fun konumBilgi(metin: String?, haritadanMi: Boolean) {
+        haritadan = haritadanMi
+        b.tvHaritaBilgi.visibility = if (metin != null) View.VISIBLE else View.GONE
+        b.tvHaritaBilgi.text = metin.orEmpty()
+        b.tvHaritaBilgi.setTextColor(ContextCompat.getColor(requireContext(), R.color.metin_soluk))
+    }
+
+    /** Konum hatası butonların hemen altında gösterilir (formun en altındaki mesaj alanı ekranda görünmeyebilir). */
+    private fun konumHata(m: String) {   // koordinatlara dokunmaz → önceki haritadan seçim bonusu korunur
+        b.tvHaritaBilgi.visibility = View.VISIBLE
+        b.tvHaritaBilgi.text = m
+        b.tvHaritaBilgi.setTextColor(ContextCompat.getColor(requireContext(), R.color.hata))
+    }
+
+    private fun mevcutKonumuAl() {
+        b.btnMevcutKonum.isEnabled = false
+        b.btnMevcutKonum.text = "Alınıyor…"
+        b.tvHaritaBilgi.visibility = View.VISIBLE
+        b.tvHaritaBilgi.text = "Konum alınıyor… (en fazla 15 sn)"
+        b.tvHaritaBilgi.setTextColor(ContextCompat.getColor(requireContext(), R.color.metin_soluk))
+        viewLifecycleOwner.lifecycleScope.launch {
+            val sonuc = KonumAlici.mevcutKonum(requireContext())
+            val bb = _b ?: return@launch
+            bb.btnMevcutKonum.isEnabled = true
+            bb.btnMevcutKonum.text = getString(R.string.konumum_gps)
+            when (sonuc) {
+                is KonumAlici.Sonuc.Basarili -> {
+                    bb.etLat.setText("%.5f".format(java.util.Locale.US, sonuc.konum.latitude))
+                    bb.etLon.setText("%.5f".format(java.util.Locale.US, sonuc.konum.longitude))
+                    bb.spBolge.setSelection(0)
+                    konumBilgi(KonumKalitesi.ozet(sonuc.konum.accuracy), false)
+                }
+                KonumAlici.Sonuc.KonumKapali -> konumHata("Cihazın konum servisi kapalı. Ayarlardan açabilir ya da haritadan seçebilirsin.")
+                KonumAlici.Sonuc.ZamanAsimi -> konumHata("Konum 15 saniyede alınamadı. Açık alanda tekrar dene ya da haritadan seç.")
+                KonumAlici.Sonuc.IzinYok -> izinReddedildi()
+            }
+        }
+    }
+
+    private fun izinReddedildi() {
+        konumHata("Konum izni verilmedi. Bölge seçerek veya haritadan işaretleyerek devam edebilirsin.")
+        // "Bir daha sorma" seçildiyse sistem artık soru penceresi açmaz → uygulama ayarlarına kısayol sun
+        if (!shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
+            Snackbar.make(b.root, "Konum iznini uygulama ayarlarından verebilirsin", Snackbar.LENGTH_LONG)
+                .setAction("Ayarlar") {
+                    startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.fromParts("package", requireContext().packageName, null)))
+                }.show()
+        }
     }
 
     private fun pill(tv: TextView, aktif: Boolean) {

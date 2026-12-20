@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">CarettaGuard</string>
+    <string name="konumum_gps">🎯 Konumum (GPS)</string>
 </resources>

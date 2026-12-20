@@ -29,7 +29,7 @@ gerekmesin diye tüm veri Room (SQLite) içinde, ilk açılışta gerçekçi dem
 - **Dil/UI:** %100 Kotlin, XML + ViewBinding (Compose değil — en hızlı ve hatasız derlenen yapı).
 - **Mimari:** MVVM + Repository. `data/` (model, db, repository, seed) · `ui/` (auth, main, panel, yuva, kapanis, yonetici) · `util/`.
 - **Veri:** Room (SQLite), 5 tablo: `oteller`, `users`, `yuva_kayitlari`, `kapanis_kanitlari`, `kullanici_puanlari`. Tarihler `yyyy-MM-dd` String.
-- **Seed:** `SeedData` ilk açılışta (veritabanı boşsa) 5 Antalya oteli, 12 kullanıcı, ~50 yuva kaydı, 30 günlük kapanış kanıtı yükler. `Random(42)` → her kurulumda aynı veri.
+- **Seed:** `SeedData` ilk açılışta (veritabanı boşsa) 5 Antalya oteli, 12 kullanıcı, ~50 yuva kaydı, otelin platforma katıldığı günden itibaren 365 güne yayılmış kapanış kanıtı yükler (son 30 gün puanlı, öncesi ayrı `Random(13)` ile). `Random(42)` → her kurulumda aynı veri.
 - **Gezinme:** tek `MainActivity` + Navigation Component + BottomNavigationView; sekmeler **hesap türüne göre** gösterilir.
 - **Oturum:** SharedPreferences'ta kullanıcı id'si (JWT/sunucu yok). Şifre: tuzlu SHA-256.
 - **Tasarım:** web `style.css` paletinin birebir aktarımı (`colors.xml`), Inter fontu, `hero-kumsal.svg` → vector drawable.
@@ -94,7 +94,8 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] Yuva kaydına opsiyonel fotoğraf — kamera/galeri, EXIF temizliği, kartta küçük resim (DB v4)
 - [x] **PDF uyum raporu** (otel çalışanı/yöneticisi; 30/90/365 gün dönem seçimi, ay ay kanıt takvimi, çalışan katkısı, ihlal/karar özeti) — Android `PdfDocument` + `PdfRenderer` önizleme
 - [x] **Katkı sertifikası PDF** (puan detay penceresinden; rozet madalyası, puan/kayıt kutuları, sertifika no)
-- [ ] Puan detayı + **liderlik tablosu** (ilk 10 + kendi sıran)
+- [x] Puan detayı + **liderlik tablosu** (ilk 10 + kendi sıran) — alt sayfa: rozet ilerlemesi, rozet basamakları, son puan hareketleri, maskelenmiş e-postalı sıralama, sertifika butonu
+- [x] **Uyum oranı katılım tarihinden itibaren:** `Otel.katilimTarihi` (DB v6); oran = kanıtlı gün / max(dönem başı, katılım)…bugün arası gün. Raporda katılım öncesi günler gri
 - [ ] "Etkimiz / Kapsam Alanımız" bölümü (açılış sayfası; resmi kumsal / mavi bayrak / platform verisi ayrı kutularda)
 - [ ] Koltuk satın alma (Stripe yerine yerel **demo** akışı) ve üyelik durumu
 - [ ] Yönetici: çalışan aktif/pasif yapma
@@ -107,7 +108,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 ### 5.5 Ekstra özellikler (web'de olmayan, farklılaştırıcı)
 - [ ] **Bölgesel karşılaştırma:** "Bölgenizdeki otellerin ortalaması %X, siz %Y'desiniz"
 - [ ] **Risk uyarı kartı:** birkaç gündür kanıt yüklenmediyse panelde uyarı (+ yerel bildirim)
-- [ ] **Liderlik tablosu** (yukarıdaki puan modülüyle birlikte)
+- [x] **Liderlik tablosu** (yukarıdaki puan modülüyle birlikte; yarışma sıralaması 1-2-2-4)
 - [ ] **Sezon takvimi / geri sayım:** 1 Mayıs–30 Eylül yuvalama sezonu, 20:00–08:00 sahil yasağı geri sayımı
 - [x] **Uyum raporu paylaşımı:** önizlemedeki "Paylaş" butonu, FileProvider üzerinden sistem paylaşım menüsü (PDF)
 - [ ] Dashboard: durum dağılımı grafikleri
@@ -152,11 +153,15 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 22 | `feat(raporlama)` | PdfDocument ile uyum raporu üretimi: özet kutuları, ay ay kanıt takvimi, çalışan katkısı, ihlal/karar özeti, çok sayfa + alt bilgi |
 | 23 | `feat(raporlama)` | Dönem seçimi (30/90/365 gün), tam ekran PDF önizleme (PdfRenderer) ve paylaşım; Otel Paneli + Yönetim ekranına buton |
 | 24 | `feat(raporlama)` | Puan detay penceresinden tek sayfa katkı sertifikası PDF'i |
+| 25 | `feat(raporlama)` | Uyum oranı otelin platforma katıldığı günden itibaren hesaplanıyor (`UyumHesaplayici` + testleri, DB v6); PDF'te "katılım öncesi" gri gün |
+| 26 | `chore(seed)` | Demo kapanış kanıtları 365 güne yayıldı, otellere katılım tarihi (420/400/380/200/21 gün önce) eklendi |
+| 27 | `feat(puansistemi)` | Liderlik sıralaması ve son puan hareketleri sorguları, `SiralamaHesaplayici` + testleri |
+| 28 | `feat(puansistemi)` | Puan detayı alt sayfası ve liderlik tablosu (ilk 10 + kendi sıran, e-posta maskeleme) |
 
 ## 8. Nerede kaldık?
 
 **Şu an (20 Aralık 2026):** Faz 2 ✔ · Harita ✔ · Faz 2.5 Karar Destek ✔ · Haritadan konum seçme ✔ · Yuva fotoğrafı ✔ · **PDF uyum raporu + katkı sertifikası + paylaşım ✔** (bonus geri alma düzeltmesi dahil).
 Sıradaki adımlar: puan detayı + liderlik tablosu → "Etkimiz / Kapsam Alanımız" → demo koltuk satın alma + çalışan aktif/pasif → kayıt ekranında otel listesi →
 koyu tema + TR/EN → bölgesel karşılaştırma, risk uyarı kartı, sezon geri sayımı, dashboard grafikleri → README + son kontroller.
-Not: demo kapanış kanıtları yalnızca son 30 günü kapsıyor; 90/365 günlük raporda önceki aylar "eksik" görünür (gerçekçi, demo verisi sınırı).
+Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
 Karar destek tarafında ileride: bildirim fotoğrafı eklemek, SLA aşımında yerel bildirim, ihlal bildirimlerini haritada göstermek.

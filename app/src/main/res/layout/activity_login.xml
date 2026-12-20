@@ -122,6 +122,28 @@
                 android:orientation="vertical" android:visibility="gone">
                 <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Otel" />
                 <Spinner android:id="@+id/spOtel" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
+                <TextView android:id="@+id/tvYeniOtelLink" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:paddingVertical="6dp" android:text="+ Listede yok, yeni otel ekle"
+                    android:textColor="@color/deniz" android:textStyle="bold" android:visibility="gone" />
+                <LinearLayout android:id="@+id/grupYeniOtel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:visibility="gone" android:padding="14dp" android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_kart_gok">
+                    <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Otel adı" />
+                    <EditText android:id="@+id/etYeniOtelAd" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:hint="örn. Lara Sahil Otel" android:inputType="textCapWords" />
+                    <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Bölge" />
+                    <Spinner android:id="@+id/spYeniOtelBolge" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                        <EditText android:id="@+id/etYeniLat" style="@style/Girdi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:layout_marginEnd="6dp" android:hint="Enlem" android:inputType="numberDecimal|numberSigned" />
+                        <EditText android:id="@+id/etYeniLon" style="@style/Girdi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:layout_marginStart="6dp" android:hint="Boylam" android:inputType="numberDecimal|numberSigned" />
+                    </LinearLayout>
+                    <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                        android:text="Yeni otel 1 deneme koltuğuyla açılır. Eklenince davet kodu otomatik doldurulur; çalışanlarınız kayıtta bu kodu kullanır." />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnOtelEkle" style="@style/Btn.OutlineDark"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Oteli Ekle" />
+                </LinearLayout>
                 <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Otel davet kodu" />
                 <EditText android:id="@+id/etDavet" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:hint="Otel size verdiği kodu girin (örn. BELEK2026)" android:inputType="textCapCharacters" />

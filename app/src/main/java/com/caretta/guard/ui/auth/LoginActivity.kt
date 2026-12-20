@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.caretta.guard.R
+import com.caretta.guard.data.model.Bolgeler
 import com.caretta.guard.data.model.Otel
 import com.caretta.guard.data.model.Rol
 import com.caretta.guard.data.repository.AuthSonuc
@@ -64,12 +65,23 @@ class LoginActivity : AppCompatActivity() {
             b.etSifre.setText("demo123")
         }
 
-        lifecycleScope.launch {
-            app.seedHazir.await()
-            oteller = repo.otelleriGetir()
-            val adlar = listOf("Otel seç...") + oteller.map { it.ad }
-            b.spOtel.adapter = ArrayAdapter(this@LoginActivity, android.R.layout.simple_spinner_dropdown_item, adlar)
+        b.tvYeniOtelLink.setOnClickListener {
+            val acik = b.grupYeniOtel.visibility == View.VISIBLE
+            b.grupYeniOtel.visibility = if (acik) View.GONE else View.VISIBLE
+            b.tvYeniOtelLink.text = if (acik) "+ Listede yok, yeni otel ekle" else "− Yeni otel eklemekten vazgeç"
         }
+        // Bölge seçilince o bölgenin merkez koordinatı forma dolar; kullanıcı isterse elle düzeltebilir.
+        b.spYeniOtelBolge.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Bolgeler.liste.map { it.ad })
+        b.spYeniOtelBolge.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                val n = Bolgeler.liste[pos]
+                b.etYeniLat.setText(n.lat.toString()); b.etYeniLon.setText(n.lon.toString())
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+        b.btnOtelEkle.setOnClickListener { otelEkle() }
+
+        lifecycleScope.launch { otelListesiniYukle(null) }
 
         modSec(false)
         rolSec(Rol.KULLANICI)
@@ -103,8 +115,45 @@ class LoginActivity : AppCompatActivity() {
         otelAlaniniGuncelle()
     }
 
+    /** Otel listesini yeniden çeker; secId verilirse o oteli seçili getirir. */
+    private suspend fun otelListesiniYukle(secId: Long?) {
+        app.seedHazir.await()
+        oteller = repo.otelleriGetir()
+        val adlar = listOf("Otel seç...") + oteller.map { it.ad }
+        b.spOtel.adapter = ArrayAdapter(this@LoginActivity, android.R.layout.simple_spinner_dropdown_item, adlar)
+        val i = oteller.indexOfFirst { it.id == secId }
+        if (i >= 0) b.spOtel.setSelection(i + 1)
+    }
+
+    /**
+     * Web'deki "+ Listede yok, yeni otel ekle" akışı. Web'de bu istek giriş gerektiriyordu;
+     * mobilde yalnızca Yönetici kaydında gösteriliyor (oteli platforma getiren kişi yöneticidir).
+     */
+    private fun otelEkle() {
+        val lat = b.etYeniLat.text.toString().replace(',', '.').toDoubleOrNull()
+        val lon = b.etYeniLon.text.toString().replace(',', '.').toDoubleOrNull()
+        if (lat == null || lon == null) return hata("Geçerli bir enlem/boylam girin")
+        val bolge = Bolgeler.liste.getOrNull(b.spYeniOtelBolge.selectedItemPosition)?.ad ?: ""
+        b.btnOtelEkle.isEnabled = false
+        lifecycleScope.launch {
+            val (otel, hataMesaji) = repo.otelEkle(b.etYeniOtelAd.text.toString(), bolge, lat, lon)
+            b.btnOtelEkle.isEnabled = true
+            if (otel == null) return@launch hata(hataMesaji ?: "Otel eklenemedi")
+            otelListesiniYukle(otel.id)
+            b.etDavet.setText(otel.davetKodu)
+            b.etYeniOtelAd.setText("")
+            b.grupYeniOtel.visibility = View.GONE
+            b.tvYeniOtelLink.text = "+ Listede yok, yeni otel ekle"
+            b.tvMesaj.setTextColor(ContextCompat.getColor(this@LoginActivity, R.color.basari))
+            b.tvMesaj.text = "Otel eklendi. Davet kodu: ${otel.davetKodu} — bu kodu not al, çalışanların kayıt olurken kullanacak."
+        }
+    }
+
     private fun otelAlaniniGuncelle() {
         b.grupOtel.visibility = if (kayitModu && secilenRol.otelRolumu) View.VISIBLE else View.GONE
+        val yoneticiKaydi = kayitModu && secilenRol == Rol.OTEL_YONETICISI
+        b.tvYeniOtelLink.visibility = if (yoneticiKaydi) View.VISIBLE else View.GONE
+        if (!yoneticiKaydi) b.grupYeniOtel.visibility = View.GONE
         if (this::b.isInitialized) {
             val m = rolMetinleri.getValue(secilenRol)
             b.tvRolBaslik.text = m.baslik + if (kayitModu) " Kaydı" else " Girişi"

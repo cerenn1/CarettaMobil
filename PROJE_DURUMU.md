@@ -108,7 +108,13 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 
 ### 5.5 Ekstra özellikler (web'de olmayan, farklılaştırıcı)
 - [ ] **Bölgesel karşılaştırma:** "Bölgenizdeki otellerin ortalaması %X, siz %Y'desiniz"
-- [ ] **Risk uyarı kartı:** birkaç gündür kanıt yüklenmediyse panelde uyarı (+ yerel bildirim)
+- [x] **Risk uyarı kartı:** Ana Panel'de (otel rolleri) art arda ≥2 gün kanıtsızlık, son 30 günde %80 altı uyum (en az 7 takip günü), yöneticide SLA'sı aşılan / dolmak üzere olan ihlaller; turuncu (uyarı) / kırmızı (kritik) kart + ilgili sekmeye götüren buton
+- [x] **Yerel bildirimler** (AlarmManager + BroadcastReceiver, ek kütüphane yok; Android 13+ bildirim izni bir kez sorulur):
+  - SLA: Kritik/Yüksek ihlalin müdahale süresinin %75'i dolunca yöneticiye "… kaldı" uyarısı (aynı ihlal için bir kez) → dokununca Kararlar
+  - Kanıt: her gün 19:30–19:50 arasında bugünün kanıtı yoksa hatırlatma (sezonda 20:00 yasağı vurgulu) → çalışan Otel Paneli, yönetici Yönetim
+  - Sezon: 24 Nisan "sezon 7 gün sonra başlıyor", 1 Mayıs "sezon bugün başladı"
+  - Cihaz yeniden başlayınca alarmlar yeniden kurulur; çıkışta günlük hatırlatma iptal edilir; alıcı tetiklenince durumu yeniden kontrol eder (kanıt yüklendiyse / karar verildiyse sessiz)
+  - Not: kesin (exact) alarm Android 13+'ta ayrı izin istediği için 10–20 dk'lık pencereli alarm kullanıldı. Test için alıcı yalnızca **debug** derlemede dışa açık (`src/debug/AndroidManifest.xml`).
 - [x] **Liderlik tablosu** (yukarıdaki puan modülüyle birlikte; yarışma sıralaması 1-2-2-4)
 - [ ] **Sezon takvimi / geri sayım:** 1 Mayıs–30 Eylül yuvalama sezonu, 20:00–08:00 sahil yasağı geri sayımı
 - [x] **Uyum raporu paylaşımı:** önizlemedeki "Paylaş" butonu, FileProvider üzerinden sistem paylaşım menüsü (PDF)
@@ -162,11 +168,17 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 30 | `feat(konum)` | `KonumAlici` (LocationManager, taze son konum → tek ölçüm), `KonumKalitesi` + testleri, konum izinleri |
 | 31 | `feat(yuva-takip)` | Yuva formunda GPS ile mevcut konum: izin akışı, doğruluk bilgisi, hata mesajları |
 | 32 | `feat(harita)` | Konum seçicide "Konumum" butonu ve "Buradasın" noktası; izin varsa harita mevcut konumda açılır |
+| 33 | `docs(proje-durumu)` | GPS ile mevcut konum adımı işlendi |
+| 34 | `feat(bildirim)` | SLA uyarı zamanı, 19:30 kanıt hatırlatması, sezon duyurusu ve risk uyarısı kuralları (`HatirlatmaPlani`, `RiskUyarisi` + testleri) |
+| 35 | `feat(panel)` | Ana Panel'e risk uyarı kartı |
+| 36 | `feat(bildirim)` | Yerel bildirim altyapısı: kanallar, AlarmManager zamanlayıcı, alıcı (açılışta yeniden kurma), bildirim izni, dokununca ilgili sekme |
 
 ## 8. Nerede kaldık?
 
-**Şu an (20 Aralık 2026):** Faz 2 ✔ · Harita ✔ · Faz 2.5 Karar Destek ✔ · Haritadan konum seçme ✔ · Yuva fotoğrafı ✔ · **PDF uyum raporu + katkı sertifikası + paylaşım ✔** (bonus geri alma düzeltmesi dahil).
-Sıradaki adımlar: puan detayı + liderlik tablosu → "Etkimiz / Kapsam Alanımız" → demo koltuk satın alma + çalışan aktif/pasif → kayıt ekranında otel listesi →
-koyu tema + TR/EN → bölgesel karşılaştırma, risk uyarı kartı, sezon geri sayımı, dashboard grafikleri → README + son kontroller.
+**Şu an (20 Aralık 2026, akşam):** Faz 2 ✔ · Harita ✔ · Faz 2.5 Karar Destek ✔ · Haritadan konum seçme ✔ · Yuva fotoğrafı ✔ · PDF uyum raporu + katkı sertifikası ✔ ·
+Eksik analizi sonrası onaylanan 7 adımın **ilk 4'ü ✔**: (1) 365 günlük demo kanıt + katılım tarihinden uyum oranı, (2) puan detayı + liderlik tablosu, (3) GPS ile mevcut konum, (4) SLA/sezon/kanıt bildirimleri + risk uyarı kartı.
+**Sıradaki oturum (adım 5–7 + madde 9):** (5) çalışan aktif/pasif, demo koltuk satın alma + üyelik durumu, kayıtta "yeni otel ekle", bölgesel kayıtlarda "kim kaydetti" →
+(6) "Etkimiz / Kapsam Alanımız", bölgesel karşılaştırma, sezon geri sayımı, dashboard grafikleri → (7) koyu tema, TR/EN, README (ekran görüntüleri), Pixel 8 / API 34 final testi.
+Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
-Karar destek tarafında ileride: bildirim fotoğrafı eklemek, SLA aşımında yerel bildirim, ihlal bildirimlerini haritada göstermek.
+Karar destek tarafında ileride: bildirim fotoğrafı eklemek, ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔)

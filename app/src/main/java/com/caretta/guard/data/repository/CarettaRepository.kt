@@ -5,6 +5,7 @@ import androidx.room.withTransaction
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.domain.KapsamAlani
+import com.caretta.guard.domain.RaporDonemi
 import com.caretta.guard.domain.BolgeselKarsilastirma
 import com.caretta.guard.domain.HatirlatmaPlani
 import com.caretta.guard.domain.RiskHesaplayici
@@ -277,13 +278,16 @@ class CarettaRepository(private val db: AppDatabase) {
 
     // ---------- PDF uyum raporu ----------
     /** [gun] günlük dönem (30/90/365) için rapor verisini toplar. Oran = kanıt yüklenen gün / dönemdeki gün × 100. */
-    suspend fun uyumRaporuVerisi(otelId: Long, hazirlayanId: Long, gun: Int): UyumRaporuVerisi? {
+    /** Hazır dönemler (Son 30 / 90 / 365 gün). */
+    suspend fun uyumRaporuVerisi(otelId: Long, hazirlayanId: Long, gun: Int): UyumRaporuVerisi? =
+        uyumRaporuVerisi(otelId, hazirlayanId, Tarih.gunOnce(gun - 1), Tarih.bugun())
+
+    /** Özel başlangıç–bitiş aralığı (dahil); geçerliliği çağıran `RaporDonemi.dogrula` ile denetler. */
+    suspend fun uyumRaporuVerisi(otelId: Long, hazirlayanId: Long, bas: String, bit: String): UyumRaporuVerisi? {
         val otel = db.otelDao().getir(otelId) ?: return null
         val hazirlayan = db.userDao().getir(hazirlayanId) ?: return null
-        val bas = Tarih.gunOnce(gun - 1)
-        val bit = Tarih.bugun()
         val kanitli = db.kapanisKanitiDao().donemKanitTarihleri(otelId, UyumHesaplayici.takipBaslangici(bas, otel.katilimTarihi), bit).toHashSet()
-        val gunler = (gun - 1 downTo 0).map { Tarih.gunOnce(it) }.map { it to UyumHesaplayici.gunDurumu(it, otel.katilimTarihi, it in kanitli) }
+        val gunler = RaporDonemi.gunler(bas, bit).map { it to UyumHesaplayici.gunDurumu(it, otel.katilimTarihi, it in kanitli) }
         val takip = UyumHesaplayici.takipGunSayisi(bas, bit, otel.katilimTarihi)
         val calisanlar = db.userDao().otelKullanicilari(otelId).filter { it.rol == Rol.OTEL_CALISANI }
             .map { CalisanSatiri(it, db.kapanisKanitiDao().kullaniciKanitSayisi(it.id, bas, bit)) }

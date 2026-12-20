@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.caretta.guard.data.repository.PanelOzeti
 import com.caretta.guard.data.repository.UyumRaporuVerisi
+import com.caretta.guard.domain.RaporDonemi
 import com.caretta.guard.domain.SlaHesaplayici
 import com.caretta.guard.domain.UyumHesaplayici.GunDurumu
 import java.io.File
@@ -118,6 +119,11 @@ object PdfUretici {
         s.y += 6f
         lejant(s)
 
+        // Eksik günler (ardışık aralıklar halinde, web ile aynı metin)
+        s.y += 18f
+        baslik(s, "Eksik Günler")
+        paragraf(s, RaporDonemi.eksikGunMetni(RaporDonemi.eksikAraliklar(v.gunler)), yazi(10f))
+
         // Çalışan katkısı
         s.y += 18f
         s.yerAc(60f); baslik(s, "Çalışan Katkısı")
@@ -150,6 +156,11 @@ object PdfUretici {
             c().drawText("Kararlar: " + i.kararDagilimi.joinToString("  ·  ") { "${it.first.etiket} ${it.second}" }, K, s.y, yazi(9f, SOLUK)); s.y += 16f
         }
 
+        // Yasal bağlam (doğrulanmamış ceza tutarı yazılmaz)
+        s.y += 14f
+        baslik(s, "Yasal Bağlam")
+        paragraf(s, RaporDonemi.YASAL_BAGLAM, yazi(9.5f))
+
         // Kapanış notu
         s.y += 14f; s.yerAc(40f)
         c().drawText("Bu rapor Travelife / Green Key gibi eko-sertifika başvurularında kapanış kuralına uyumun kanıtı olarak kullanılabilir.", K, s.y, yazi(8.5f, SOLUK))
@@ -159,6 +170,18 @@ object PdfUretici {
         f.outputStream().use { doc.writeTo(it) }
         doc.close()
         return f
+    }
+
+    /** Metni sayfa genişliğine göre kelime kelime satırlara böler; satırlar sayfa sonuna gelirse yeni sayfaya geçer. */
+    private fun paragraf(s: Sayfalayici, metin: String, p: Paint, satirAraligi: Float = p.textSize * 1.45f) {
+        val genislik = G - 2 * K
+        var satir = ""
+        fun yaz() { s.yerAc(satirAraligi); s.c.drawText(satir, K, s.y, p); s.y += satirAraligi }
+        metin.split(" ").forEach { kelime ->
+            val aday = if (satir.isEmpty()) kelime else "$satir $kelime"
+            if (p.measureText(aday) > genislik && satir.isNotEmpty()) { yaz(); satir = kelime } else satir = aday
+        }
+        if (satir.isNotEmpty()) yaz()
     }
 
     private fun oranRengi(oran: Double) = when { oran >= 80 -> BASARI; oran >= 50 -> Color.parseColor("#D9933A"); else -> MERCAN }

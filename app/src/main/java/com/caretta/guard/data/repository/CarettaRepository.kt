@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.domain.RiskHesaplayici
+import com.caretta.guard.domain.SiralamaHesaplayici
 import com.caretta.guard.domain.UyumHesaplayici
 import com.caretta.guard.domain.SlaHesaplayici
 import com.caretta.guard.util.SifreYardimcisi
@@ -51,6 +52,15 @@ data class KararDestekOzeti(
     val ortalamaMudahaleMs: Long?,     // karara bağlananların ortalaması; yoksa null
     val slaUyumOrani: Int?,            // karara bağlananların yüzde kaçı SLA içinde; yoksa null
     val kararDagilimi: List<Pair<Karar, Int>>
+)
+
+/** Puan detayı alt sayfası: liderlik tablosu + son hareketler. */
+data class LiderSatiri(val sira: Int, val kullaniciId: Long, val ad: String, val email: String, val puan: Int, val rozet: Rozet?)
+data class PuanDetayi(
+    val ilkler: List<LiderSatiri>,
+    val kendi: LiderSatiri?,
+    val toplamKatilimci: Int,
+    val sonHareketler: List<KullaniciPuani>
 )
 
 /** PDF uyum raporunun tüm içeriği: dönem, gün gün kanıt durumu, çalışan katkısı ve ihlal/karar özeti. */
@@ -163,6 +173,17 @@ class CarettaRepository(private val db: AppDatabase) {
         val kanit = db.kapanisKanitiDao().donemdekiKanitGunSayisi(otelId, takipBas, bit)
         val takip = UyumHesaplayici.takipGunSayisi(bas, bit, katilim)
         return Uyum(UyumHesaplayici.oran(kanit, takip), kanit, takip)
+    }
+
+    // ---------- Puan detayı ve liderlik tablosu ----------
+    suspend fun puanDetayi(userId: Long): PuanDetayi {
+        val ham = db.kullaniciPuaniDao().siralama().associateBy { it.kullaniciId }
+        val sonuc = SiralamaHesaplayici.sirala(ham.values.map { it.kullaniciId to it.toplamPuan }, userId)
+        fun satir(s: SiralamaHesaplayici.Satir) = ham.getValue(s.kullaniciId).let {
+            LiderSatiri(s.sira, it.kullaniciId, it.ad, it.email, s.puan, Rozet.hesapla(it.kayitSayisi))
+        }
+        return PuanDetayi(sonuc.ilkler.map(::satir), sonuc.kendi?.let(::satir), sonuc.toplamKatilimci,
+            db.kullaniciPuaniDao().sonHareketler(userId, 6))
     }
 
     // ---------- PDF uyum raporu ----------

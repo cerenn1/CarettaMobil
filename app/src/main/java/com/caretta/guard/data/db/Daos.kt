@@ -66,7 +66,7 @@ interface KapanisKanitiDao {
 }
 
 /** Liderlik tablosu satırı. */
-data class SiralamaSatirHam(val kullaniciId: Long, val ad: String, val toplamPuan: Int)
+data class SiralamaSatirHam(val kullaniciId: Long, val ad: String, val email: String, val toplamPuan: Int, val kayitSayisi: Int)
 
 @Dao
 interface KullaniciPuaniDao {
@@ -74,11 +74,16 @@ interface KullaniciPuaniDao {
     @Query("SELECT COALESCE(SUM(puan), 0) FROM kullanici_puanlari WHERE kullaniciId = :userId")
     suspend fun toplam(userId: Long): Int
     @Query(
-        "SELECT u.id AS kullaniciId, u.ad AS ad, COALESCE(SUM(p.puan), 0) AS toplamPuan " +
-        "FROM users u LEFT JOIN kullanici_puanlari p ON p.kullaniciId = u.id " +
-        "GROUP BY u.id ORDER BY toplamPuan DESC"
+        "SELECT u.id AS kullaniciId, u.ad AS ad, u.email AS email, SUM(p.puan) AS toplamPuan, " +
+        "(SELECT COUNT(*) FROM yuva_kayitlari y WHERE y.userId = u.id) AS kayitSayisi " +
+        "FROM users u JOIN kullanici_puanlari p ON p.kullaniciId = u.id " +
+        "GROUP BY u.id ORDER BY toplamPuan DESC, u.id ASC"
     )
     suspend fun siralama(): List<SiralamaSatirHam>
+
+    /** Puan detayındaki "Son puan hareketleri" listesi. */
+    @Query("SELECT * FROM kullanici_puanlari WHERE kullaniciId = :userId ORDER BY olusturulma DESC, id DESC LIMIT :limit")
+    suspend fun sonHareketler(userId: Long, limit: Int): List<KullaniciPuani>
 }
 
 @Dao

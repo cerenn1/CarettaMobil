@@ -22,6 +22,9 @@
                 android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/metin_soluk" />
             <TextView android:id="@+id/tvKaydeden" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:textSize="13sp" android:textColor="@color/deniz" android:visibility="gone" />
+            <TextView android:id="@+id/tvSuphe" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:background="@drawable/bg_suphe_rozeti" android:paddingHorizontal="10dp" android:paddingVertical="5dp"
+                android:lineSpacingExtra="3dp" android:textColor="#8A4B12" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
             <ImageView android:id="@+id/ivFoto" android:layout_width="match_parent" android:layout_height="130dp" android:layout_marginTop="8dp"
                 android:scaleType="centerCrop" android:visibility="gone" android:clipToOutline="true" android:background="@drawable/bg_yuva_kart"
                 android:contentDescription="Kanıt fotoğrafı" />

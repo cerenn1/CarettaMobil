@@ -30,6 +30,9 @@
         android:layout_marginBottom="4dp" android:paddingHorizontal="4dp" android:text="Bildirimler" />
     <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
         android:paddingHorizontal="4dp" android:text="Önce süresi aşılanlar, sonra risk skoru yüksek olanlar. Karar vermek için karta dokun." />
+    <TextView android:id="@+id/tvSupheOzet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_suphe_rozeti" android:padding="10dp" android:textColor="#8A4B12" android:textSize="13sp"
+        android:textStyle="bold" android:visibility="gone" />
     <TextView android:id="@+id/tvBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"
         android:gravity="center" android:padding="24dp" android:textColor="@color/metin_soluk" android:text="Otelinize ait ihlal bildirimi yok." android:visibility="gone" />
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvIhlal" android:layout_width="match_parent" android:layout_height="wrap_content"

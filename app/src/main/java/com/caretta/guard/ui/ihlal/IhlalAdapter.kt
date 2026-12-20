@@ -14,6 +14,8 @@ import com.caretta.guard.data.model.IhlalBildirimi
 import com.caretta.guard.data.model.IhlalDurumu
 import com.caretta.guard.databinding.ItemIhlalBinding
 import com.caretta.guard.domain.SlaHesaplayici
+import com.caretta.guard.domain.SupheRozeti
+import com.caretta.guard.ui.ortak.SupheRozetGorunumu
 import com.caretta.guard.util.Tarih
 
 /**
@@ -25,6 +27,8 @@ class IhlalAdapter(private val onTikla: ((IhlalBildirimi) -> Unit)? = null) :
     ListAdapter<IhlalBildirimi, IhlalAdapter.VH>(Fark) {
 
     var otelAdlari: Map<Long, String> = emptyMap()
+    /** Yalnızca yönetici ekranında doldurulur: ihlal id → şüphe rozetleri. */
+    var supheRozetleri: Map<Long, List<SupheRozeti>> = emptyMap()
     class VH(val b: ItemIhlalBinding) : RecyclerView.ViewHolder(b.root)
 
     override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(ItemIhlalBinding.inflate(LayoutInflater.from(p.context), p, false))
@@ -44,6 +48,12 @@ class IhlalAdapter(private val onTikla: ((IhlalBildirimi) -> Unit)? = null) :
         h.b.tvOtel.visibility = if (otelAdlari.isEmpty()) View.GONE else View.VISIBLE
         h.b.tvNot.text = k.notlar.orEmpty()
         h.b.tvNot.visibility = if (k.notlar.isNullOrBlank()) View.GONE else View.VISIBLE
+        val kucuk = k.fotografYolu?.let { yol ->
+            java.io.File(yol).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }) }
+        }
+        h.b.ivFoto.setImageBitmap(kucuk)
+        h.b.ivFoto.visibility = if (kucuk != null) View.VISIBLE else View.GONE
+        SupheRozetGorunumu.uygula(h.b.tvSuphe, supheRozetleri[k.id].orEmpty())
 
         if (k.durum == IhlalDurumu.BEKLIYOR) {
             val kalan = SlaHesaplayici.kalanMs(k.olusturulma, k.oncelik, System.currentTimeMillis())

@@ -31,7 +31,12 @@
             android:text="Pasif çalışan giriş yapamaz ve koltuk kullanmaz; geçmiş kayıtları ve kanıtları silinmez." />
         <LinearLayout android:id="@+id/listeCalisan" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
-        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="10dp" android:text="Bölgedeki Yuva Kayıtları (7km, herkese ait)" />
+        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="4dp" android:text="Bölgedeki Yuva Kayıtları (7km, herkese ait)" />
+        <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp"
+            android:text="Ekibinizin 7 km dışında girdiği kayıtlar da doğrulama için listelenir. Rozetler otomatik uyarıdır, kaydı reddetmez." />
+        <TextView android:id="@+id/tvSupheOzet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_suphe_rozeti" android:padding="10dp" android:textColor="#8A4B12" android:textSize="13sp"
+            android:textStyle="bold" android:visibility="gone" />
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvBolgesel" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
         <TextView android:id="@+id/tvBolgeselBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"
             android:gravity="center" android:padding="24dp" android:visibility="gone" android:textColor="@color/metin_soluk" android:text="Bu bölgede henüz kayıt yok." />

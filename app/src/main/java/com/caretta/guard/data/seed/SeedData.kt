@@ -239,7 +239,7 @@ object SeedData {
             val tekrar = db.ihlalBildirimiDao().tekrarSayisi(oteller[0].id, kat, zaman - 14 * 24 * saatMs, zaman)
             val sonuc = RiskHesaplayici.hesapla(kat, 23, tekrar)
             db.ihlalBildirimiDao().ekle(IhlalBildirimi(bildirenId = ardArda, otelId = oteller[0].id, kategori = kat,
-                olayTarihi = Tarih.gunOnce(0), olaySaati = 23, notlar = ihlalNotlari[kat], riskSkoru = sonuc.skor,
+                olayTarihi = Tarih.gunOnce(1), olaySaati = 23, notlar = ihlalNotlari[kat], riskSkoru = sonuc.skor,
                 oncelik = sonuc.oncelik, olusturulma = zaman))
         }
     }

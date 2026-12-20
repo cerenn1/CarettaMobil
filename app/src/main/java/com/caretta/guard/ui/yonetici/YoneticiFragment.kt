@@ -112,7 +112,12 @@ class YoneticiFragment : Fragment() {
             bb.listeCalisan.addView(satir.root)
         }
         adapter.kaydedenEtiketi = { ozet.kaydedenEtiketleri[it.id] }
-        adapter.submitList(ozet.bolgeselKayitlar)
+        adapter.supheRozetleri = ozet.supheRozetleri
+        // Etiket/rozet değişince aynı kayıtlar da yeniden çizilsin (DiffUtil yalnızca kayıt değişimini görür)
+        adapter.submitList(ozet.bolgeselKayitlar) { adapter.notifyDataSetChanged() }
+        val supheli = ozet.supheRozetleri.count { it.value.isNotEmpty() }
+        bb.tvSupheOzet.text = "⚠️ $supheli kayıt doğrulama bekliyor — rozetli kartlar listenin başında."
+        bb.tvSupheOzet.visibility = if (supheli > 0) View.VISIBLE else View.GONE
         bb.tvBolgeselBos.visibility = if (ozet.bolgeselKayitlar.isEmpty()) View.VISIBLE else View.GONE
     }
 

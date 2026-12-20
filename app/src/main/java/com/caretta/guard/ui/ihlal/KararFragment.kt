@@ -55,7 +55,17 @@ class KararFragment : Fragment() {
                     .thenByDescending { it.riskSkoru }.thenBy { it.olusturulma }
             )
         val bitmis = liste.filter { it.durum == IhlalDurumu.KARARLANDI }.sortedByDescending { it.kararZamani }
-        adapter.submitList(bekleyen + bitmis) { adapter.notifyDataSetChanged() }
+        val sirali = bekleyen + bitmis
+        viewLifecycleOwner.lifecycleScope.launch {
+            val rozetler = repo.ihlalSupheRozetleri(sirali)
+            if (_b == null) return@launch
+            adapter.supheRozetleri = rozetler
+            adapter.submitList(sirali) { adapter.notifyDataSetChanged() }
+            // Özet yalnızca karar bekleyenler için: karara bağlanmışların rozeti tarihçe bilgisidir
+            val supheli = bekleyen.count { rozetler[it.id].orEmpty().isNotEmpty() }
+            b.tvSupheOzet.text = "⚠️ Karar bekleyen $supheli bildirimde şüphe rozeti var — karar vermeden önce yerinde doğrulayın."
+            b.tvSupheOzet.visibility = if (supheli > 0) View.VISIBLE else View.GONE
+        }
         b.tvBekleyen.text = bekleyen.size.toString()
         b.tvAsilan.text = bekleyen.count { SlaHesaplayici.asildiMi(it.olusturulma, it.oncelik, simdi) }.toString()
         b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE

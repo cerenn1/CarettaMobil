@@ -10,6 +10,8 @@ import com.caretta.guard.R
 import com.caretta.guard.data.model.YuvaDurumu
 import com.caretta.guard.data.model.YuvaKaydi
 import com.caretta.guard.databinding.ItemYuvaBinding
+import com.caretta.guard.domain.SupheRozeti
+import com.caretta.guard.ui.ortak.SupheRozetGorunumu
 import com.caretta.guard.util.Tarih
 
 /** Web'deki .yuva-card: durum rengine göre sol şerit, durum rozeti, mevsim rozeti, konum ve not. */
@@ -18,6 +20,8 @@ class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdap
 
     /** Yönetici listesinde "kim kaydetti" satırı; null dönerse (veya atanmazsa) satır gizli kalır. */
     var kaydedenEtiketi: ((YuvaKaydi) -> String?)? = null
+    /** Yönetici listesinde şüpheli kayıt rozetleri (kayıt id → rozetler). */
+    var supheRozetleri: Map<Long, List<SupheRozeti>> = emptyMap()
 
     override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(ItemYuvaBinding.inflate(LayoutInflater.from(p.context), p, false))
 
@@ -42,6 +46,7 @@ class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdap
         val kaydeden = kaydedenEtiketi?.invoke(k)
         h.b.tvKaydeden.text = kaydeden?.let { "👤 Kaydeden: $it" }
         h.b.tvKaydeden.visibility = if (kaydeden != null) View.VISIBLE else View.GONE
+        SupheRozetGorunumu.uygula(h.b.tvSuphe, supheRozetleri[k.id].orEmpty())
         // Kanıt fotoğrafı varsa küçültülmüş (1/4 çözünürlük) halde kartta göster
         val kucuk = k.fotografYolu?.let { yol ->
             java.io.File(yol).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }) }

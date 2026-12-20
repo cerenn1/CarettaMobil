@@ -13,6 +13,8 @@
             <TextView android:id="@+id/tvKoltuk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="4dp" />
             <TextView android:id="@+id/tvDavet" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnUyumRaporu" style="@style/Btn.OutlineDark"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="📄 Uyum Raporu (PDF)" />
 
         <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="10dp" android:text="Çalışanlar" />
         <LinearLayout android:id="@+id/listeCalisan" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />

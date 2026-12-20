@@ -16,6 +16,7 @@ import com.caretta.guard.R
 import com.caretta.guard.databinding.FragmentKapanisBinding
 import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.repo
+import com.caretta.guard.ui.rapor.uyumRaporuAkisi
 import com.caretta.guard.util.FotografHatasi
 import com.caretta.guard.util.FotografYardimcisi
 import com.caretta.guard.util.Tarih
@@ -57,6 +58,7 @@ class KapanisFragment : Fragment() {
             kamera.launch(uri)
         }
         b.btnYukle.setOnClickListener { yukle() }
+        b.btnUyumRaporu.setOnClickListener { otelId?.let { uyumRaporuAkisi(it) } }
         yuklemeDurumuGuncelle()
     }
 

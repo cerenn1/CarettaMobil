@@ -38,5 +38,7 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/btnYukle" style="@style/Btn.Primary" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:text="Fotoğrafı Yükle" />
         <TextView android:id="@+id/tvMesaj" style="@style/Yazi.Mesaj" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnUyumRaporu" style="@style/Btn.OutlineDark"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="📄 Uyum Raporu (PDF)" />
     </LinearLayout>
 </ScrollView>

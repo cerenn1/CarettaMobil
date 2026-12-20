@@ -12,6 +12,7 @@ import com.caretta.guard.databinding.ItemCalisanBinding
 import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.repo
 import com.caretta.guard.ui.yuva.YuvaAdapter
+import com.caretta.guard.ui.rapor.uyumRaporuAkisi
 import kotlinx.coroutines.launch
 
 /** Web'deki "Otel Yöneticisi Paneli": üyelik/koltuk/davet kodu, çalışanlar, 7 km bölgesel yuva kayıtları. */
@@ -39,6 +40,7 @@ class YoneticiFragment : Fragment() {
             b.tvUyelik.text = "Üyelik durumu: " + if (ozet.otel.koltukSayisi > 1) "Premium" else "Deneme"
             b.tvKoltuk.text = "Koltuk: ${ozet.kullanilanKoltuk} / ${ozet.otel.koltukSayisi} kullanılıyor"
             b.tvDavet.text = "Davet kodu: ${ozet.otel.davetKodu}"
+            b.btnUyumRaporu.setOnClickListener { uyumRaporuAkisi(ozet.otel.id) }
 
             b.listeCalisan.removeAllViews()
             if (ozet.calisanlar.isEmpty()) {

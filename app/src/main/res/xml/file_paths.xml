@@ -2,4 +2,6 @@
 <paths>
     <!-- Kameranın fotoğrafı yazacağı geçici klasör (yüklemeden sonra temizlenir) -->
     <cache-path name="foto" path="foto/" />
+    <!-- Üretilen PDF raporlar (paylaşım için) -->
+    <cache-path name="rapor" path="rapor/" />
 </paths>

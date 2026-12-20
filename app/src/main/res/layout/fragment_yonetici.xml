@@ -12,11 +12,23 @@
             <TextView android:id="@+id/tvUyelik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="4dp" />
             <TextView android:id="@+id/tvKoltuk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="4dp" />
             <TextView android:id="@+id/tvDavet" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbKoltuk"
+                xmlns:app="http://schemas.android.com/apk/res-auto"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                app:trackThickness="10dp" app:trackCornerRadius="5dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp"
+                app:trackColor="#E3EBE6" app:indicatorColor="@color/turkuaz_koyu" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnKoltukSatinAl" style="@style/Btn.Primary"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="💳 Koltuk Satın Al (Demo)" />
+            <TextView android:id="@+id/tvGecmisBaslik" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:text="SATIN ALMA GEÇMİŞİ" />
+            <LinearLayout android:id="@+id/listeSatinAlma" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/btnUyumRaporu" style="@style/Btn.OutlineDark"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="📄 Uyum Raporu (PDF)" />
 
-        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="10dp" android:text="Çalışanlar" />
+        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="4dp" android:text="Çalışanlar" />
+        <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:textSize="12sp"
+            android:text="Pasif çalışan giriş yapamaz ve koltuk kullanmaz; geçmiş kayıtları ve kanıtları silinmez." />
         <LinearLayout android:id="@+id/listeCalisan" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
         <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="10dp" android:text="Bölgedeki Yuva Kayıtları (7km, herkese ait)" />

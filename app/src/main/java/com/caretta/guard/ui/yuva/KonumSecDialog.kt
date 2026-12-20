@@ -11,6 +11,10 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import com.caretta.guard.R
 import com.caretta.guard.databinding.DialogKonumSecBinding
+import com.caretta.guard.domain.KonumKalitesi
+import com.caretta.guard.util.KonumAlici
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -23,6 +27,11 @@ class KonumSecDialog : DialogFragment() {
     private val b get() = _b!!
     private var secili: GeoPoint? = null
     private var isaret: Marker? = null
+    private var buradasin: Marker? = null
+    private val konumIzni = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r.values.any { it }) konumumaGit(true)
+        else b.tvKonumOzet.text = "Konum izni verilmedi — haritada yuvanın yerine dokunarak seçebilirsin."
+    }
 
     override fun getTheme() = R.style.Tema_TamEkranDialog
 
@@ -39,6 +48,11 @@ class KonumSecDialog : DialogFragment() {
         b.mapSec.controller.setZoom(if (varMi) 14.0 else 9.0)
         b.mapSec.controller.setCenter(baslangic)
         if (varMi) noktaKoy(baslangic)
+        // Formda henüz konum yoksa ve izin zaten verilmişse harita kullanıcının bulunduğu yerde açılır (izin burada sorulmaz)
+        else if (KonumAlici.izinVarMi(requireContext())) konumumaGit(false)
+        b.btnKonumum.setOnClickListener {
+            if (KonumAlici.izinVarMi(requireContext())) konumumaGit(true) else konumIzni.launch(KonumAlici.IZINLER)
+        }
 
         b.mapSec.overlays.add(0, MapEventsOverlay(object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint): Boolean { noktaKoy(p); return true }
@@ -49,6 +63,34 @@ class KonumSecDialog : DialogFragment() {
             val p = secili ?: return@setOnClickListener
             setFragmentResult(SONUC, bundleOf(ARG_LAT to p.latitude, ARG_LON to p.longitude))
             dismiss()
+        }
+    }
+
+    /** Haritayı mevcut konuma taşır ve mavi "Buradasın" noktası koyar; seçim yine kullanıcının dokunuşuyla yapılır. */
+    private fun konumumaGit(mesajGoster: Boolean) {
+        b.btnKonumum.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val sonuc = KonumAlici.mevcutKonum(requireContext())
+            val bb = _b ?: return@launch
+            bb.btnKonumum.isEnabled = true
+            if (sonuc is KonumAlici.Sonuc.Basarili) {
+                val p = GeoPoint(sonuc.konum.latitude, sonuc.konum.longitude)
+                buradasin?.let { bb.mapSec.overlays.remove(it) }
+                buradasin = Marker(bb.mapSec).apply {
+                    position = p; setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    icon = ContextCompat.getDrawable(requireContext(), R.drawable.bg_buradasin)
+                    setOnMarkerClickListener { _, _ -> true }
+                }
+                bb.mapSec.overlays.add(buradasin)
+                bb.mapSec.controller.setZoom(16.0)
+                bb.mapSec.controller.animateTo(p)
+                if (secili == null) bb.tvKonumOzet.text = "Mavi nokta bulunduğun yer (${KonumKalitesi.dogrulukMetni(sonuc.konum.accuracy)}). Yuvanın tam yerine dokun."
+            } else if (mesajGoster) {
+                bb.tvKonumOzet.text = when (sonuc) {
+                    KonumAlici.Sonuc.KonumKapali -> "Cihazın konum servisi kapalı — haritada dokunarak seçebilirsin."
+                    else -> "Konum alınamadı — haritada dokunarak seçebilirsin."
+                }
+            }
         }
     }
 

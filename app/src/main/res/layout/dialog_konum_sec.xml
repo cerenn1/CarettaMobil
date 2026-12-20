@@ -2,7 +2,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/beyaz" android:orientation="vertical" android:padding="16dp">
-    <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Haritadan Konum Seç" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView style="@style/Yazi.H2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Haritadan Konum Seç" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnKonumum" style="@style/Btn.OutlineDark"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎯 Konumum" android:textSize="13sp" />
+    </LinearLayout>
     <TextView android:id="@+id/tvKonumOzet" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="4dp" android:text="Yuvanın konumuna dokun; işaretçiyi yeniden dokunarak taşıyabilirsin." />
     <org.osmdroid.views.MapView android:id="@+id/mapSec" android:layout_width="match_parent" android:layout_height="0dp"

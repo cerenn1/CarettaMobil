@@ -2,7 +2,7 @@
 
 > Bu dosya projenin **hafızasıdır**. Her faz/commit sonunda güncellenir. Sunum hazırlığında ve projeye ara verip
 > döndüğümüzde ilk buradan başlanır.
-> **Son güncelleme:** 20 Aralık 2026 · **Teslim:** en geç 24 Aralık 2026 gecesi (25 Aralık 00:00'dan önce)
+> **Son güncelleme:** 24 Aralık 2026 · **Teslim:** en geç 25 Aralık 2026 (Cuma) 23:59 · APK telefona kurulacak (+10)
 
 ## 1. Proje özeti
 
@@ -111,7 +111,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [ ] **TR / EN dil seçeneği** (web'deki "ENGLISH" butonu)
 
 ### 5.4 Tema
-- [ ] **Hem açık hem koyu tema desteği** (web yalnızca açık; mobilde ikisi de olacak, sistem temasına uyum + elle değiştirme anahtarı). Koyu palet web renklerinin türevi olacak.
+- [x] **Hem açık hem koyu tema desteği**: `values-night` paleti (web renklerinin koyu türevi), beyaz zemin yerine anlamsal `yuzey` / `secili_zemin` / `buton_zemin` renkleri, gece için ay ışıklı kumsal illüstrasyonu, koyu açılış penceresi. Giriş ekranı ve üst çubukta 🌓/☀️/🌙 anahtarı (Sistem / Açık / Koyu; tercih saklanır, Android 12+ sisteme de bildirilir). `TemaYoneticisi` + 2 test. Pixel 8 emülatöründe her iki temada kontrol edildi
 
 ### 5.5 Ekstra özellikler (web'de olmayan, farklılaştırıcı)
 - [x] **Bölgesel karşılaştırma** (Ana Panel, otel rolleri): "Bölgenizdeki (Antalya) otellerin ortalaması %X, siz %Y" + iki çubuk, fark (▲/▼ puan) ve sıra. Bölge = otel koordinatına en yakın resmi kumsalın ili. Gizlilik: en az 3 başka otel olmadan ortalama verilmez (bölgede yetmezse platform geneli, o da yetmezse bilgi notu), diğer otellerin adları gösterilmez; 7 günden az takip edilen yeni oteller ortalamaya girmez. `BolgeselKarsilastirma` + testler
@@ -198,6 +198,9 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 52 | `feat(raporlama)` | Rapor dönemi doğrulaması, eksik gün aralıkları, yasal bağlam metni (`RaporDonemi` + testleri) |
 | 53 | `feat(raporlama)` | Uyum raporunda özel başlangıç–bitiş seçimi, "Eksik Günler" ve "Yasal Bağlam" bölümleri |
 | 54 | `docs(proje-durumu)` | Adım 6 tamamlandı |
+| 55 | `feat(tema)` | Koyu tema paleti ve anlamsal yüzey renkleri |
+| 56 | `feat(tema)` | Giriş ve ana ekrana açık/koyu/sistem tema seçim anahtarı |
+| 57 | `docs(proje-durumu)` | Koyu tema tamamlandı |
 
 ## 8. Nerede kaldık?
 
@@ -207,7 +210,8 @@ Eksik analizi sonrası onaylanan 7 adımın **ilk 4'ü ✔**: (1) 365 günlük d
 Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz) — şifre `demo123`.
 (6) başladı: "kim kaydetti" ✔ · şüpheli kayıt rozetleri ✔ · ihlal bildirimine kanıt fotoğrafı ✔ (emülatörde test: Kararlar'da "4 bildirimde şüphe rozeti", Yönetim'de Side'deki kayıt "Konum otelden uzak" ile en üstte, gözlemci kamerayla çekip bildirdi → kartta küçük resim).
 (6) tamamlandı ✔ — Etkimiz / Kapsam Alanımız (giriş ekranı), Ana Panel'de sezon geri sayımı + bölgesel karşılaştırma + durum dağılımı grafikleri, uyum raporunda özel tarih aralığı + Eksik Günler + Yasal Bağlam (emülatörde test: 132 gün sezona, Belek %93,3 vs Antalya ort. %56,7 · 4 otel içinde 1., 01–20.12.2026 raporu %90 · "2 gün eksik: 02.12.2026, 05.12.2026").
-**Sıradaki:** (7) koyu tema, TR/EN, boş durum/hata kontrolleri, README (ekran görüntüleri), Pixel 8 / API 34 final testi.
+**24 Aralık 2026:** (7) koyu tema ✔ — açık/koyu/sistem anahtarı, Pixel 8 emülatöründe giriş, Ana Panel, Otel Paneli, Etkimiz sayfası koyu temada kontrol edildi; açık temada gerileme yok.
+**Sıradaki:** uygulama adı/simgesi + sürüm (1.0.0), TR/EN kısmi çeviri (giriş, alt menü, kart başlıkları, butonlar, hatalar), boş durum/hata kontrolleri, README (ekran görüntüleri + APK kurulumu), APK üretimi, Pixel 8 / API 34 final testi.
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
 Karar destek tarafında ileride: ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔ · bildirim fotoğrafı ✔)

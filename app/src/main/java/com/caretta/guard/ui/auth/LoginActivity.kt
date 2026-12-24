@@ -55,6 +55,8 @@ class LoginActivity : AppCompatActivity() {
         b.pillGozlemci.setOnClickListener { rolSec(Rol.KULLANICI) }
         b.pillCalisan.setOnClickListener { rolSec(Rol.OTEL_CALISANI) }
         b.pillYonetici.setOnClickListener { rolSec(Rol.OTEL_YONETICISI) }
+        b.btnTema.text = com.caretta.guard.ui.ortak.TemaYoneticisi.kayitli(this).simge
+        b.btnTema.setOnClickListener { com.caretta.guard.ui.ortak.TemaYoneticisi.secimPenceresi(this) }
         b.btnEtki.setOnClickListener { EtkiSheet().show(supportFragmentManager, "etki") }
         b.btnHeroKayit.setOnClickListener {
             modSec(true)

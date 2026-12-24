@@ -12,9 +12,12 @@
                 android:orientation="horizontal" android:gravity="center_vertical"
                 android:paddingHorizontal="20dp" android:paddingTop="16dp">
                 <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_kaplumbaga" android:importantForAccessibility="no" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                     android:layout_marginStart="8dp" android:text="CarettaGuard" android:textSize="18sp"
                     android:textStyle="bold" android:textColor="@color/lacivert" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnTema" style="@style/Btn.Hero"
+                    android:layout_width="48dp" android:layout_height="40dp" android:padding="0dp" android:minWidth="48dp"
+                    android:contentDescription="Görünüm: açık veya koyu tema" />
             </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:paddingHorizontal="20dp" android:gravity="center"

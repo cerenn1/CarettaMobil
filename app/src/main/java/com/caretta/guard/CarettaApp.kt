@@ -20,6 +20,7 @@ class CarettaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.caretta.guard.ui.ortak.TemaYoneticisi.uygula(this)   // kayıtlı açık/koyu tema tercihi, ilk ekran çizilmeden
         // OSMDroid: OpenStreetMap kullanım şartı gereği kimlik (user agent) zorunlu; önbellek uygulamanın kendi alanında.
         Configuration.getInstance().apply {
             userAgentValue = packageName

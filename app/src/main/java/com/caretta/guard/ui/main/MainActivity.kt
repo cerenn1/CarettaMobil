@@ -41,6 +41,8 @@ class MainActivity : AppCompatActivity() {
             w
         }
 
+        b.btnTema.text = com.caretta.guard.ui.ortak.TemaYoneticisi.kayitli(this).simge
+        b.btnTema.setOnClickListener { com.caretta.guard.ui.ortak.TemaYoneticisi.secimPenceresi(this) }
         b.btnCikis.setOnClickListener {
             HatirlatmaZamanlayici.iptal(this)
             app.oturum.cikisYap()

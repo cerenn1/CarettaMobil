@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koyu tema paleti: web renklerinin gece türevi. Adlar values/colors.xml ile aynı; yalnızca ton değişir.
+     Kural: arka planlar koyu deniz/kum, metinler açık, vurgu renkleri (turkuaz/mercan/adaçayı) korunur. -->
+<resources>
+    <color name="gok_mavi">#183842</color>
+    <color name="gok_mavi_koyu">#21505C</color>
+    <color name="turkuaz">#5FB3B8</color>
+    <color name="turkuaz_koyu">#6CC2C6</color>
+    <color name="deniz">#7CC9CB</color>
+    <color name="lacivert">#DDEFF1</color>
+
+    <color name="kum_acik">#121D20</color>
+    <color name="kum">#172427</color>
+    <color name="kum_koyu">#34413F</color>
+    <color name="kum_cizgi">#34413F</color>
+
+    <color name="mercan">#E8917A</color>
+    <color name="mercan_acik">#3E2A25</color>
+    <color name="adacayi">#7FA684</color>
+    <color name="adacayi_acik">#22332A</color>
+
+    <color name="metin">#E4EDEE</color>
+    <color name="metin_soluk">#9FB3B6</color>
+    <color name="beyaz">#FFFFFF</color>
+
+    <color name="basari">#6CC08A</color>
+    <color name="uyari">#EAAA55</color>
+    <color name="hata">#EE8672</color>
+
+    <color name="kart_gok_son">#1A3A45</color>
+    <color name="kart_turkuaz_son">#173B3D</color>
+    <color name="kart_adacayi_son">#1E3426</color>
+    <color name="kart_kum_son">#302B22</color>
+    <color name="sayfa_alt">#0E1719</color>
+    <color name="golge_rengi">#000000</color>
+
+    <color name="yuzey">#1A282B</color>
+    <color name="yuzey_yari">#D91A282B</color>
+    <color name="uyari_acik">#3A2E1C</color>
+    <color name="uyari_yazi">#F2C48A</color>
+    <color name="adacayi_cizgi">#35503B</color>
+    <color name="iz_rengi">#2C3B3E</color>
+    <color name="deniz_koyu_sabit">#1D4550</color>
+    <color name="secili_zemin">#2F6F72</color>
+    <color name="buton_zemin">#2F6F72</color>
+    <color name="ana_ustu_yazi">#0E1719</color>
+</resources>

@@ -62,7 +62,7 @@ class HaritaFragment : Fragment() {
             b.map.overlays.add(Marker(b.map).apply {
                 position = GeoPoint(o.latitude, o.longitude); setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 icon = DrawableCompat.wrap(ContextCompat.getDrawable(requireContext(), R.drawable.ic_isaret)!!.mutate()).also {
-                    DrawableCompat.setTint(it, ContextCompat.getColor(requireContext(), R.color.lacivert)) }
+                    DrawableCompat.setTint(it, ContextCompat.getColor(requireContext(), R.color.deniz_koyu_sabit)) }
                 title = "🏨 ${o.ad}"; snippet = "${o.bolge} · otelinizin konumu"
             })
         }

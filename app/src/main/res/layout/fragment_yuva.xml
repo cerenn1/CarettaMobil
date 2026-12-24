@@ -37,5 +37,5 @@
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton android:id="@+id/fabEkle"
         android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end"
         android:layout_margin="32dp" android:text="+ Yeni Kayıt" android:textStyle="bold" android:textColor="@color/beyaz"
-        app:backgroundTint="@color/turkuaz" app:cornerRadius="999dp" />
+        app:backgroundTint="@color/buton_zemin" app:cornerRadius="999dp" />
 </FrameLayout>

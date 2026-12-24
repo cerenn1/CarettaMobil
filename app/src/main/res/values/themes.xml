@@ -1,17 +1,18 @@
-<resources>
-    <!-- Web sitesi açık temalı; mobilde de aynı görünüm için koyu tema bilerek yok. -->
-    <style name="Theme.CarettaGuard" parent="Theme.Material3.Light.NoActionBar">
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Açık + koyu tema: renkler values/ ve values-night/ colors.xml'den gelir; kullanıcı Ana Panel / giriş ekranındaki anahtarla elle seçebilir. -->
+    <style name="Theme.CarettaGuard" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/deniz</item>
-        <item name="colorOnPrimary">@color/beyaz</item>
+        <item name="colorOnPrimary">@color/ana_ustu_yazi</item>
         <item name="colorSecondary">@color/turkuaz</item>
         <item name="colorOnSecondary">@color/beyaz</item>
-        <item name="colorSurface">@color/beyaz</item>
+        <item name="colorSurface">@color/yuzey</item>
         <item name="colorOnSurface">@color/metin</item>
         <item name="colorOutline">@color/kum_cizgi</item>
         <item name="android:windowBackground">@drawable/bg_sayfa</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/kum_acik</item>
         <item name="android:statusBarColor">@color/gok_mavi</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/beyaz</item>
+        <item name="android:windowLightStatusBar">@bool/acik_sistem_cubugu</item>
+        <item name="android:navigationBarColor">@color/yuzey</item>
         <item name="android:textColor">@color/metin</item>
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
@@ -70,7 +71,7 @@
         <item name="android:minHeight">52dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="backgroundTint">@color/turkuaz</item>
+        <item name="backgroundTint">@color/buton_zemin</item>
         <item name="android:textColor">@color/beyaz</item>
         <item name="cornerRadius">999dp</item>
         <item name="elevation">3dp</item>
@@ -93,7 +94,7 @@
         <item name="android:textSize">13sp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="backgroundTint">#A6FFFFFF</item>
+        <item name="backgroundTint">@color/yuzey_yari</item>
         <item name="strokeColor">@color/deniz</item>
         <item name="strokeWidth">1.5dp</item>
         <item name="android:textColor">@color/deniz</item>
@@ -129,11 +130,11 @@
         <item name="android:color">@color/gok_mavi</item>
     </style>
     <!-- Haritadan konum seçme penceresi: tam ekran, beyaz zemin -->
-    <style name="Tema_TamEkranDialog" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Tema_TamEkranDialog" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowIsFloating">false</item>
-        <item name="android:windowBackground">@color/beyaz</item>
-        <item name="android:statusBarColor">@color/beyaz</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/beyaz</item>
+        <item name="android:windowBackground">@color/yuzey</item>
+        <item name="android:statusBarColor">@color/yuzey</item>
+        <item name="android:windowLightStatusBar">@bool/acik_sistem_cubugu</item>
+        <item name="android:navigationBarColor">@color/yuzey</item>
     </style>
 </resources>

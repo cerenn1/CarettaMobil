@@ -33,4 +33,15 @@
     <color name="kart_kum_son">#F9F3E9</color>
     <color name="sayfa_alt">#EEF0E7</color>
     <color name="golge_rengi">#1D4550</color>
+    <!-- Koyu tema için eklenen anlamsal renkler (açık temada eski görünümün birebir aynısı) -->
+    <color name="yuzey">#FFFFFF</color>          <!-- kart / sayfa yüzeyi (koyu temada koyu) -->
+    <color name="yuzey_yari">#D9FFFFFF</color>   <!-- yarı saydam yüzey -->
+    <color name="uyari_acik">#FBEBD3</color>
+    <color name="uyari_yazi">#8A4B12</color>
+    <color name="adacayi_cizgi">#C3D6C2</color>
+    <color name="iz_rengi">#E3EBE6</color>       <!-- ilerleme çubuğu izi -->
+    <color name="deniz_koyu_sabit">#1D4550</color>
+    <color name="secili_zemin">#2F6F72</color> <!-- iki temada da koyu kalan zemin (üstünde beyaz yazı) -->
+    <color name="buton_zemin">@color/turkuaz</color> <!-- birincil buton zemini; gece koyu turkuaz -->
+    <color name="ana_ustu_yazi">#FFFFFF</color> <!-- colorPrimary üstündeki yazı -->
 </resources>

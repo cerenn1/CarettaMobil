@@ -16,7 +16,7 @@
                 xmlns:app="http://schemas.android.com/apk/res-auto"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 app:trackThickness="10dp" app:trackCornerRadius="5dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp"
-                app:trackColor="#E3EBE6" app:indicatorColor="@color/turkuaz_koyu" />
+                app:trackColor="@color/iz_rengi" app:indicatorColor="@color/turkuaz_koyu" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnKoltukSatinAl" style="@style/Btn.Primary"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="💳 Koltuk Satın Al (Demo)" />
             <TextView android:id="@+id/tvGecmisBaslik" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
         <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp"
             android:text="Ekibinizin 7 km dışında girdiği kayıtlar da doğrulama için listelenir. Rozetler otomatik uyarıdır, kaydı reddetmez." />
         <TextView android:id="@+id/tvSupheOzet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_suphe_rozeti" android:padding="10dp" android:textColor="#8A4B12" android:textSize="13sp"
+            android:background="@drawable/bg_suphe_rozeti" android:padding="10dp" android:textColor="@color/uyari_yazi" android:textSize="13sp"
             android:textStyle="bold" android:visibility="gone" />
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvBolgesel" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
         <TextView android:id="@+id/tvBolgeselBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"

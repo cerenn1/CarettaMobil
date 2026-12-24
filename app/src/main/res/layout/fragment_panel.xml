@@ -44,7 +44,7 @@
             <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbSezon"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
                 app:trackThickness="10dp" app:trackCornerRadius="5dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp"
-                app:trackColor="#D6E9E8" app:indicatorColor="@color/deniz" xmlns:app="http://schemas.android.com/apk/res-auto" />
+                app:trackColor="@color/iz_rengi" app:indicatorColor="@color/deniz" xmlns:app="http://schemas.android.com/apk/res-auto" />
             <TextView android:id="@+id/tvYasak" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:paddingHorizontal="14dp" android:paddingVertical="7dp" android:textSize="14sp" android:textStyle="bold" />
             <TextView android:id="@+id/tvSezonNot" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -72,7 +72,7 @@
             <TextView android:id="@+id/tvUyumOran" style="@style/Yazi.Sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="46sp" />
             <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbUyum"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="10dp"
-                app:trackThickness="14dp" app:trackCornerRadius="7dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp" app:trackColor="#E3EBE6"
+                app:trackThickness="14dp" app:trackCornerRadius="7dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp" app:trackColor="@color/iz_rengi"
                 xmlns:app="http://schemas.android.com/apk/res-auto" />
             <TextView android:id="@+id/tvUyumDetay" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="12dp" />
             <TextView android:id="@+id/tvBugun" android:layout_width="wrap_content" android:layout_height="wrap_content"

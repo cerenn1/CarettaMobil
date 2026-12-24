@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/sayfa_alt" android:orientation="vertical">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/beyaz"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/yuzey"
         android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="16dp" android:paddingBottom="10dp">
         <TextView android:id="@+id/tvPdfBaslik" style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         <TextView android:id="@+id/tvPdfBilgi" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
@@ -12,7 +12,7 @@
         <LinearLayout android:id="@+id/kutuSayfalar" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="12dp" />
     </ScrollView>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/beyaz"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/yuzey"
         android:orientation="horizontal" android:padding="12dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/btnPdfKapat" style="@style/Btn.OutlineDark"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="Kapat" />

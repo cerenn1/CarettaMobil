@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/beyaz">
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/yuzey">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
         <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puan ve Rozet Detayı" />
 
@@ -16,7 +16,7 @@
             <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/pbRozet"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 app:trackThickness="10dp" app:trackCornerRadius="5dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp"
-                app:trackColor="#EADFCB" app:indicatorColor="@color/deniz" />
+                app:trackColor="@color/iz_rengi" app:indicatorColor="@color/deniz" />
             <TextView android:id="@+id/tvIlerleme" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
         </LinearLayout>
 

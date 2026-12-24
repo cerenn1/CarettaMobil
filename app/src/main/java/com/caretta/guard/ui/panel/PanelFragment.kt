@@ -65,7 +65,7 @@ class PanelFragment : Fragment() {
             val sure = SezonTakvimi.sureMetni(d.yasakDegisimeDakika)
             b.tvYasak.text = if (d.yasakSaatinde) "🌙 Sahil yasağı şu an geçerli · bitişine $sure" else "☀️ Sahil açık · gece yasağına $sure"
             b.tvYasak.setTextColor(renk(R.color.beyaz))
-            b.tvYasak.background = pill(renk(if (d.yasakSaatinde) R.color.lacivert else R.color.adacayi))
+            b.tvYasak.background = pill(renk(if (d.yasakSaatinde) R.color.deniz_koyu_sabit else R.color.adacayi))
             b.tvYasak.visibility = View.VISIBLE
             b.tvSezonNot.text = "Sezonun %${d.ilerlemeYuzde}'i geride kaldı. Gece 20:00–08:00 arası sahile giriş yasak, sahile bakan ışıklar kısılmalı."
         } else {
@@ -112,7 +112,7 @@ class PanelFragment : Fragment() {
         addView(com.google.android.material.progressindicator.LinearProgressIndicator(context).apply {
             max = 1000; progress = (oran * 10).toInt()
             trackThickness = 24; trackCornerRadius = 12; trackStopIndicatorSize = 0; indicatorTrackGapSize = 0
-            setIndicatorColor(cubukRengi); trackColor = renk(R.color.beyaz)
+            setIndicatorColor(cubukRengi); trackColor = renk(R.color.yuzey)
             contentDescription = "$etiket yüzde ${"%.1f".format(oran)}"
         })
     }

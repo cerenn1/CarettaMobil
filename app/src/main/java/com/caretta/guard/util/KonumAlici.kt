@@ -40,8 +40,13 @@ object KonumAlici {
         ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /**
+     * @param canliOlcum true: kullanıcı "Konumum"a kendisi bastı → önbellekteki son konum kısayolu ATLANIR, yeni ölçüm
+     *   beklenir (kullanıcı birkaç dakika içinde yer değiştirdiyse eski nokta gösterilmesin). Önbellek yalnızca ölçüm
+     *   hiç gelmezse yedek olarak döner.
+     */
     @SuppressLint("MissingPermission")   // izin izinVarMi() ile kontrol ediliyor
-    suspend fun mevcutKonum(c: Context, zamanAsimiMs: Long = 15_000): Sonuc {
+    suspend fun mevcutKonum(c: Context, zamanAsimiMs: Long = 15_000, canliOlcum: Boolean = false): Sonuc {
         if (!izinVarMi(c)) return Sonuc.IzinYok
         val lm = c.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         if (!LocationManagerCompat.isLocationEnabled(lm)) return Sonuc.KonumKapali
@@ -54,10 +59,10 @@ object KonumAlici {
         val tazeler = saglayicilar.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .filter { KonumKalitesi.tazeMi((simdi - it.elapsedRealtimeNanos) / 1_000_000) }
         val enIyiTaze = tazeler.minByOrNull { it.accuracy }
-        if (enIyiTaze != null && KonumKalitesi.yeterliMi(enIyiTaze.accuracy)) return Sonuc.Basarili(enIyiTaze)
+        if (!canliOlcum && enIyiTaze != null && KonumKalitesi.yeterliMi(enIyiTaze.accuracy)) return Sonuc.Basarili(enIyiTaze)
 
         // 2) Yeni ölçüm: hedef doğruluğa ulaşan ilk ölçümde dur; süre dolarsa en doğru ölçümü kullan
-        var enIyi: Location? = enIyiTaze
+        var enIyi: Location? = if (canliOlcum) null else enIyiTaze
         withTimeoutOrNull(zamanAsimiMs) {
             suspendCancellableCoroutine<Unit> { devam ->
                 val dinleyici = object : LocationListener {
@@ -77,6 +82,6 @@ object KonumAlici {
                 devam.invokeOnCancellation { lm.removeUpdates(dinleyici) }
             }
         }
-        return enIyi?.let { Sonuc.Basarili(it) } ?: Sonuc.ZamanAsimi
+        return (enIyi ?: enIyiTaze)?.let { Sonuc.Basarili(it) } ?: Sonuc.ZamanAsimi
     }
 }

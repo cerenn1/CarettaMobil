@@ -95,8 +95,14 @@ class KonumSecDialog : DialogFragment() {
     /** Mevcut konumu ölçer, mavi nokta + doğruluk halkası çizer; seçim yine kullanıcının dokunuşuyla yapılır. */
     private fun konumumaGit(mesajGoster: Boolean, haritayiTasi: Boolean = true) {
         b.btnKonumum.isEnabled = false
+        val oncekiMetin = b.tvKonumOzet.text
+        if (mesajGoster) b.tvKonumOzet.text = getString(R.string.konum_aliniyor)   // 15 sn'ye kadar sürebilir: kullanıcı beklediğini bilsin
+        val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
-            val sonuc = KonumAlici.mevcutKonum(requireContext())
+            // İzin bu arada geri alınırsa / sağlayıcı hata verirse çökme yerine "alınamadı" mesajı
+            val sonuc = try { KonumAlici.mevcutKonum(ctx, canliOlcum = mesajGoster) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { KonumAlici.Sonuc.ZamanAsimi }
             val bb = _b ?: return@launch
             bb.btnKonumum.isEnabled = true
             if (sonuc is KonumAlici.Sonuc.Basarili) {
@@ -106,13 +112,17 @@ class KonumSecDialog : DialogFragment() {
                     bb.mapSec.controller.setZoom(17.0)
                     bb.mapSec.controller.animateTo(p)
                 }
+                // "Konumum"a basıldı ve henüz seçim yoksa işaret bulunduğun yere konur (mesafe 0, "Konumu Kullan" açılır)
+                if (secili == null && mesajGoster) noktaKoy(p)
                 if (secili == null) bb.tvKonumOzet.text = getString(R.string.konum_sec_mavi, KonumKalitesi.dogrulukMetni(sonuc.konum.accuracy))
                 else ozetiYaz()
             } else if (mesajGoster) {
-                bb.tvKonumOzet.text = getString(
-                    if (sonuc == KonumAlici.Sonuc.KonumKapali) R.string.konum_sec_kapali else R.string.konum_sec_alinamadi
-                )
-            }
+                bb.tvKonumOzet.text = getString(when (sonuc) {
+                    KonumAlici.Sonuc.KonumKapali -> R.string.konum_sec_kapali
+                    KonumAlici.Sonuc.IzinYok -> R.string.konum_sec_izin_yok
+                    else -> R.string.konum_sec_alinamadi
+                })
+            } else bb.tvKonumOzet.text = oncekiMetin
         }
     }
 
@@ -161,7 +171,7 @@ class KonumSecDialog : DialogFragment() {
         var metin = getString(R.string.konum_sec_secilen, p.latitude, p.longitude)
         benimKonum?.let { ben ->
             val metre = haversineKm(ben.latitude, ben.longitude, p.latitude, p.longitude) * 1000
-            if (metre >= 1) metin += getString(R.string.konum_sec_mesafe, KonumKalitesi.mesafeMetni(metre))
+            if (metre >= 1) metin += getString(R.string.konum_sec_mesafe, KonumKalitesi.mesafeMetni(metre, resources.configuration.locales[0]))
         }
         if (KonumAlici.yalnizcaYaklasikMi(requireContext())) metin += "\n" + getString(R.string.konum_kaba_uyari)
         b.tvKonumOzet.text = metin

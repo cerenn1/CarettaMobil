@@ -169,8 +169,11 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.tvHaritaBilgi.visibility = View.VISIBLE
         b.tvHaritaBilgi.text = getString(R.string.konum_aliniyor)
         b.tvHaritaBilgi.setTextColor(ContextCompat.getColor(requireContext(), R.color.metin_soluk))
+        val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
-            val sonuc = KonumAlici.mevcutKonum(requireContext())
+            val sonuc = try { KonumAlici.mevcutKonum(ctx, canliOlcum = true) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { KonumAlici.Sonuc.ZamanAsimi }   // çökmek yerine "konum alınamadı"
             val bb = _b ?: return@launch
             bb.btnMevcutKonum.isEnabled = true
             bb.btnMevcutKonum.text = getString(R.string.konumum_gps)

@@ -35,8 +35,9 @@ object KonumKalitesi {
     fun dahaIyiMi(yeni: Float, eski: Float?) = eski == null || yeni < eski
 
     /** Haritadaki iki nokta arasındaki mesafe metni: 340 → "340 m", 1250 → "1,3 km" */
-    fun mesafeMetni(metre: Double): String =
-        if (metre < 1000) "${metre.roundToInt()} m" else "%.1f km".format(java.util.Locale.forLanguageTag("tr"), metre / 1000)
+    /** yerel: arayüz dili (TR "1,3 km", EN "1.3 km"); varsayılan Türkçe. */
+    fun mesafeMetni(metre: Double, yerel: java.util.Locale = java.util.Locale.forLanguageTag("tr")): String =
+        if (metre < 1000) "${metre.roundToInt()} m" else "%.1f km".format(yerel, metre / 1000)
 
     /** Forma yazılacak bilgi satırı: "✔ GPS konumu · ±8 m (iyi doğruluk)" */
     fun ozet(dogrulukMetre: Float): String {

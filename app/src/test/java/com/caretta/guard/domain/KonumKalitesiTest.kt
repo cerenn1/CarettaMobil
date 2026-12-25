@@ -45,5 +45,6 @@ class KonumKalitesiTest {
     @Test fun mesafeMetni() {
         assertEquals("340 m", KonumKalitesi.mesafeMetni(340.4))
         assertEquals("1,3 km", KonumKalitesi.mesafeMetni(1250.0))
+        assertEquals("1.3 km", KonumKalitesi.mesafeMetni(1250.0, java.util.Locale.ENGLISH))
     }
 }

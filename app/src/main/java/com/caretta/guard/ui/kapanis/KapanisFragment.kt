@@ -81,7 +81,13 @@ class KapanisFragment : Fragment() {
         }
     }
 
-    private fun yuklemeDurumuGuncelle() { b.btnYukle.isEnabled = secilenUri != null && otelId != null && b.grupSecim.isEnabled }
+    private fun yuklemeDurumuGuncelle() {
+        b.btnYukle.isEnabled = secilenUri != null && otelId != null && b.grupSecim.isEnabled
+        solukGoster(b.btnYukle)
+    }
+
+    /** Kapalı buton soluk görünür: kullanıcı butonun neden tepki vermediğini anlasın (bugün kanıt zaten yüklüyse). */
+    private fun solukGoster(v: View) { v.alpha = if (v.isEnabled) 1f else 0.45f }
 
     private fun mesaj(m: String, hata: Boolean) {
         b.tvMesaj.setTextColor(ContextCompat.getColor(requireContext(), if (hata) R.color.hata else R.color.basari))
@@ -151,6 +157,7 @@ class KapanisFragment : Fragment() {
             // Bugün zaten kanıt varsa: yeni yükleme kapalı, varsa yüklenen fotoğraf gösterilir.
             b.grupSecim.isEnabled = !yuklendi
             b.btnCek.isEnabled = !yuklendi; b.btnGaleri.isEnabled = !yuklendi
+            solukGoster(b.btnCek); solukGoster(b.btnGaleri)
             if (yuklendi) {
                 val yol = otelId?.let { repo.bugunKaniti(it)?.fotografUri }
                 if (yol != null && File(yol).exists()) { b.ivOnizleme.setImageURI(Uri.fromFile(File(yol))); b.tvOnizlemeBos.visibility = View.GONE }

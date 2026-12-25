@@ -24,7 +24,12 @@ object SifreYardimcisi {
 
 /** "yyyy-MM-dd" biçimli tarih işlemleri. */
 object Tarih {
-    private val bicim get() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    // SimpleDateFormat iş parçacığı güvenli değil ve oluşturması pahalı: her iş parçacığı kendi kopyasını bir kez oluşturur.
+    // (Eskiden her çağrıda yeniden oluşturuluyordu; 365 günlük raporda bu ~730 nesne ve ana iş parçacığında saniyeler demekti.)
+    private val yerelBicim = object : ThreadLocal<SimpleDateFormat>() {   // withInitial API 26 ister; minSdk 24
+        override fun initialValue() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    }
+    private val bicim: SimpleDateFormat get() = yerelBicim.get()!!.apply { timeZone = java.util.TimeZone.getDefault() }
 
     fun bugun(): String = bicim.format(Date())
 
@@ -44,7 +49,10 @@ object Tarih {
     /** Web'deki Mevsim.hesapla ile aynı: Mayıs-Eylül yuvalama sezonu. */
     fun sezondaMi(tarih: String): Boolean = tarih.substring(5, 7).toIntOrNull() in 5..9
 
-    private val utcBicim get() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+    private val yerelUtcBicim = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+    }
+    private val utcBicim: SimpleDateFormat get() = yerelUtcBicim.get()!!
 
     /** MaterialDatePicker UTC gece yarısı milisaniye verir. */
     fun utcMilisToTarih(ms: Long): String = utcBicim.format(Date(ms))

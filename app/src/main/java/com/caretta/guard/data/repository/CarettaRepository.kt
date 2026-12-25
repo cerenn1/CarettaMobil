@@ -7,6 +7,7 @@ import androidx.room.withTransaction
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.domain.KapsamAlani
+import com.caretta.guard.domain.PlatformIstatistigi
 import com.caretta.guard.domain.RaporDonemi
 import com.caretta.guard.domain.BolgeselKarsilastirma
 import com.caretta.guard.domain.HatirlatmaPlani
@@ -101,7 +102,11 @@ data class UyumRaporuVerisi(
 )
 
 /** "Etkimiz / Kapsam Alanımız" — yalnızca platformun kendi verisi (resmi listeler `KapsamAlani` içinde sabit). */
-data class PlatformKapsami(val toplamYuvaKaydi: Int, val aktifOtel: Int, val bolgeler: List<KapsamAlani.BolgeSayisi>)
+data class PlatformKapsami(
+    val toplamYuvaKaydi: Int, val aktifOtel: Int, val bolgeler: List<KapsamAlani.BolgeSayisi>,
+    val toplamKatkici: Int? = 0,      // null = 3'ten az (gizli)
+    val ortalamaUyum: Double? = null  // null = 3'ten az aktif otel (gizli) — son 30 gün, web ile aynı tanım
+)
 
 class CarettaRepository(private val db: AppDatabase) {
 
@@ -110,11 +115,18 @@ class CarettaRepository(private val db: AppDatabase) {
     }
 
     // ---------- Etkimiz / Kapsam Alanımız (giriş gerektirmez, kişisel veri içermez) ----------
-    suspend fun platformKapsami(): PlatformKapsami = PlatformKapsami(
-        toplamYuvaKaydi = db.yuvaKaydiDao().toplamSayi(),
-        aktifOtel = db.kapanisKanitiDao().aktifOtelSayisi(),
-        bolgeler = KapsamAlani.bolgeDagilimi(db.yuvaKaydiDao().tumKonumlar().map { it.lat to it.lon })
-    )
+    suspend fun platformKapsami(): PlatformKapsami {
+        val aktifler = db.kapanisKanitiDao().aktifOtelIdleri()
+        // Takip günü 0 olan (katılımı ileri tarihli) otel ortalamayı haksız yere düşürmesin diye atlanır
+        val oranlar = aktifler.map { uyumOrani(it) }.filter { it.takipGun > 0 }.map { it.oran }
+        return PlatformKapsami(
+            toplamYuvaKaydi = db.yuvaKaydiDao().toplamSayi(),
+            aktifOtel = aktifler.size,
+            bolgeler = KapsamAlani.bolgeDagilimi(db.yuvaKaydiDao().tumKonumlar().map { it.lat to it.lon }),
+            toplamKatkici = PlatformIstatistigi.katkiciSayisi(db.yuvaKaydiDao().katkiciSayisi()),
+            ortalamaUyum = PlatformIstatistigi.ortalamaUyum(oranlar)
+        )
+    }
 
     // ---------- Auth ----------
     suspend fun girisYap(email: String, sifre: String): AuthSonuc {

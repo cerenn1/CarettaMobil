@@ -254,4 +254,26 @@
     <string name="uyelik_deneme">Deneme</string>
     <string name="uyelik_aktif">Aktif (Premium)</string>
     <string name="uyelik_pasif">Pasif</string>
+    <!-- Etkimiz: toplam katkici / ortalama uyum (25.12) -->
+    <string name="istatistik_katkici">toplam katkıcı</string>
+    <string name="istatistik_ort_uyum">ortalama uyum (30 gün)</string>
+    <string name="istatistik_gizli">&lt;3</string>
+    <string name="istatistik_ort_deger">%%%1$s</string>
+    <string name="istatistik_not_acik">Ortalama, kapanış kanıtı yükleyen %1$d otelin son 30 günlük uyum oranından hesaplanır.</string>
+    <string name="istatistik_not_gizli">Gizlilik için: 3\'ten az aktif otel/katkıcı varken değer gösterilmez (1–2 otelin ortalaması o otellerin kendi oranını açığa çıkarır). Şu an aktif otel: %1$d.</string>
+    <string name="istatistik_yuklenemedi">Platform verisi şu an yüklenemedi.</string>
+    <!-- Etkimiz ekrani sabit metinleri -->
+    <string name="etki_aciklama">Herkese açık, kişisel veri içermez. Kayıt konumları cihaz dışına gönderilmeden bölgelere ayrılır.</string>
+    <string name="etki_kumsal_baslik">🏖️ Resmi Korumalı Yuvalama Kumsalları</string>
+    <string name="etki_mavi_not">Bu, yukarıdaki yuvalama kumsalı listesinden ayrı ve farklı bir sertifikadır — karıştırılmamalıdır.</string>
+    <string name="etki_platform_baslik">📊 Platformun Kendi Verisi</string>
+    <string name="etki_platform_not">Bu bölüm resmi ulusal veri DEĞİL — platforma girilen gerçek kayıtlardan anlık hesaplanır.</string>
+    <string name="etki_toplam_kayit">toplam yuva/gözlem kaydı</string>
+    <string name="etki_aktif_otel">aktif otel</string>
+    <string name="etki_bolgeler">Kayıtlarımızın bulunduğu bölgeler</string>
+    <string name="etki_bolge_not">Bölgeler, kayıtlı konumlara göre otomatik gruplanır (en yakın resmi kumsal, 25 km). 3\'ten az kayıtlı bölgeler gizlilik için "Diğer Bölge"de toplanır.</string>
+    <string name="etki_kaynak">Kaynak: %s</string>
+    <string name="etki_mavi_baslik">🚩 %d Mavi Bayrak Sayıları</string>
+    <string name="etki_mavi_satir">%1$s: %2$d plaj</string>
+    <string name="etki_kayit_yok">Henüz kayıt yok.</string>
 </resources>

@@ -253,4 +253,26 @@
     <string name="uyelik_deneme">Trial</string>
     <string name="uyelik_aktif">Active (Premium)</string>
     <string name="uyelik_pasif">Inactive</string>
+    <!-- Impact: total contributors / average compliance (25.12) -->
+    <string name="istatistik_katkici">total contributors</string>
+    <string name="istatistik_ort_uyum">average compliance (30 days)</string>
+    <string name="istatistik_gizli">&lt;3</string>
+    <string name="istatistik_ort_deger">%1$s%%</string>
+    <string name="istatistik_not_acik">The average is calculated from the last 30 days\' compliance of the %1$d hotels that upload closing proof.</string>
+    <string name="istatistik_not_gizli">For privacy: values are hidden while there are fewer than 3 active hotels/contributors (an average of 1–2 hotels would reveal their own rates). Active hotels now: %1$d.</string>
+    <string name="istatistik_yuklenemedi">Platform data could not be loaded right now.</string>
+    <!-- Impact screen static texts -->
+    <string name="etki_aciklama">Public, contains no personal data. Record locations are grouped into areas without leaving the device.</string>
+    <string name="etki_kumsal_baslik">🏖️ Officially Protected Nesting Beaches</string>
+    <string name="etki_mavi_not">This is a separate certificate from the nesting beach list above — the two should not be confused.</string>
+    <string name="etki_platform_baslik">📊 Platform\'s Own Data</string>
+    <string name="etki_platform_not">This section is NOT official national data — it is calculated live from real records entered on the platform.</string>
+    <string name="etki_toplam_kayit">total nest/observation records</string>
+    <string name="etki_aktif_otel">active hotels</string>
+    <string name="etki_bolgeler">Areas where our records are</string>
+    <string name="etki_bolge_not">Areas are grouped automatically by record location (nearest official beach, 25 km). Areas with fewer than 3 records are combined under "Other Area" for privacy.</string>
+    <string name="etki_kaynak">Source: %s</string>
+    <string name="etki_mavi_baslik">🚩 %d Blue Flag Counts</string>
+    <string name="etki_mavi_satir">%1$s: %2$d beaches</string>
+    <string name="etki_kayit_yok">No records yet.</string>
 </resources>

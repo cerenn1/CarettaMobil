@@ -36,21 +36,32 @@ class EtkiSheet : BottomSheetDialogFragment() {
                 textSize = 14f; setTextColor(renk(R.color.metin)); setPadding(0, 6, 0, 6)
             })
         }
-        b.tvKumsalKaynak.text = "Kaynak: ${KapsamAlani.RESMI_VERI_KAYNAGI}"
+        b.tvKumsalKaynak.text = getString(R.string.etki_kaynak, KapsamAlani.RESMI_VERI_KAYNAGI)
 
         // 2) Mavi Bayrak (ayrı sertifika, sabit veri)
-        b.tvMaviBaslik.text = "🚩 ${KapsamAlani.MAVI_BAYRAK_YILI} Mavi Bayrak Sayıları"
-        b.tvMaviSayilar.text = KapsamAlani.MAVI_BAYRAK.entries.joinToString("\n") { "${it.key}: ${it.value} plaj" }
-        b.tvMaviKaynak.text = "Kaynak: ${KapsamAlani.MAVI_BAYRAK_KAYNAGI}"
+        b.tvMaviBaslik.text = getString(R.string.etki_mavi_baslik, KapsamAlani.MAVI_BAYRAK_YILI)
+        b.tvMaviSayilar.text = KapsamAlani.MAVI_BAYRAK.entries.joinToString("\n") { getString(R.string.etki_mavi_satir, it.key, it.value) }
+        b.tvMaviKaynak.text = getString(R.string.etki_kaynak, KapsamAlani.MAVI_BAYRAK_KAYNAGI)
 
         // 3) Platformun kendi verisi (Room'dan anlık)
+        val r = repo
         viewLifecycleOwner.lifecycleScope.launch {
-            val k = try { repo.platformKapsami() } catch (e: Exception) {
-                b.kutuBolge.addView(soluk("Platform verisi şu an yüklenemedi.")); return@launch
+            val k = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { r.platformKapsami() }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                _b?.kutuBolge?.addView(soluk(getString(R.string.istatistik_yuklenemedi))); return@launch
             }
+            val b = _b ?: return@launch
             b.tvToplamKayit.text = k.toplamYuvaKaydi.toString()
             b.tvAktifOtel.text = k.aktifOtel.toString()
-            if (k.bolgeler.isEmpty()) b.kutuBolge.addView(soluk("Henüz kayıt yok."))
+            // Toplam katkıcı / ortalama uyum — 3'lük gizlilik eşiği altında "<3" ve açıklama
+            b.tvKatkici.text = k.toplamKatkici?.toString() ?: getString(R.string.istatistik_gizli)
+            val yerel = resources.configuration.locales[0]
+            b.tvOrtUyum.text = k.ortalamaUyum?.let { getString(R.string.istatistik_ort_deger, String.format(yerel, "%.1f", it)) }
+                ?: getString(R.string.istatistik_gizli)
+            b.tvIstatistikNot.text = if (k.ortalamaUyum != null && k.toplamKatkici != null)
+                getString(R.string.istatistik_not_acik, k.aktifOtel) else getString(R.string.istatistik_not_gizli, k.aktifOtel)
+            if (k.bolgeler.isEmpty()) b.kutuBolge.addView(soluk(getString(R.string.etki_kayit_yok)))
             val enCok = k.bolgeler.maxOfOrNull { it.sayi } ?: 1
             k.bolgeler.forEach { b.kutuBolge.addView(bolgeSatiri(it, enCok)) }
         }

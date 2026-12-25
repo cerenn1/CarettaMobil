@@ -66,6 +66,9 @@ interface YuvaKaydiDao {
     /** Yalnızca koordinatlar (kimlik yok) — "Kapsam Alanımız" bölge dağılımı için. */
     @Query("SELECT latitude AS lat, longitude AS lon FROM yuva_kayitlari")
     suspend fun tumKonumlar(): List<Konum>
+    /** Web'deki distinctKullaniciSayisi: en az bir kayıt girmiş farklı kişi sayısı ("toplam katkıcı"). */
+    @Query("SELECT COUNT(DISTINCT userId) FROM yuva_kayitlari")
+    suspend fun katkiciSayisi(): Int
 }
 
 data class Konum(val lat: Double, val lon: Double)
@@ -89,6 +92,8 @@ interface KapanisKanitiDao {
     /** Web ile aynı tanım: en az bir kapanış kanıtı yüklemiş (platformu gerçekten kullanan) otel sayısı. */
     @Query("SELECT COUNT(DISTINCT otelId) FROM kapanis_kanitlari")
     suspend fun aktifOtelSayisi(): Int
+    @Query("SELECT DISTINCT otelId FROM kapanis_kanitlari")
+    suspend fun aktifOtelIdleri(): List<Long>
 }
 
 /** Liderlik tablosu satırı. */

@@ -33,11 +33,11 @@ class LoginActivity : AppCompatActivity() {
     private var oteller: List<Otel> = emptyList()
 
     /** Metinler strings.xml'den gelir (TR varsayılan, values-en İngilizce). */
-    private class RolMetni(val emoji: String, @StringRes val baslik: Int, @StringRes val aciklama: Int, val demoEmail: String)
+    private class RolMetni(val emoji: String, @StringRes val baslik: Int, @StringRes val aciklama: Int)
     private val rolMetinleri = mapOf(
-        Rol.KULLANICI to RolMetni("🔭", R.string.rol_gozlemci, R.string.rol_gozlemci_alt, "demo@caretta.com"),
-        Rol.OTEL_CALISANI to RolMetni("🏨", R.string.rol_calisan, R.string.rol_calisan_alt, "calisan@belek.com"),
-        Rol.OTEL_YONETICISI to RolMetni("📊", R.string.rol_otel_yoneticisi, R.string.rol_yonetici_alt, "yonetici@belek.com")
+        Rol.KULLANICI to RolMetni("🔭", R.string.rol_gozlemci, R.string.rol_gozlemci_alt),
+        Rol.OTEL_CALISANI to RolMetni("🏨", R.string.rol_calisan, R.string.rol_calisan_alt),
+        Rol.OTEL_YONETICISI to RolMetni("📊", R.string.rol_otel_yoneticisi, R.string.rol_yonetici_alt)
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,10 +72,6 @@ class LoginActivity : AppCompatActivity() {
             b.scroll.post { b.scroll.smoothScrollTo(0, b.kartAuth.top - 16) }
         }
         b.btnGonder.setOnClickListener { gonder() }
-        b.btnDemo.setOnClickListener {
-            b.etEmail.setText(rolMetinleri.getValue(secilenRol).demoEmail)
-            b.etSifre.setText("demo123")
-        }
 
         b.tvYeniOtelLink.setOnClickListener {
             val acik = b.grupYeniOtel.visibility == View.VISIBLE
@@ -109,7 +105,6 @@ class LoginActivity : AppCompatActivity() {
         pill(b.tabKayit, kayit); pill(b.tabGiris, !kayit)
         b.tvFormBaslik.text = if (kayit) getString(R.string.kayit_ol) else getString(R.string.giris_yap)
         b.btnGonder.text = if (kayit) getString(R.string.kayit_ol) else getString(R.string.giris_yap)
-        b.btnDemo.visibility = if (kayit) View.GONE else View.VISIBLE
         b.tvMesaj.text = ""
         otelAlaniniGuncelle()
     }

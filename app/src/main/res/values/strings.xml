@@ -41,7 +41,6 @@
     <string name="boylam">Boylam</string>
     <string name="yeni_otel_bilgi">Yeni otel 1 deneme koltuğuyla açılır. Eklenince davet kodu otomatik doldurulur; çalışanlarınız kayıtta bu kodu kullanır.</string>
     <string name="oteli_ekle">Oteli Ekle</string>
-    <string name="demo_doldur">Demo hesabını doldur</string>
     <string name="tema_aciklama">Görünüm: açık veya koyu tema</string>
     <string name="dil_aciklama">Dil: Türkçe veya İngilizce</string>
     <string name="cikis_yap">Çıkış Yap</string>

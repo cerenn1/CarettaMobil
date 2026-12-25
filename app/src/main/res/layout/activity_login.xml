@@ -162,9 +162,6 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/btnGonder"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" />
             <TextView android:id="@+id/tvMesaj" style="@style/Yazi.Mesaj" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnDemo" style="@style/Btn.OutlineDark"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                android:text="@string/demo_doldur" />
         </LinearLayout>
 
         <TextView android:id="@+id/tvAltBilgi" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"

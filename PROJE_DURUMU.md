@@ -246,6 +246,8 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 87 | `docs(proje-durumu)` | Eksik özellik denetimi ve web farkları işlendi |
 | 88 | `fix(ceviri)` | Giriş ekranı tanıtım paragrafı ve alt bilgi strings.xml'e taşındı, EN çevirisi eklendi |
 | 89 | `feat(yuva-takip)` | Kayıt hiçbir otelin 7 km kapsamında değilse kayıt anında "yönetici panelinde görünmez" uyarısı (`yoneticiKapsami`, risk bildirimiyle aynı kapsam) |
+| 90 | `fix(kapanis)` | Demo veri bugünün kapanış kanıtını üretmiyor (Belek %90, 27/30); çalışan sunumda canlı yükleyince 28/30 |
+| 91 | `fix(kapanis)` | Bugün kanıt yüklüyken kapalı Çek/Galeriden/Yükle butonları soluk görünüyor |
 
 ## 8. Nerede kaldık?
 

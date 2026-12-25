@@ -44,7 +44,7 @@ class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdap
         h.b.tvMevsim.text = h.itemView.context.getString(if (sezonda) com.caretta.guard.R.string.sezon_ici else com.caretta.guard.R.string.sezon_disi)
         h.b.tvMevsim.setBackgroundResource(if (sezonda) R.drawable.bg_mevsim_sezonda else R.drawable.bg_mevsim_disi)
         h.b.tvMevsim.setTextColor(h.itemView.context.getColor(if (sezonda) R.color.deniz else R.color.metin_soluk))
-        h.b.tvKonum.text = "📍 ${k.bolge ?: "Konum"} · %.4f, %.4f".format(k.latitude, k.longitude)
+        h.b.tvKonum.text = "📍 ${k.bolge?.let { if (it == "Özel konum") com.caretta.guard.ui.ortak.DilYoneticisi.sec(it, "Custom location") else it } ?: com.caretta.guard.ui.ortak.DilYoneticisi.sec("Konum", "Location")} · %.4f, %.4f".format(k.latitude, k.longitude)
         h.b.tvNot.text = k.notlar.orEmpty()
         h.b.tvNot.visibility = if (k.notlar.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
         val kaydeden = kaydedenEtiketi?.invoke(k)

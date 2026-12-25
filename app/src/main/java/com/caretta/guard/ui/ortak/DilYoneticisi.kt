@@ -26,6 +26,9 @@ object DilYoneticisi {
         if (AppCompatDelegate.getApplicationLocales().isEmpty) AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("tr"))
     }
 
+    /** Kodda üretilen metinler için: İngilizce seçiliyse [en], değilse [tr]. Dil okunamazsa Türkçe. */
+    fun sec(tr: String, en: String): String = try { if (gecerli() == "en") en else tr } catch (e: Throwable) { tr }
+
     fun karsiti(dil: String): String = if (dil == "tr") "en" else "tr"
 
     fun degistir() = AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(karsiti(gecerli())))

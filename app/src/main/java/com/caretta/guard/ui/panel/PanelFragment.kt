@@ -1,5 +1,6 @@
 package com.caretta.guard.ui.panel
 
+import com.caretta.guard.ui.ortak.DilYoneticisi
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -59,24 +60,24 @@ class PanelFragment : Fragment() {
     private fun sezonKarti() {
         val c = Calendar.getInstance()
         val d = SezonTakvimi.hesapla(Tarih.bugun(), c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
-        b.tvSezonGun.text = "${d.gunKalan} gün"
+        b.tvSezonGun.text = S("${d.gunKalan} gün", "${d.gunKalan} days")
         if (d.sezonda) {
-            b.tvSezonBaslik.text = "🐢 Yuvalama sezonu sürüyor"
-            b.tvSezonGunAlt.text = "sezonun bitişine kaldı (30 Eylül)"
+            b.tvSezonBaslik.text = S("🐢 Yuvalama sezonu sürüyor", "🐢 Nesting season in progress")
+            b.tvSezonGunAlt.text = S("sezonun bitişine kaldı (30 Eylül)", "until season ends (30 September)")
             b.pbSezon.visibility = View.VISIBLE
             b.pbSezon.setProgressCompat(d.ilerlemeYuzde, true)
             val sure = SezonTakvimi.sureMetni(d.yasakDegisimeDakika)
-            b.tvYasak.text = if (d.yasakSaatinde) "🌙 Sahil yasağı şu an geçerli · bitişine $sure" else "☀️ Sahil açık · gece yasağına $sure"
+            b.tvYasak.text = if (d.yasakSaatinde) S("🌙 Sahil yasağı şu an geçerli · bitişine $sure", "🌙 Beach ban in effect · ends in $sure") else S("☀️ Sahil açık · gece yasağına $sure", "☀️ Beach open · night ban in $sure")
             b.tvYasak.setTextColor(renk(R.color.beyaz))
             b.tvYasak.background = pill(renk(if (d.yasakSaatinde) R.color.deniz_koyu_sabit else R.color.adacayi))
             b.tvYasak.visibility = View.VISIBLE
-            b.tvSezonNot.text = "Sezonun %${d.ilerlemeYuzde}'i geride kaldı. Gece 20:00–08:00 arası sahile giriş yasak, sahile bakan ışıklar kısılmalı."
+            b.tvSezonNot.text = S("Sezonun %${d.ilerlemeYuzde}'i geride kaldı. Gece 20:00–08:00 arası sahile giriş yasak, sahile bakan ışıklar kısılmalı.", "${d.ilerlemeYuzde}% of the season is over. Beach entry is banned 20:00–08:00; beach-facing lights must be dimmed.")
         } else {
-            b.tvSezonBaslik.text = "🐢 Yuvalama sezonu dışı"
-            b.tvSezonGunAlt.text = "sezonun başlamasına kaldı (1 Mayıs)"
+            b.tvSezonBaslik.text = S("🐢 Yuvalama sezonu dışı", "🐢 Off nesting season")
+            b.tvSezonGunAlt.text = S("sezonun başlamasına kaldı (1 Mayıs)", "until the season starts (1 May)")
             b.pbSezon.visibility = View.GONE
             b.tvYasak.visibility = View.GONE
-            b.tvSezonNot.text = "Sezon 1 Mayıs – 30 Eylül. Sezon boyunca her gece 20:00–08:00 arası sahil giriş yasağı ve ışık kısıtlaması uygulanır; 7 gün önce bildirimle hatırlatılır."
+            b.tvSezonNot.text = S("Sezon 1 Mayıs – 30 Eylül. Sezon boyunca her gece 20:00–08:00 arası sahil giriş yasağı ve ışık kısıtlaması uygulanır; 7 gün önce bildirimle hatırlatılır.", "Season: 1 May – 30 September. Every night 20:00–08:00 a beach entry ban and light restriction apply; you are reminded 7 days before.")
         }
     }
 
@@ -88,23 +89,23 @@ class PanelFragment : Fragment() {
         val k = o.karsilastirma
         b.kutuKarsilastirmaCubuk.removeAllViews()
         if (k == null) {
-            b.tvKarsilastirma.text = "Karşılaştırma için en az 3 başka otelin son 30 günlük verisi gerekiyor. Siz: %${"%.1f".format(benim)}"
+            b.tvKarsilastirma.text = S("Karşılaştırma için en az 3 başka otelin son 30 günlük verisi gerekiyor. Siz: %${"%.1f".format(benim)}", "Comparison needs 30-day data from at least 3 other hotels. You: ${"%.1f".format(benim)}%")
             b.tvKarsilastirmaFark.visibility = View.GONE
             return
         }
         val ort = "%.1f".format(k.ortalama)
         b.tvKarsilastirma.text = when (k.kapsam) {
-            BolgeselKarsilastirma.Kapsam.BOLGE -> "Bölgenizdeki (${o.otelIli}) otellerin ortalaması %$ort, siz %${"%.1f".format(benim)}."
-            BolgeselKarsilastirma.Kapsam.PLATFORM -> "Bölgenizde (${o.otelIli}) karşılaştırma için yeterli otel yok. Platformdaki otellerin ortalaması %$ort, siz %${"%.1f".format(benim)}."
+            BolgeselKarsilastirma.Kapsam.BOLGE -> S("Bölgenizdeki (${o.otelIli}) otellerin ortalaması %$ort, siz %${"%.1f".format(benim)}.", "Hotels in your region (${o.otelIli}) average $ort%, you ${"%.1f".format(benim)}%.")
+            BolgeselKarsilastirma.Kapsam.PLATFORM -> S("Bölgenizde (${o.otelIli}) karşılaştırma için yeterli otel yok. Platformdaki otellerin ortalaması %$ort, siz %${"%.1f".format(benim)}.", "Not enough hotels in your region (${o.otelIli}). Platform average $ort%, you ${"%.1f".format(benim)}%.")
         }
         b.kutuKarsilastirmaCubuk.addView(oranCubugu("Siz", benim, uyumRengi(benim)))
-        b.kutuKarsilastirmaCubuk.addView(oranCubugu(if (k.kapsam == BolgeselKarsilastirma.Kapsam.BOLGE) "Bölge ortalaması" else "Platform ortalaması", k.ortalama, renk(R.color.metin_soluk)))
+        b.kutuKarsilastirmaCubuk.addView(oranCubugu(if (k.kapsam == BolgeselKarsilastirma.Kapsam.BOLGE) S("Bölge ortalaması", "Regional average") else S("Platform ortalaması", "Platform average"), k.ortalama, renk(R.color.metin_soluk)))
         val fark = "%.1f".format(kotlin.math.abs(k.fark))
         b.tvKarsilastirmaFark.visibility = View.VISIBLE
         b.tvKarsilastirmaFark.text = when {
-            k.fark >= 0.05 -> "▲ Ortalamanın $fark puan üstündesiniz · ${k.toplamOtel} otel içinde ${k.sira}. sıra"
-            k.fark <= -0.05 -> "▼ Ortalamanın $fark puan altındasınız · ${k.toplamOtel} otel içinde ${k.sira}. sıra"
-            else -> "= Ortalamayla aynı seviyedesiniz · ${k.toplamOtel} otel içinde ${k.sira}. sıra"
+            k.fark >= 0.05 -> S("▲ Ortalamanın $fark puan üstündesiniz · ${k.toplamOtel} otel içinde ${k.sira}. sıra", "▲ $fark points above average · rank ${k.sira} of ${k.toplamOtel} hotels")
+            k.fark <= -0.05 -> S("▼ Ortalamanın $fark puan altındasınız · ${k.toplamOtel} otel içinde ${k.sira}. sıra", "▼ $fark points below average · rank ${k.sira} of ${k.toplamOtel} hotels")
+            else -> S("= Ortalamayla aynı seviyedesiniz · ${k.toplamOtel} otel içinde ${k.sira}. sıra", "= At the average · rank ${k.sira} of ${k.toplamOtel} hotels")
         }
         b.tvKarsilastirmaFark.setTextColor(renk(if (k.fark >= 0) R.color.basari else R.color.hata))
     }
@@ -140,11 +141,11 @@ class PanelFragment : Fragment() {
         else b.tvPuan.text = "${o.toplamPuan} puan"
         if (o.rozet != null) {
             b.tvRozet.visibility = View.VISIBLE; b.tvRozetYok.visibility = View.GONE
-            b.tvRozet.text = when (o.rozet) { Rozet.BRONZ -> "🥉 Bronz Rozet"; Rozet.GUMUS -> "🥈 Gümüş Rozet"; Rozet.ALTIN -> "🥇 Altın Rozet" }
+            b.tvRozet.text = when (o.rozet) { Rozet.BRONZ -> S("🥉 Bronz Rozet", "🥉 Bronze Badge"); Rozet.GUMUS -> S("🥈 Gümüş Rozet", "🥈 Silver Badge"); Rozet.ALTIN -> S("🥇 Altın Rozet", "🥇 Gold Badge") }
             b.tvRozet.background = pill(android.graphics.Color.parseColor(when (o.rozet) { Rozet.BRONZ -> "#CD7F32"; Rozet.GUMUS -> "#9AA5AD"; Rozet.ALTIN -> "#D4A72C" }))
         } else {
             b.tvRozet.visibility = View.GONE; b.tvRozetYok.visibility = View.VISIBLE
-            b.tvRozetYok.text = "Henüz rozet yok · Bronz rozete ${o.sonrakiRozeteKalan} kayıt kaldı"
+            b.tvRozetYok.text = S("Henüz rozet yok · Bronz rozete ${o.sonrakiRozeteKalan} kayıt kaldı", "No badge yet · ${o.sonrakiRozeteKalan} records to Bronze")
         }
         b.kartPuan.setOnClickListener { PuanDetaySheet().show(childFragmentManager, "puanDetay") }
 
@@ -157,9 +158,9 @@ class PanelFragment : Fragment() {
             b.tvUyumOran.setTextColor(uyumRengi(uyum))
             b.pbUyum.setProgressCompat(uyum.toInt(), true)
             b.pbUyum.setIndicatorColor(uyumRengi(uyum))
-            b.tvUyumDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · 30 günde ${o.kanitGunSayisi} gün kanıt"
+            b.tvUyumDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · " + S("30 günde ${o.kanitGunSayisi} gün kanıt", "proof on ${o.kanitGunSayisi} of 30 days")
             val yuklendi = o.bugunKanitVarMi == true
-            b.tvBugun.text = if (yuklendi) "✓ Bugün kanıt yüklendi" else "⚠ Bugün kanıt bekleniyor"
+            b.tvBugun.text = if (yuklendi) S("✓ Bugün kanıt yüklendi", "✓ Today's proof uploaded") else S("⚠ Bugün kanıt bekleniyor", "⚠ Today's proof pending")
             b.tvBugun.setTextColor(if (yuklendi) renk(R.color.beyaz) else renk(R.color.metin))
             b.tvBugun.background = pill(renk(if (yuklendi) R.color.adacayi else R.color.mercan))
         }
@@ -167,14 +168,14 @@ class PanelFragment : Fragment() {
         karsilastirmaKarti(o)
 
         // Yuva kayıtları + durum dağılımı grafikleri
-        DagilimCubugu.ciz(b.cubukBenim, b.lejantBenim, DagilimCubugu.yuvaDilimleri(requireContext(), o.durumDagilimi), "Henüz kaydın yok — grafik ilk kayıtla oluşur.")
+        DagilimCubugu.ciz(b.cubukBenim, b.lejantBenim, DagilimCubugu.yuvaDilimleri(requireContext(), o.durumDagilimi), S("Henüz kaydın yok — grafik ilk kayıtla oluşur.", "No records yet — the chart appears with your first record."))
         b.grupCevre.visibility = if (o.cevreDagilimi != null) View.VISIBLE else View.GONE
-        o.cevreDagilimi?.let { DagilimCubugu.ciz(b.cubukCevre, b.lejantCevre, DagilimCubugu.yuvaDilimleri(requireContext(), it), "Otelin 7 km çevresinde henüz kayıt yok.") }
+        o.cevreDagilimi?.let { DagilimCubugu.ciz(b.cubukCevre, b.lejantCevre, DagilimCubugu.yuvaDilimleri(requireContext(), it), S("Otelin 7 km çevresinde henüz kayıt yok.", "No records within 7 km of the hotel yet.")) }
         if (ilkGosterim) com.caretta.guard.ui.ortak.Animasyon.say(b.tvYuvaSayi, o.yuvaKayitToplam.toDouble(), 600) { it.toInt().toString() }
         else b.tvYuvaSayi.text = o.yuvaKayitToplam.toString()
         val son = o.sonYuvaKaydi
-        b.tvYuvaDetay.text = if (son != null) "Son kayıt: ${Tarih.goster(son.tarih)} · ${son.durum.etiket}"
-        else "Sahada gözlemlediğin yuvaları kaydederek başla."
+        b.tvYuvaDetay.text = if (son != null) S("Son kayıt: ", "Last record: ") + "${Tarih.goster(son.tarih)} · ${son.durum.etiket}"
+        else S("Sahada gözlemlediğin yuvaları kaydederek başla.", "Start by recording nests you observe in the field.")
         if (ilkGosterim) kartlariSiraylaGetir()
         ilkGosterim = false
     }
@@ -223,3 +224,5 @@ class PanelFragment : Fragment() {
     override fun onResume() { super.onResume(); vm.yenile() }
     override fun onDestroyView() { super.onDestroyView(); _b = null }
 }
+
+private fun S(tr: String, en: String) = DilYoneticisi.sec(tr, en)

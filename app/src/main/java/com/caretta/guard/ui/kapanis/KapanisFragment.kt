@@ -1,5 +1,6 @@
 package com.caretta.guard.ui.kapanis
 
+import com.caretta.guard.ui.ortak.DilYoneticisi
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -144,10 +145,10 @@ class KapanisFragment : Fragment() {
             b.gauge.setProgressCompat(uyum.toInt(), true)
             b.gauge.setIndicatorColor(renk)
             com.caretta.guard.ui.ortak.Animasyon.say(b.tvGauge, uyum.toInt().toDouble()) { "%" + it.toInt() }
-            b.tvDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · ${o.takipGunSayisi} takip gününde ${o.kanitGunSayisi} gün kanıt" +
-                (o.otel?.katilimTarihi?.takeIf { it > Tarih.gunOnce(29) }?.let { "\n(Otel ${Tarih.goster(it)} tarihinde katıldı; önceki günler sayılmaz)" } ?: "")
+            b.tvDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · " + S("${o.takipGunSayisi} takip gününde ${o.kanitGunSayisi} gün kanıt", "proof on ${o.kanitGunSayisi} of ${o.takipGunSayisi} tracked days") +
+                (o.otel?.katilimTarihi?.takeIf { it > Tarih.gunOnce(29) }?.let { "\n" + S("(Otel ${Tarih.goster(it)} tarihinde katıldı; önceki günler sayılmaz)", "(Hotel joined on ${Tarih.goster(it)}; earlier days are not counted)") } ?: "")
             val yuklendi = o.bugunKanitVarMi == true
-            b.tvBugun.text = if (yuklendi) "✓ Bugün kanıt yüklendi" else "⚠ Bugün kanıt bekleniyor"
+            b.tvBugun.text = if (yuklendi) S("✓ Bugün kanıt yüklendi", "✓ Today's proof uploaded") else S("⚠ Bugün kanıt bekleniyor", "⚠ Today's proof pending")
             b.tvBugun.setTextColor(ContextCompat.getColor(requireContext(), if (yuklendi) R.color.beyaz else R.color.metin))
             b.tvBugun.background = GradientDrawable().apply {
                 cornerRadius = 999f
@@ -161,7 +162,7 @@ class KapanisFragment : Fragment() {
             if (yuklendi) {
                 val yol = otelId?.let { repo.bugunKaniti(it)?.fotografUri }
                 if (yol != null && File(yol).exists()) { b.ivOnizleme.setImageURI(Uri.fromFile(File(yol))); b.tvOnizlemeBos.visibility = View.GONE }
-                else { b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = "Bugünün kanıtı kayıtlı (fotoğrafsız demo kaydı)" }
+                else { b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = S("Bugünün kanıtı kayıtlı (fotoğrafsız demo kaydı)", "Today's proof recorded (demo entry without photo)") }
                 mesaj(getString(R.string.kanit_zaten_yuklu), false)
             } else if (secilenUri == null) {
                 b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = getString(R.string.foto_secilmedi)
@@ -172,3 +173,5 @@ class KapanisFragment : Fragment() {
 
     override fun onDestroyView() { super.onDestroyView(); _b = null }
 }
+
+private fun S(tr: String, en: String) = DilYoneticisi.sec(tr, en)

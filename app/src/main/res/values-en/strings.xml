@@ -97,7 +97,7 @@
     <string name="tahmini_risk">Estimated risk</string>
     <string name="btn_ihlali_bildir">Submit Report</string>
     <string name="bildirimlerim">My Reports</string>
-    <string name="bos_bildirim">You haven\'t sent any reports yet.</string>
+    <string name="bos_bildirim">You haven\'t sent any reports yet</string>
     <string name="kapanis_baslik">Hotel Closing Proof Panel</string>
     <string name="bugunun_kaniti">Today\'s closing proof</string>
     <string name="foto_kural">Photo (JPG/PNG, max. 10MB)</string>
@@ -108,7 +108,7 @@
     <string name="karar_bekleyen">Awaiting decision</string>
     <string name="suresi_asilan">Overdue</string>
     <string name="bildirimler">Reports</string>
-    <string name="bos_ihlal_otel">No violation reports for your hotel.</string>
+    <string name="bos_ihlal_otel">No violation reports for your hotel</string>
     <string name="ana_panel">Dashboard</string>
     <string name="hesabim">My Account</string>
     <string name="etiket_eposta">EMAIL</string>
@@ -127,7 +127,7 @@
     <string name="satin_alma_gecmisi">PURCHASE HISTORY</string>
     <string name="calisanlar">Staff</string>
     <string name="bolge_kayitlari">Nest Records in the Area (7 km, all users)</string>
-    <string name="bos_bolge">No records in this area yet.</string>
+    <string name="bos_bolge">No records in this area yet</string>
     <string name="yuva_baslik">Nest / Observation Records</string>
     <string name="ipucu_ara">Search: note, region, date, status…</string>
     <string name="tumu">All</string>
@@ -142,4 +142,13 @@
     <string name="durum">Status</string>
     <string name="not">Note</string>
     <string name="ipucu_not">Observation note (optional)</string>
+    <!-- Boş durumlar -->
+    <string name="bos_yuva_baslik">No nest records yet</string>
+    <string name="bos_yuva_metin">Start by logging the nests you observe in the field; each record earns +10 points.</string>
+    <string name="bos_filtre_baslik">No matching records</string>
+    <string name="bos_filtre_metin">Try changing the search or the status filter.</string>
+    <string name="btn_filtre_temizle">Clear filters</string>
+    <string name="bos_bildirim_metin">If you see a violation such as lights or night-time beach access, report it with the form above.</string>
+    <string name="bos_ihlal_otel_metin">New reports will be listed here by risk.</string>
+    <string name="bos_bolge_metin">Records added within 7 km of your hotel will appear here.</string>
 </resources>

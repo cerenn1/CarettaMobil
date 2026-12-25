@@ -60,8 +60,7 @@
 
     <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="10dp"
         android:text="@string/bildirimlerim" android:paddingHorizontal="4dp" />
-    <TextView android:id="@+id/tvBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"
-        android:gravity="center" android:padding="24dp" android:textColor="@color/metin_soluk" android:text="@string/bos_bildirim" />
+    <include android:id="@+id/bosDurum" layout="@layout/gorunum_bos_durum" />
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvIhlal" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:nestedScrollingEnabled="false" android:paddingBottom="12dp" />
 </LinearLayout>

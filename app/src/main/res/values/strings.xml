@@ -98,7 +98,7 @@
     <string name="tahmini_risk">Tahmini risk</string>
     <string name="btn_ihlali_bildir">İhlali Bildir</string>
     <string name="bildirimlerim">Bildirimlerim</string>
-    <string name="bos_bildirim">Henüz bildirim göndermedin.</string>
+    <string name="bos_bildirim">Henüz bildirim göndermedin</string>
     <string name="kapanis_baslik">Otel Kapanış Kanıtı Paneli</string>
     <string name="bugunun_kaniti">Bugünün kapanış kanıtı</string>
     <string name="foto_kural">Fotoğraf (JPG/PNG, maks. 10MB)</string>
@@ -109,7 +109,7 @@
     <string name="karar_bekleyen">Karar bekleyen</string>
     <string name="suresi_asilan">Süresi aşılan</string>
     <string name="bildirimler">Bildirimler</string>
-    <string name="bos_ihlal_otel">Otelinize ait ihlal bildirimi yok.</string>
+    <string name="bos_ihlal_otel">Otelinize ait ihlal bildirimi yok</string>
     <string name="ana_panel">Ana Panel</string>
     <string name="hesabim">Hesabım</string>
     <string name="etiket_eposta">E-POSTA</string>
@@ -128,7 +128,7 @@
     <string name="satin_alma_gecmisi">SATIN ALMA GEÇMİŞİ</string>
     <string name="calisanlar">Çalışanlar</string>
     <string name="bolge_kayitlari">Bölgedeki Yuva Kayıtları (7km, herkese ait)</string>
-    <string name="bos_bolge">Bu bölgede henüz kayıt yok.</string>
+    <string name="bos_bolge">Bu bölgede henüz kayıt yok</string>
     <string name="yuva_baslik">Yuva / Gözlem Kayıtları</string>
     <string name="ipucu_ara">Ara: not, bölge, tarih, durum…</string>
     <string name="tumu">Tümü</string>
@@ -143,4 +143,13 @@
     <string name="durum">Durum</string>
     <string name="not">Not</string>
     <string name="ipucu_not">Gözlem notu (opsiyonel)</string>
+    <!-- Boş durumlar -->
+    <string name="bos_yuva_baslik">Henüz yuva kaydın yok</string>
+    <string name="bos_yuva_metin">Sahada gözlemlediğin yuvaları kaydederek başla; her kayıt +10 puan kazandırır.</string>
+    <string name="bos_filtre_baslik">Eşleşen kayıt bulunamadı</string>
+    <string name="bos_filtre_metin">Aramayı ya da durum filtresini değiştirmeyi dene.</string>
+    <string name="btn_filtre_temizle">Filtreyi temizle</string>
+    <string name="bos_bildirim_metin">Sahilde ışık ya da gece girişi gibi bir ihlal görürsen yukarıdaki formla bildirebilirsin.</string>
+    <string name="bos_ihlal_otel_metin">Yeni bildirimler geldiğinde burada risk sırasına göre listelenir.</string>
+    <string name="bos_bolge_metin">Otelinizin 7 km çevresinde kayıt eklendiğinde burada görünür.</string>
 </resources>

@@ -68,7 +68,7 @@ class KararFragment : Fragment() {
         }
         b.tvBekleyen.text = bekleyen.size.toString()
         b.tvAsilan.text = bekleyen.count { SlaHesaplayici.asildiMi(it.olusturulma, it.oncelik, simdi) }.toString()
-        b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
+        com.caretta.guard.ui.ortak.BosDurum.goster(b.bosDurum, liste.isEmpty(), com.caretta.guard.R.string.bos_ihlal_otel, com.caretta.guard.R.string.bos_ihlal_otel_metin)
         analizGuncelle()
     }
 

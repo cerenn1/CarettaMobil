@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ortak boş durum görünümü: kaplumbağa çizimi + başlık + açıklama + (isteğe bağlı) eylem düğmesi. BosDurum.goster() ile doldurulur. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:gravity="center_horizontal" android:background="@drawable/bg_kesik_kutu" android:paddingHorizontal="24dp" android:paddingVertical="28dp"
+    android:visibility="gone">
+    <ImageView android:id="@+id/ivBosSimge" android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/ic_kaplumbaga"
+        android:alpha="0.7" android:tint="@color/turkuaz" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/tvBosBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+        android:gravity="center" android:textColor="@color/lacivert" android:textSize="16sp" android:textStyle="bold" />
+    <TextView android:id="@+id/tvBosMetin" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:gravity="center" android:textSize="14sp" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnBosEylem" style="@style/Btn.OutlineDark"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:visibility="gone" />
+</LinearLayout>

@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.caretta.guard.R
+import com.caretta.guard.ui.ortak.BosDurum
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import com.caretta.guard.databinding.FragmentYuvaBinding
@@ -53,9 +54,15 @@ class YuvaFragment : Fragment() {
         vm.sonuc.observe(viewLifecycleOwner) { s ->
             val buyudu = !s.filtreVar && s.liste.size > adapter.itemCount
             adapter.submitList(s.liste) { if (buyudu || !s.filtreVar && !b.rvYuva.canScrollVertically(-1)) b.rvYuva.scrollToPosition(0) }
-            b.tvBos.visibility = if (s.liste.isEmpty()) View.VISIBLE else View.GONE
-            b.tvBos.text = if (s.toplam == 0) "Henüz yuva kaydın yok. Sahada gözlemlediğin yuvaları kaydederek başla."
-                           else "Eşleşen kayıt bulunamadı."
+            when {
+                s.liste.isNotEmpty() -> BosDurum.goster(b.bosDurum, false)
+                s.toplam == 0 -> BosDurum.goster(b.bosDurum, true, R.string.bos_yuva_baslik, R.string.bos_yuva_metin, R.string.btn_yeni_kayit) {
+                    YuvaFormSheet.yeni().show(childFragmentManager, "yuva_form")
+                }
+                else -> BosDurum.goster(b.bosDurum, true, R.string.bos_filtre_baslik, R.string.bos_filtre_metin, R.string.btn_filtre_temizle) {
+                    b.etArama.setText(""); b.cgDurum.check(R.id.chipTumu)
+                }
+            }
             b.tvSayac.text = if (s.filtreVar) "${s.liste.size} / ${s.toplam} kayıt" else "${s.toplam} kayıt"
         }
     }

@@ -38,7 +38,6 @@
             android:background="@drawable/bg_suphe_rozeti" android:padding="10dp" android:textColor="@color/uyari_yazi" android:textSize="13sp"
             android:textStyle="bold" android:visibility="gone" />
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvBolgesel" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
-        <TextView android:id="@+id/tvBolgeselBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"
-            android:gravity="center" android:padding="24dp" android:visibility="gone" android:textColor="@color/metin_soluk" android:text="@string/bos_bolge" />
+        <include android:id="@+id/bosBolgesel" layout="@layout/gorunum_bos_durum" />
     </LinearLayout>
 </ScrollView>

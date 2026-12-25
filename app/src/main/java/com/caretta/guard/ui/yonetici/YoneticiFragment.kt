@@ -118,7 +118,7 @@ class YoneticiFragment : Fragment() {
         val supheli = ozet.supheRozetleri.count { it.value.isNotEmpty() }
         bb.tvSupheOzet.text = "⚠️ $supheli kayıt doğrulama bekliyor — rozetli kartlar listenin başında."
         bb.tvSupheOzet.visibility = if (supheli > 0) View.VISIBLE else View.GONE
-        bb.tvBolgeselBos.visibility = if (ozet.bolgeselKayitlar.isEmpty()) View.VISIBLE else View.GONE
+        com.caretta.guard.ui.ortak.BosDurum.goster(bb.bosBolgesel, ozet.bolgeselKayitlar.isEmpty(), R.string.bos_bolge, R.string.bos_bolge_metin)
     }
 
     private fun soluk(metin: String) = TextView(requireContext()).apply {

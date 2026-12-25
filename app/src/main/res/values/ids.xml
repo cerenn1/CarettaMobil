@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Animasyon.say(): bir TextView'da süren sayım animasyonunu tag olarak saklamak için. -->
+    <item name="anim_sayac" type="id" />
+</resources>

@@ -82,7 +82,7 @@ class IhlalFragment : Fragment() {
                 adapter.otelAdlari = repo.otelleriGetir().associate { it.id to it.ad }
                 adapter.submitList(liste) { adapter.notifyDataSetChanged() }
             }
-            b.tvBos.visibility = if (liste.isEmpty()) View.VISIBLE else View.GONE
+            com.caretta.guard.ui.ortak.BosDurum.goster(b.bosDurum, liste.isEmpty(), R.string.bos_bildirim, R.string.bos_bildirim_metin)
         }
     }
 

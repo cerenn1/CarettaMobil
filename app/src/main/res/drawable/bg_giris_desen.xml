@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Giris ekrani arka plani: sayfa degradesi + web'deki gibi hafif caretta siluetleri (sabit; icerik ustunden kayar).
+     Opaklik dusuk tutuldu: yazilarin kontrasti etkilenmez. Vektor oldugu icin birkac KB, ek kutuphane yok. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_sayfa" />
+    <item android:gravity="bottom|start" android:width="230dp" android:height="74dp" android:left="-30dp" android:bottom="36dp"
+        android:drawable="@drawable/siluet_kaplumbaga" />
+    <item android:gravity="bottom|end" android:width="170dp" android:height="54dp" android:right="-24dp" android:bottom="0dp"
+        android:drawable="@drawable/siluet_kaplumbaga" />
+    <item android:gravity="bottom|end" android:width="150dp" android:height="48dp" android:right="18dp" android:bottom="150dp"
+        android:drawable="@drawable/siluet_kaplumbaga" />
+</layer-list>

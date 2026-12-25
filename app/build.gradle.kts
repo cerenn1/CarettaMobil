@@ -27,6 +27,9 @@ android {
             optimization {
                 enable = false
             }
+            // Ders teslimi / telefona doğrudan kurulum için: release APK, Android Studio'nun yerel debug anahtarıyla imzalanır.
+            // Repoya hiçbir keystore veya şifre girmez. Play Store'a yüklenecekse ayrı bir yayın anahtarı (upload key) gerekir.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

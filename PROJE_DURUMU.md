@@ -131,6 +131,10 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 ### 5.6 Son faz (Faz 3 / teslim öncesi)
 - [x] Marka: kaplumbağa uygulama simgesi (adaptif + Android 13 tek renk + API 24-25), Android 12+ açılış ekranında logo, sürüm 1.0.0 (giriş alt bilgisinde görünür)
 - [x] TR/EN kısmi çeviri: giriş ekranı, alt menü, kart başlıkları, butonlar, hata/bildirim mesajları (`values-en`); uzun açıklamalar ve PDF Türkçe. TR/EN düğmesi (ilk açılış Türkçe), Android 13+ "Uygulama dili" ayarı. `DilYoneticisi` + 2 test
+- [x] Boş durum ekranları (kaplumbağa çizimi + başlık + açıklama + eylem: "+ Yeni Kayıt", "Filtreyi temizle") — Kayıtlarım, Bildirimlerim, Kararlar, bölgesel kayıtlar
+- [x] Mikro animasyonlar: panel kartları sırayla belirir, puan / uyum oranı / kayıt sayısı / kapanış göstergesi sayarak dolar (sistem animasyonları kapalıysa atlanır)
+- [x] Başarı onayı: yeşil ✓ + titreşimli geri bildirim (kanıt yükleme, yeni yuva kaydı, ihlal bildirimi; izin gerektirmez)
+- [x] Koyu temada gece haritası (karo renkleri ters çevrilir; Harita + konum seçme)
 - [ ] Edge-case ve hata kontrolleri, boş durumlar
 - [ ] Profesyonel `README.md` (ekran görüntüleriyle)
 - [ ] Final derleme kontrolü, Pixel 8 / API 34'te tam akış testi
@@ -206,6 +210,10 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 58 | `feat(marka)` | Kaplumbağa uygulama simgesi, açılış ekranı logosu, sürüm 1.0.0 |
 | 59 | `feat(ceviri)` | TR/EN kısmi çeviri ve dil anahtarı |
 | 60 | `docs(proje-durumu)` | Marka ve çeviri tamamlandı |
+| 61 | `feat(ui)` | Kaplumbağa çizimli ortak boş durum ekranı ve eylem düğmeleri |
+| 62 | `feat(ui)` | Sayarak dolan sayılar, sırayla beliren kartlar, titreşimli başarı onayı |
+| 63 | `feat(harita)` | Koyu temada gece haritası |
+| 64 | `docs(proje-durumu)` | Profesyonel dokunuşlar tamamlandı |
 
 ## 8. Nerede kaldık?
 
@@ -217,7 +225,8 @@ Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz
 (6) tamamlandı ✔ — Etkimiz / Kapsam Alanımız (giriş ekranı), Ana Panel'de sezon geri sayımı + bölgesel karşılaştırma + durum dağılımı grafikleri, uyum raporunda özel tarih aralığı + Eksik Günler + Yasal Bağlam (emülatörde test: 132 gün sezona, Belek %93,3 vs Antalya ort. %56,7 · 4 otel içinde 1., 01–20.12.2026 raporu %90 · "2 gün eksik: 02.12.2026, 05.12.2026").
 **24 Aralık 2026:** (7) koyu tema ✔ — açık/koyu/sistem anahtarı, Pixel 8 emülatöründe giriş, Ana Panel, Otel Paneli, Etkimiz sayfası koyu temada kontrol edildi; açık temada gerileme yok.
 **25 Aralık 2026:** marka (simge, açılış logosu, 1.0.0) ✔ · TR/EN kısmi çeviri + dil anahtarı ✔ (emülatörde: ilk açılış TR, EN'e geçişte giriş/menü/hata mesajları İngilizce, "Version 1.0.0").
-**Sıradaki:** boş durum ekranları, sayan yüzdeler + kart animasyonları, yüklemede titreşim + onay; (vakit kalırsa) koyu harita; koyu tema kontrolü (Kayıtlarım, Harita, Yönetim, tarih seçici), README, APK.
+Profesyonel dokunuşlar ✔ (emülatörde: "zzzz" aramasında boş durum + Filtreyi temizle → 12 kayıt; calisan@belek.com kamerayla kanıt çekip yükledi → yeşil ✓, gösterge %76→%80 saydı). Gece haritası filtresi uygulanıyor; emülatörde internet olmadığı için karolar telefonda kontrol edilecek.
+**Sıradaki:** koyu tema kontrolü (Yönetim, Kararlar, tarih seçici, alt sayfalar), README, APK.
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
 Karar destek tarafında ileride: ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔ · bildirim fotoğrafı ✔)

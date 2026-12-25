@@ -186,7 +186,9 @@ object SeedData {
         val uyumSeviyeleri = listOf(0.93, 0.80, 0.60, 0.45, 0.97)
         calisanlar.forEachIndexed { i, (otel, calisanId) ->
             for (gun in 0 until 30) {
-                if (rnd.nextDouble() < uyumSeviyeleri[i] && Tarih.gunOnce(gun) >= otel.katilimTarihi) {
+                // Bugün (gun = 0) için kanıt ÜRETİLMEZ: sunumda çalışan bugünün kanıtını canlı yükleyebilsin.
+                // Rastgele sayı yine tüketilir → geçmiş günlerin verisi değişmez.
+                if (rnd.nextDouble() < uyumSeviyeleri[i] && gun > 0 && Tarih.gunOnce(gun) >= otel.katilimTarihi) {
                     db.kapanisKanitiDao().ekle(KapanisKaniti(otelId = otel.id, kullaniciId = calisanId, tarih = Tarih.gunOnce(gun)))
                     db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = calisanId, puan = 5, sebep = "KAPANIS_KANITI_YUKLENDI"))
                 }

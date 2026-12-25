@@ -57,6 +57,8 @@ class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdap
         }
         h.b.ivFoto.setImageBitmap(kucuk)
         h.b.ivFoto.visibility = if (kucuk != null) View.VISIBLE else View.GONE
+        // Dokununca tam ekran büyütülür (yönetici kanıtı incelerken)
+        h.b.ivFoto.setOnClickListener { v -> com.caretta.guard.ui.ortak.FotoBuyutucu.goster(v.context, k.fotografYolu) }
     }
 
     private object Fark : DiffUtil.ItemCallback<YuvaKaydi>() {

@@ -43,8 +43,25 @@ class KararSheet : BottomSheetDialogFragment() {
             val kalan = SlaHesaplayici.kalanMs(ihlal.olusturulma, ihlal.oncelik, System.currentTimeMillis())
             b.tvSla.text = if (kalan < 0) "⚠ Müdahale süresi ${SlaHesaplayici.sureMetni(kalan)} önce doldu" else "⏱ Müdahale için kalan süre ${SlaHesaplayici.sureMetni(kalan)}"
             b.tvSla.setTextColor(ContextCompat.getColor(requireContext(), if (kalan < 0) R.color.hata else R.color.deniz))
+            kanitFotografiniGoster(ihlal.fotografYolu)
         }
         b.btnKaydet.setOnClickListener { kaydet(id) }
+    }
+
+    /** Yönetici karar verirken bildirimdeki kanıt fotoğrafını görür; yoksa/okunamazsa çökmeden açıkça yazılır. */
+    private suspend fun kanitFotografiniGoster(yol: String?) {
+        val kucuk = if (yol.isNullOrBlank()) null
+            else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.caretta.guard.ui.ortak.FotoBuyutucu.coz(yol, 800) }
+        val bb = _b ?: return
+        if (kucuk == null) {
+            bb.ivKanit.visibility = View.GONE
+            bb.tvKanitDurum.text = getString(if (yol.isNullOrBlank()) R.string.foto_kanit_yok else R.string.foto_dosya_yok)
+        } else {
+            bb.ivKanit.setImageBitmap(kucuk)
+            bb.ivKanit.visibility = View.VISIBLE
+            bb.ivKanit.setOnClickListener { com.caretta.guard.ui.ortak.FotoBuyutucu.goster(requireContext(), yol) }
+            bb.tvKanitDurum.text = getString(R.string.foto_buyut_ipucu)
+        }
     }
 
     private fun pill(tv: TextView, aktif: Boolean) {

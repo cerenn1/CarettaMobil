@@ -284,4 +284,13 @@
     <string name="risk_detay_baslik">⚠️ Riskli yuva kaydı</string>
     <string name="risk_detay_metin">Bölge: %1$s\nTarih: %2$s\nKonum: %3$s\nKaydeden: %4$s\nNot: %5$s</string>
     <string name="risk_detay_bulunamadi">Bildirimdeki kayıt artık mevcut değil veya risk durumu kaldırılmış.</string>
+    <!-- Yonetici: kanit fotografini buyutme (25.12) -->
+    <string name="foto_dosya_yok">Fotoğraf dosyası bulunamadı veya açılamadı.</string>
+    <string name="foto_buyuk_aciklama">Kanıt fotoğrafı (büyük)</string>
+    <string name="foto_kapat_ipucu">Kapatmak için fotoğrafa dokunun</string>
+    <string name="foto_buyut_ipucu">🔍 Büyütmek için fotoğrafa dokunun</string>
+    <string name="foto_kanit_baslik">Kanıt fotoğrafı</string>
+    <string name="foto_kanit_yok">📷 Bu bildirimde kanıt fotoğrafı yok.</string>
+    <string name="btn_fotografi_gor">📷 Fotoğrafı gör</string>
+    <string name="risk_detay_foto_yok">\n\n📷 Bu kayıtta fotoğraf yok.</string>
 </resources>

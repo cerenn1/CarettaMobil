@@ -283,4 +283,13 @@
     <string name="risk_detay_baslik">⚠️ Risky nest record</string>
     <string name="risk_detay_metin">Area: %1$s\nDate: %2$s\nLocation: %3$s\nRecorded by: %4$s\nNote: %5$s</string>
     <string name="risk_detay_bulunamadi">The record in the notification no longer exists or is no longer at risk.</string>
+    <!-- Yonetici: kanit fotografini buyutme (25.12) -->
+    <string name="foto_dosya_yok">The photo file could not be found or opened.</string>
+    <string name="foto_buyuk_aciklama">Evidence photo (large)</string>
+    <string name="foto_kapat_ipucu">Tap the photo to close</string>
+    <string name="foto_buyut_ipucu">🔍 Tap the photo to enlarge</string>
+    <string name="foto_kanit_baslik">Evidence photo</string>
+    <string name="foto_kanit_yok">📷 This report has no evidence photo.</string>
+    <string name="btn_fotografi_gor">📷 View photo</string>
+    <string name="risk_detay_foto_yok">\n\n📷 This record has no photo.</string>
 </resources>

@@ -80,7 +80,10 @@ class YoneticiFragment : Fragment() {
         } else {
             d.setMessage(getString(R.string.risk_detay_metin, k.bolge ?: "—", com.caretta.guard.util.Tarih.goster(k.tarih),
                 String.format(Locale.US, "%.5f, %.5f", k.latitude, k.longitude),
-                ozet.kaydedenEtiketleri[k.id] ?: "—", k.notlar ?: "—"))
+                ozet.kaydedenEtiketleri[k.id] ?: "—", k.notlar ?: "—") +
+                if (k.fotografYolu.isNullOrBlank()) getString(R.string.risk_detay_foto_yok) else "")
+            if (!k.fotografYolu.isNullOrBlank())
+                d.setNeutralButton(R.string.btn_fotografi_gor) { _, _ -> com.caretta.guard.ui.ortak.FotoBuyutucu.goster(requireContext(), k.fotografYolu) }
             // Kayıt listede: oraya kaydır
             val sira = ozet.bolgeselKayitlar.indexOf(k)
             _b?.root?.postDelayed({

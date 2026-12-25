@@ -145,6 +145,12 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [ ] **`CarettaProje` (backend) repo'su geçmişindeki `Co-Authored-By: Claude` satırlarını temizle** (`git filter-branch --msg-filter` + `git push --force-with-lease`).
   Kullanıcı kararıyla **şimdilik ertelendi**; odak sadece `CarettaMobil`. Yaparken: önce push edilmiş mi ve başka klon var mı kontrol et,
   filter-branch yerel `origin/*` kaydını da yeniden yazdığı için `--force-with-lease=<dal>:<eski-sha>` biçimini kullan. (Yaklaşık 20 commit etkileniyor.)
+- [ ] **Sonraki sürüm / vizyon (25.12'de bilinçli olarak kapsam dışı bırakıldı — teslim stabilitesi için):**
+  - Detaylı yönetici aksiyon ve görev modülü: yuvayı "koruma altında / askıya alındı" işaretleme, çalışana görev atama ve özel bildirim, "ışıklar kapatıldı" fotoğraflı tamamlama (2–3 saat + Room şema değişikliği).
+  - Ana ekran simgesine basılı tutunca kısayollar ("Kanıt Yükle" / "Yuva Ekle").
+  - Yuva kaydını paylaşma (koordinat / harita linki) — konum gizliliği vizyonuyla çeliştiği için alınmadı.
+  - Çevrimdışı harita karoları ve kendi karo sunucusu; 20:00–08:00 ve otel konumu saat/mekân doğrulaması; bulut senkronizasyonlu zincir otel paneli; telefon sensörüyle ışık ölçümü; misafire açık şeffaflık sayfası + QR kod.
+  - Riskli kayıt bildirimi şu an cihaz içi kuyrukla çalışıyor (sunucu yok); sunucu + push (FCM) eklenince yöneticinin kendi telefonuna anında gider.
 - [ ] (İsteğe bağlı) Web projesindeki bilinen riskler `CLAUDE.md` içinde: rate limit, EXIF, magic-byte — mobil tarafta EXIF ve içerik doğrulama zaten uygulanıyor.
 
 ## 7. Commit günlüğü
@@ -226,6 +232,11 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 73 | `feat(konum)` | GPS konumunu haritada doğrulama, doğruluk halkası, mesafe bilgisi |
 | 74 | `chore(manifest)` | Dikey yön kilidi |
 | 75 | `docs(proje-durumu)` | Kararlılık ve çeviri turu işlendi |
+| 76 | `feat(istatistik)` | Etkimiz: toplam katkıcı + ortalama uyum kartı (3'lük gizlilik eşiği), ekranın kalan metinleri EN |
+| 77 | `feat(bildirim)` | Kapanış kanıtı hatırlatması 20:00, günde tek bildirim, kanıt yüklenince bildirim kalkar |
+| 78 | `feat(bildirim)` | Riskli yuva kaydında otel yöneticisine bildirim, dokununca Yönetim'de kayıt özeti |
+| 79 | `fix(konum)` | "Konumum" her basışta canlı ölçüm; hata/izin mesajları; mesafe dil biçimi |
+| 80 | `docs(proje-durumu)` | Sunum öncesi özellik turu işlendi |
 
 ## 8. Nerede kaldık?
 
@@ -240,6 +251,7 @@ Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz
 Profesyonel dokunuşlar ✔ (emülatörde: "zzzz" aramasında boş durum + Filtreyi temizle → 12 kayıt; calisan@belek.com kamerayla kanıt çekip yükledi → yeşil ✓, gösterge %76→%80 saydı). Gece haritası filtresi uygulanıyor; emülatörde internet olmadığı için karolar telefonda kontrol edilecek.
 Koyu tema kontrolü ✔ · README ✔ · Release APK ✔ (`CarettaGuard-1.0.0.apk`, Masaüstü'ne kopyalandı).
 **25 Aralık 2026 (öğleden sonra):** Kararlılık turu ✔ — 50 MP fotoğrafla kanıt yükleme çökmeden çalıştı, PDF web ile eşitlendi (90/70, rapor no, dürüstlük notu), EN modunda kalan butonlar çevrildi, GPS konumu haritada mavi nokta + doğruluk halkasıyla doğrulanıyor, dikey yön kilidi eklendi, 365 günlük raporda ANR giderildi. 67 birim testi geçti; APK yeniden üretildi.
+**25 Aralık 2026 (akşam):** Sunum öncesi özellik turu ✔ — Etkimiz'de toplam katkıcı (15) + ortalama uyum (%72,7, 5 aktif otel; 3'ten azsa gizli), 20:00 kanıt hatırlatması (emülatörde saat 19:57'ye alınıp test edildi: Patara'da bildirim düştü, Belek'te kanıt olduğu için düşmedi, kanıt yüklenince bildirim kalktı), riskli kayıt → yönetici bildirimi (calisan@belek.com riskli kayıt girdi → yonetici@belek.com girişinde bildirim → dokununca Yönetim'de kayıt özeti), GPS: Bucak/Belek sanal konumlarıyla mavi nokta, ±m halkası, mesafe (485 m / 78,4 km) ve konum değişince "Konumum"un yeni yere gitmesi doğrulandı. 77 birim testi geçti; APK yeniden üretildi.
 **Sıradaki:** APK'yı gerçek telefona kurup son kontrol (gece haritası internet gerektirir).
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).

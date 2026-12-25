@@ -219,6 +219,13 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 66 | `chore(apk)` | Release APK imzalama (repoya anahtar girmez) |
 | 67 | `docs(readme)` | README: ekran görüntüleri, kurulum, demo hesaplar |
 | 68 | `docs(proje-durumu)` | Final: README + APK |
+| 69 | `feat(ceviri)` | Kalan buton/diyalog/hata mesajları EN; 7 km listesi web gibi sınırsız |
+| 70 | `fix(foto)` | Büyük fotoğraf önizlemesi küçültülerek yükleniyor, hata yakalama genişletildi |
+| 71 | `fix(rapor)` | PDF eşikleri 90/70, rapor no, değerlendirme cümlesi, dürüstlük notu, Sayfa X / Y |
+| 72 | `perf(tarih)` | Önbellekli tarih biçimleyicileri; 365 günlük raporda donma giderildi |
+| 73 | `feat(konum)` | GPS konumunu haritada doğrulama, doğruluk halkası, mesafe bilgisi |
+| 74 | `chore(manifest)` | Dikey yön kilidi |
+| 75 | `docs(proje-durumu)` | Kararlılık ve çeviri turu işlendi |
 
 ## 8. Nerede kaldık?
 
@@ -232,6 +239,7 @@ Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz
 **25 Aralık 2026:** marka (simge, açılış logosu, 1.0.0) ✔ · TR/EN kısmi çeviri + dil anahtarı ✔ (emülatörde: ilk açılış TR, EN'e geçişte giriş/menü/hata mesajları İngilizce, "Version 1.0.0").
 Profesyonel dokunuşlar ✔ (emülatörde: "zzzz" aramasında boş durum + Filtreyi temizle → 12 kayıt; calisan@belek.com kamerayla kanıt çekip yükledi → yeşil ✓, gösterge %76→%80 saydı). Gece haritası filtresi uygulanıyor; emülatörde internet olmadığı için karolar telefonda kontrol edilecek.
 Koyu tema kontrolü ✔ · README ✔ · Release APK ✔ (`CarettaGuard-1.0.0.apk`, Masaüstü'ne kopyalandı).
+**25 Aralık 2026 (öğleden sonra):** Kararlılık turu ✔ — 50 MP fotoğrafla kanıt yükleme çökmeden çalıştı, PDF web ile eşitlendi (90/70, rapor no, dürüstlük notu), EN modunda kalan butonlar çevrildi, GPS konumu haritada mavi nokta + doğruluk halkasıyla doğrulanıyor, dikey yön kilidi eklendi, 365 günlük raporda ANR giderildi. 67 birim testi geçti; APK yeniden üretildi.
 **Sıradaki:** APK'yı gerçek telefona kurup son kontrol (gece haritası internet gerektirir).
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).

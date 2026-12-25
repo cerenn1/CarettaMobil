@@ -241,6 +241,9 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 82 | `feat(yonetici)` | Karar ekranında kanıt fotoğrafı; kayıt/ihlal fotoğrafları dokununca tam ekran |
 | 83 | `refactor(auth)` | Giriş ekranındaki "Demo hesabını doldur" butonu kaldırıldı |
 | 84 | `docs(proje-durumu)` | Son sunum düzeltmeleri işlendi |
+| 85 | `feat(giris)` | Giriş ekranında web'deki gibi caretta silüeti deseni; hero'daki kaplumbağa artık kartın altında kalmıyor |
+| 86 | `feat(yonetici)` | Davet koduna dokununca panoya kopyalama (eski Java sürümündeki "Kopyala" butonunun karşılığı) |
+| 87 | `docs(proje-durumu)` | Eksik özellik denetimi ve web farkları işlendi |
 
 ## 8. Nerede kaldık?
 
@@ -258,6 +261,8 @@ Koyu tema kontrolü ✔ · README ✔ · Release APK ✔ (`CarettaGuard-1.0.0.ap
 **25 Aralık 2026 (akşam):** Sunum öncesi özellik turu ✔ — Etkimiz'de toplam katkıcı (15) + ortalama uyum (%72,7, 5 aktif otel; 3'ten azsa gizli), 20:00 kanıt hatırlatması (emülatörde saat 19:57'ye alınıp test edildi: Patara'da bildirim düştü, Belek'te kanıt olduğu için düşmedi, kanıt yüklenince bildirim kalktı), riskli kayıt → yönetici bildirimi (calisan@belek.com riskli kayıt girdi → yonetici@belek.com girişinde bildirim → dokununca Yönetim'de kayıt özeti), GPS: Bucak/Belek sanal konumlarıyla mavi nokta, ±m halkası, mesafe (485 m / 78,4 km) ve konum değişince "Konumum"un yeni yere gitmesi doğrulandı. 77 birim testi geçti; APK yeniden üretildi.
 
 **25 Aralık 2026 (gece, teslim öncesi):** "Konumum" artık yalnızca son 10 sn içinde ölçülmüş konumu kabul ediyor (önceki testte emülatörün sanal konumu Bucak'ta bırakılmıştı; Antalya merkezine alınınca form 36.89690 / 30.71330 aldı, Belek'e geçince mesafe 30,9 km oldu). Yönetici karar ekranında kanıt fotoğrafını görüyor (yoksa "kanıt fotoğrafı yok" yazıyor), kartlardaki fotoğraflar dokununca tam ekran açılıyor. Giriş ekranındaki "Demo hesabını doldur" butonu kaldırıldı. Kendiliğinden gelen "Kritik/Yüksek ihlal: X dk kaldı" bildirimi hata değil: demo verideki karar bekleyen ihlallerin SLA uyarısı (sürenin %75'i dolunca). 77 birim testi geçti; APK yenilendi.
+
+**25 Aralık 2026 (son tur):** Eski Java sürümü (CarettaApp) ve web ile ekran ekran karşılaştırma yapıldı. Kazara eksik kalan tek madde davet kodu kopyalamaydı, eklendi. Bilinçli farklar: Google ile giriş, admin demo araçları (koltuk sayısı / kanıt doldurma / premium işaretleme — mobilde demo veri bunların yerini tutuyor), gerçek Stripe ödemesi, sunucu ve cihazlar arası anlık bildirim. Giriş ekranına web'deki hero-kumsal.svg'den alınan caretta silüeti deseni eklendi (vektör, ek kütüphane yok, koyu temada tema rengiyle). 77 birim testi geçti; APK yenilendi.
 **Sıradaki:** APK'yı gerçek telefona kurup son kontrol (gece haritası internet gerektirir).
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).

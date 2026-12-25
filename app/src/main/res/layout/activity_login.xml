@@ -13,19 +13,22 @@
                 android:paddingHorizontal="20dp" android:paddingTop="16dp">
                 <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_kaplumbaga" android:importantForAccessibility="no" />
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginStart="8dp" android:text="CarettaGuard" android:textSize="18sp"
+                    android:layout_marginStart="8dp" android:text="@string/app_name" android:textSize="18sp"
                     android:textStyle="bold" android:textColor="@color/lacivert" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnDil" style="@style/Btn.Hero"
+                    android:layout_width="52dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:padding="0dp" android:minWidth="52dp"
+                    android:contentDescription="@string/dil_aciklama" />
                 <com.google.android.material.button.MaterialButton android:id="@+id/btnTema" style="@style/Btn.Hero"
                     android:layout_width="48dp" android:layout_height="40dp" android:padding="0dp" android:minWidth="48dp"
-                    android:contentDescription="Görünüm: açık veya koyu tema" />
+                    android:contentDescription="@string/tema_aciklama" />
             </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:paddingHorizontal="20dp" android:gravity="center"
-                android:text="🐢 Fotoğrafını çek, yükle, caretta'ları hayata bağla."
+                android:text="@string/giris_slogan"
                 android:textSize="16sp" android:textStyle="bold" android:textColor="@color/mercan" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="6dp" android:paddingHorizontal="20dp" android:gravity="center"
-                android:text="Kaplumbağa Yuvalama Sahillerinde Kıyı Turizmi Uyum Platformu"
+                android:text="@string/giris_baslik"
                 android:textSize="28sp" android:textStyle="bold" android:textColor="@color/lacivert"
                 android:lineSpacingMultiplier="1.05" android:letterSpacing="-0.02" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -35,25 +38,25 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/btnHeroKayit"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal" android:layout_marginTop="20dp"
-                android:paddingHorizontal="28dp" android:text="Ücretsiz Kayıt Ol" />
+                android:paddingHorizontal="28dp" android:text="@string/btn_ucretsiz_kayit" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnEtki" style="@style/Btn.Hero"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal" android:layout_marginTop="8dp"
-                android:text="🌍 Etkimiz / Kapsam Alanımız" />
+                android:text="@string/btn_etki" />
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="horizontal" android:layout_marginTop="24dp" android:paddingHorizontal="16dp">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                     android:layout_margin="4dp" android:orientation="vertical" android:padding="14dp"
                     android:background="@drawable/bg_ozellik_kart" android:elevation="2dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📍 Yuva Kaydı" android:textStyle="bold" android:textColor="@color/deniz" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Konum, tarih ve fotoğrafla saha gözlemini anında kaydet" android:textSize="13sp" android:textColor="@color/metin_soluk" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/oz_yuva" android:textStyle="bold" android:textColor="@color/deniz" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/oz_yuva_alt" android:textSize="13sp" android:textColor="@color/metin_soluk" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                     android:layout_margin="4dp" android:orientation="vertical" android:padding="14dp"
                     android:background="@drawable/bg_ozellik_kart" android:elevation="2dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗺️ Harita" android:textStyle="bold" android:textColor="@color/deniz" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Tüm kayıtları haritada gör, bölgesel dağılımı takip et" android:textSize="13sp" android:textColor="@color/metin_soluk" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/oz_harita" android:textStyle="bold" android:textColor="@color/deniz" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/oz_harita_alt" android:textSize="13sp" android:textColor="@color/metin_soluk" />
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -61,14 +64,14 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                     android:layout_margin="4dp" android:orientation="vertical" android:padding="14dp"
                     android:background="@drawable/bg_ozellik_kart" android:elevation="2dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✅ Uyum Takibi" android:textStyle="bold" android:textColor="@color/deniz" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Otel kapanış kanıtı ve uyum oranı tek panelde" android:textSize="13sp" android:textColor="@color/metin_soluk" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/oz_uyum" android:textStyle="bold" android:textColor="@color/deniz" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/oz_uyum_alt" android:textSize="13sp" android:textColor="@color/metin_soluk" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                     android:layout_margin="4dp" android:orientation="vertical" android:padding="14dp"
                     android:background="@drawable/bg_ozellik_kart" android:elevation="2dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏆 Puan ve Rozet" android:textStyle="bold" android:textColor="@color/deniz" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Katkı sağladıkça puan kazan, sıralamada yüksel" android:textSize="13sp" android:textColor="@color/metin_soluk" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/oz_puan" android:textStyle="bold" android:textColor="@color/deniz" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/oz_puan_alt" android:textSize="13sp" android:textColor="@color/metin_soluk" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -86,24 +89,24 @@
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                 <TextView android:id="@+id/tabKayit" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginEnd="4dp" android:gravity="center" android:padding="10dp" android:text="Kayıt Ol"
+                    android:layout_marginEnd="4dp" android:gravity="center" android:padding="10dp" android:text="@string/kayit_ol"
                     android:textStyle="bold" android:textSize="14sp" />
                 <TextView android:id="@+id/tabGiris" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginStart="4dp" android:gravity="center" android:padding="10dp" android:text="Giriş Yap"
+                    android:layout_marginStart="4dp" android:gravity="center" android:padding="10dp" android:text="@string/giris_yap"
                     android:textStyle="bold" android:textSize="14sp" />
             </LinearLayout>
 
             <TextView android:id="@+id/tvFormBaslik" style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:layout_marginBottom="12dp" />
 
-            <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hesap türü" />
+            <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hesap_turu" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                 <TextView android:id="@+id/pillGozlemci" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginEnd="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="Gözlemci" android:textStyle="bold" android:textSize="13sp" />
+                    android:layout_marginEnd="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="@string/rol_gozlemci" android:textStyle="bold" android:textSize="13sp" />
                 <TextView android:id="@+id/pillCalisan" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginHorizontal="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="Otel Çalışanı" android:textStyle="bold" android:textSize="13sp" />
+                    android:layout_marginHorizontal="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="@string/rol_calisan" android:textStyle="bold" android:textSize="13sp" />
                 <TextView android:id="@+id/pillYonetici" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginStart="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="Yönetici" android:textStyle="bold" android:textSize="13sp" />
+                    android:layout_marginStart="4dp" android:gravity="center" android:paddingVertical="9dp" android:text="@string/rol_yonetici" android:textStyle="bold" android:textSize="13sp" />
             </LinearLayout>
 
             <!-- Role göre değişen karşılama kutusu: 3 farklı giriş arayüzü -->
@@ -121,39 +124,39 @@
             <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Email" />
             <EditText android:id="@+id/etEmail" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:inputType="textEmailAddress" android:autofillHints="emailAddress" />
-            <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Şifre" />
+            <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/sifre" />
             <EditText android:id="@+id/etSifre" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:inputType="textPassword" android:autofillHints="password" />
 
             <LinearLayout android:id="@+id/grupOtel" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:visibility="gone">
-                <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Otel" />
+                <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/otel" />
                 <Spinner android:id="@+id/spOtel" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
                 <TextView android:id="@+id/tvYeniOtelLink" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" android:paddingVertical="6dp" android:text="+ Listede yok, yeni otel ekle"
+                    android:layout_marginTop="8dp" android:paddingVertical="6dp" android:text="@string/yeni_otel_ekle"
                     android:textColor="@color/deniz" android:textStyle="bold" android:visibility="gone" />
                 <LinearLayout android:id="@+id/grupYeniOtel" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="vertical" android:visibility="gone" android:padding="14dp" android:layout_marginTop="4dp"
                     android:background="@drawable/bg_kart_gok">
-                    <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Otel adı" />
+                    <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/otel_adi" />
                     <EditText android:id="@+id/etYeniOtelAd" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:hint="örn. Lara Sahil Otel" android:inputType="textCapWords" />
-                    <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Bölge" />
+                        android:hint="@string/ipucu_otel_adi" android:inputType="textCapWords" />
+                    <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/bolge" />
                     <Spinner android:id="@+id/spYeniOtelBolge" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/bg_girdi" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
                         <EditText android:id="@+id/etYeniLat" style="@style/Girdi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                            android:layout_marginEnd="6dp" android:hint="Enlem" android:inputType="numberDecimal|numberSigned" />
+                            android:layout_marginEnd="6dp" android:hint="@string/enlem" android:inputType="numberDecimal|numberSigned" />
                         <EditText android:id="@+id/etYeniLon" style="@style/Girdi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                            android:layout_marginStart="6dp" android:hint="Boylam" android:inputType="numberDecimal|numberSigned" />
+                            android:layout_marginStart="6dp" android:hint="@string/boylam" android:inputType="numberDecimal|numberSigned" />
                     </LinearLayout>
                     <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                        android:text="Yeni otel 1 deneme koltuğuyla açılır. Eklenince davet kodu otomatik doldurulur; çalışanlarınız kayıtta bu kodu kullanır." />
+                        android:text="@string/yeni_otel_bilgi" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/btnOtelEkle" style="@style/Btn.OutlineDark"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Oteli Ekle" />
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/oteli_ekle" />
                 </LinearLayout>
-                <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Otel davet kodu" />
+                <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/otel_davet_kodu" />
                 <EditText android:id="@+id/etDavet" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:hint="Otel size verdiği kodu girin (örn. BELEK2026)" android:inputType="textCapCharacters" />
+                    android:hint="@string/ipucu_davet" android:inputType="textCapCharacters" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton android:id="@+id/btnGonder"
@@ -161,10 +164,10 @@
             <TextView android:id="@+id/tvMesaj" style="@style/Yazi.Mesaj" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnDemo" style="@style/Btn.OutlineDark"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                android:text="Demo hesabını doldur" />
+                android:text="@string/demo_doldur" />
         </LinearLayout>
 
-        <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
+        <TextView android:id="@+id/tvAltBilgi" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:padding="24dp" android:textSize="13sp"
             android:text="CarettaGuard — Kaplumbağa Yuvalama Bölgeleri için Kıyı Turizmi Sürdürülebilirlik Uyum Platformu" />
     </LinearLayout>

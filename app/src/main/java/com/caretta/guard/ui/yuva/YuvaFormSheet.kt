@@ -160,18 +160,18 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
                     bb.spBolge.setSelection(0)
                     konumBilgi(KonumKalitesi.ozet(sonuc.konum.accuracy), false)
                 }
-                KonumAlici.Sonuc.KonumKapali -> konumHata("Cihazın konum servisi kapalı. Ayarlardan açabilir ya da haritadan seçebilirsin.")
-                KonumAlici.Sonuc.ZamanAsimi -> konumHata("Konum 15 saniyede alınamadı. Açık alanda tekrar dene ya da haritadan seç.")
+                KonumAlici.Sonuc.KonumKapali -> konumHata(getString(R.string.hata_konum_kapali))
+                KonumAlici.Sonuc.ZamanAsimi -> konumHata(getString(R.string.hata_konum_zaman))
                 KonumAlici.Sonuc.IzinYok -> izinReddedildi()
             }
         }
     }
 
     private fun izinReddedildi() {
-        konumHata("Konum izni verilmedi. Bölge seçerek veya haritadan işaretleyerek devam edebilirsin.")
+        konumHata(getString(R.string.hata_konum_izin))
         // "Bir daha sorma" seçildiyse sistem artık soru penceresi açmaz → uygulama ayarlarına kısayol sun
         if (!shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
-            Snackbar.make(b.root, "Konum iznini uygulama ayarlarından verebilirsin", Snackbar.LENGTH_LONG)
+            Snackbar.make(b.root, getString(R.string.hata_konum_ayar), Snackbar.LENGTH_LONG)
                 .setAction("Ayarlar") {
                     startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         android.net.Uri.fromParts("package", requireContext().packageName, null)))
@@ -209,10 +209,10 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
     private fun kaydet() {
         val lat = b.etLat.text.toString().replace(',', '.').toDoubleOrNull()
         val lon = b.etLon.text.toString().replace(',', '.').toDoubleOrNull()
-        if (lat == null || lon == null) return hata("Konum gerekli: bir bölge seç veya enlem/boylam gir")
-        if (lat !in -90.0..90.0) return hata("Enlem -90 ile 90 arasında olmalı")
-        if (lon !in -180.0..180.0) return hata("Boylam -180 ile 180 arasında olmalı")
-        if (tarih > Tarih.bugun()) return hata("Gelecek bir tarih girilemez")
+        if (lat == null || lon == null) return hata(getString(R.string.hata_konum_gerekli))
+        if (lat !in -90.0..90.0) return hata(getString(R.string.hata_enlem_aralik))
+        if (lon !in -180.0..180.0) return hata(getString(R.string.hata_boylam_aralik))
+        if (tarih > Tarih.bugun()) return hata(getString(R.string.hata_gelecek_tarih))
 
         b.btnKaydet.isEnabled = false
         val yeni = yuvaId == null
@@ -220,7 +220,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
             repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan, fotoYol)
             val kok = requireActivity().findViewById<View>(android.R.id.content)
             dismiss()
-            Snackbar.make(kok, if (yeni) (if (haritadan) "Kayıt eklendi · +10 puan, haritadan konum +5 bonus" else "Kayıt eklendi · +10 puan") else "Kayıt güncellendi", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(kok, if (yeni) (if (haritadan) getString(R.string.kayit_eklendi_bonus) else getString(R.string.kayit_eklendi)) else getString(R.string.kayit_guncellendi), Snackbar.LENGTH_SHORT).show()
         }
     }
 

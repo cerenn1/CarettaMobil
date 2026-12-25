@@ -2,6 +2,7 @@ package com.caretta.guard.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.annotation.StringRes
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -30,15 +31,17 @@ class LoginActivity : AppCompatActivity() {
     private var secilenRol = Rol.KULLANICI
     private var oteller: List<Otel> = emptyList()
 
-    private class RolMetni(val emoji: String, val baslik: String, val aciklama: String, val demoEmail: String)
+    /** Metinler strings.xml'den gelir (TR varsayılan, values-en İngilizce). */
+    private class RolMetni(val emoji: String, @StringRes val baslik: Int, @StringRes val aciklama: Int, val demoEmail: String)
     private val rolMetinleri = mapOf(
-        Rol.KULLANICI to RolMetni("🔭", "Gözlemci", "Sahada yuva kaydı ekle, puan ve rozet kazan.", "demo@caretta.com"),
-        Rol.OTEL_CALISANI to RolMetni("🏨", "Otel Çalışanı", "Günlük kapanış kanıtını yükle, uyum oranını izle.", "calisan@belek.com"),
-        Rol.OTEL_YONETICISI to RolMetni("📊", "Otel Yöneticisi", "Çalışanları, üyeliği ve bölgesel kayıtları yönet.", "yonetici@belek.com")
+        Rol.KULLANICI to RolMetni("🔭", R.string.rol_gozlemci, R.string.rol_gozlemci_alt, "demo@caretta.com"),
+        Rol.OTEL_CALISANI to RolMetni("🏨", R.string.rol_calisan, R.string.rol_calisan_alt, "calisan@belek.com"),
+        Rol.OTEL_YONETICISI to RolMetni("📊", R.string.rol_otel_yoneticisi, R.string.rol_yonetici_alt, "yonetici@belek.com")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.caretta.guard.ui.ortak.DilYoneticisi.varsayilaniUygula()   // ilk açılışta Türkçe (yalnızca bir kez)
         if (app.oturum.girisYapildiMi) { anaEkranaGec(); return }
         b = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(b.root)
@@ -57,6 +60,11 @@ class LoginActivity : AppCompatActivity() {
         b.pillYonetici.setOnClickListener { rolSec(Rol.OTEL_YONETICISI) }
         b.btnTema.text = com.caretta.guard.ui.ortak.TemaYoneticisi.kayitli(this).simge
         b.btnTema.setOnClickListener { com.caretta.guard.ui.ortak.TemaYoneticisi.secimPenceresi(this) }
+        b.btnDil.text = com.caretta.guard.ui.ortak.DilYoneticisi.gecerli().uppercase()
+        b.btnDil.setOnClickListener { com.caretta.guard.ui.ortak.DilYoneticisi.degistir() }
+        // Alt bilgiye sürüm numarası (build.gradle'daki versionName) eklenir: APK'nın hangi sürüm olduğu ekrandan görülür.
+        val surum = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
+        if (surum != null) b.tvAltBilgi.append("\n" + getString(R.string.surum, surum))
         b.btnEtki.setOnClickListener { EtkiSheet().show(supportFragmentManager, "etki") }
         b.btnHeroKayit.setOnClickListener {
             modSec(true)
@@ -71,7 +79,7 @@ class LoginActivity : AppCompatActivity() {
         b.tvYeniOtelLink.setOnClickListener {
             val acik = b.grupYeniOtel.visibility == View.VISIBLE
             b.grupYeniOtel.visibility = if (acik) View.GONE else View.VISIBLE
-            b.tvYeniOtelLink.text = if (acik) "+ Listede yok, yeni otel ekle" else "− Yeni otel eklemekten vazgeç"
+            b.tvYeniOtelLink.text = if (acik) getString(R.string.yeni_otel_ekle) else getString(R.string.yeni_otel_vazgec)
         }
         // Bölge seçilince o bölgenin merkez koordinatı forma dolar; kullanıcı isterse elle düzeltebilir.
         b.spYeniOtelBolge.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Bolgeler.liste.map { it.ad })
@@ -98,8 +106,8 @@ class LoginActivity : AppCompatActivity() {
     private fun modSec(kayit: Boolean) {
         kayitModu = kayit
         pill(b.tabKayit, kayit); pill(b.tabGiris, !kayit)
-        b.tvFormBaslik.text = if (kayit) "Kayıt Ol" else "Giriş Yap"
-        b.btnGonder.text = if (kayit) "Kayıt Ol" else "Giriş Yap"
+        b.tvFormBaslik.text = if (kayit) getString(R.string.kayit_ol) else getString(R.string.giris_yap)
+        b.btnGonder.text = if (kayit) getString(R.string.kayit_ol) else getString(R.string.giris_yap)
         b.btnDemo.visibility = if (kayit) View.GONE else View.VISIBLE
         b.tvMesaj.text = ""
         otelAlaniniGuncelle()
@@ -112,8 +120,8 @@ class LoginActivity : AppCompatActivity() {
         pill(b.pillYonetici, rol == Rol.OTEL_YONETICISI)
         val m = rolMetinleri.getValue(rol)
         b.tvRolEmoji.text = m.emoji
-        b.tvRolBaslik.text = m.baslik + if (kayitModu) " Kaydı" else " Girişi"
-        b.tvRolAciklama.text = m.aciklama
+        b.tvRolBaslik.text = rolBasligi(m)
+        b.tvRolAciklama.setText(m.aciklama)
         b.tvMesaj.text = ""
         otelAlaniniGuncelle()
     }
@@ -122,33 +130,33 @@ class LoginActivity : AppCompatActivity() {
     private suspend fun otelListesiniYukle(secId: Long?) {
         app.seedHazir.await()
         oteller = repo.otelleriGetir()
-        val adlar = listOf("Otel seç...") + oteller.map { it.ad }
+        val adlar = listOf(getString(R.string.otel_sec)) + oteller.map { it.ad }
         b.spOtel.adapter = ArrayAdapter(this@LoginActivity, android.R.layout.simple_spinner_dropdown_item, adlar)
         val i = oteller.indexOfFirst { it.id == secId }
         if (i >= 0) b.spOtel.setSelection(i + 1)
     }
 
     /**
-     * Web'deki "+ Listede yok, yeni otel ekle" akışı. Web'de bu istek giriş gerektiriyordu;
+     * Web'deki getString(R.string.yeni_otel_ekle) akışı. Web'de bu istek giriş gerektiriyordu;
      * mobilde yalnızca Yönetici kaydında gösteriliyor (oteli platforma getiren kişi yöneticidir).
      */
     private fun otelEkle() {
         val lat = b.etYeniLat.text.toString().replace(',', '.').toDoubleOrNull()
         val lon = b.etYeniLon.text.toString().replace(',', '.').toDoubleOrNull()
-        if (lat == null || lon == null) return hata("Geçerli bir enlem/boylam girin")
+        if (lat == null || lon == null) return hata(getString(R.string.hata_enlem_boylam))
         val bolge = Bolgeler.liste.getOrNull(b.spYeniOtelBolge.selectedItemPosition)?.ad ?: ""
         b.btnOtelEkle.isEnabled = false
         lifecycleScope.launch {
             val (otel, hataMesaji) = repo.otelEkle(b.etYeniOtelAd.text.toString(), bolge, lat, lon)
             b.btnOtelEkle.isEnabled = true
-            if (otel == null) return@launch hata(hataMesaji ?: "Otel eklenemedi")
+            if (otel == null) return@launch hata(hataMesaji ?: getString(R.string.hata_otel_eklenemedi))
             otelListesiniYukle(otel.id)
             b.etDavet.setText(otel.davetKodu)
             b.etYeniOtelAd.setText("")
             b.grupYeniOtel.visibility = View.GONE
-            b.tvYeniOtelLink.text = "+ Listede yok, yeni otel ekle"
+            b.tvYeniOtelLink.text = getString(R.string.yeni_otel_ekle)
             b.tvMesaj.setTextColor(ContextCompat.getColor(this@LoginActivity, R.color.basari))
-            b.tvMesaj.text = "Otel eklendi. Davet kodu: ${otel.davetKodu} — bu kodu not al, çalışanların kayıt olurken kullanacak."
+            b.tvMesaj.text = getString(R.string.otel_eklendi, otel.davetKodu)
         }
     }
 
@@ -159,9 +167,11 @@ class LoginActivity : AppCompatActivity() {
         if (!yoneticiKaydi) b.grupYeniOtel.visibility = View.GONE
         if (this::b.isInitialized) {
             val m = rolMetinleri.getValue(secilenRol)
-            b.tvRolBaslik.text = m.baslik + if (kayitModu) " Kaydı" else " Girişi"
+            b.tvRolBaslik.text = rolBasligi(m)
         }
     }
+
+    private fun rolBasligi(m: RolMetni) = getString(if (kayitModu) R.string.rol_kaydi else R.string.rol_girisi, getString(m.baslik))
 
     private fun hata(mesaj: String) {
         b.tvMesaj.setTextColor(ContextCompat.getColor(this, R.color.hata))
@@ -172,12 +182,12 @@ class LoginActivity : AppCompatActivity() {
     private fun gonder() {
         val email = b.etEmail.text.toString().trim()
         val sifre = b.etSifre.text.toString()
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) return hata("Geçerli bir e-posta girin")
-        if (kayitModu && sifre.length < 8) return hata("Şifre en az 8 karakter olmalı")
-        if (!kayitModu && sifre.isEmpty()) return hata("Şifre boş olamaz")
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) return hata(getString(R.string.hata_eposta))
+        if (kayitModu && sifre.length < 8) return hata(getString(R.string.hata_sifre_kisa))
+        if (!kayitModu && sifre.isEmpty()) return hata(getString(R.string.hata_sifre_bos))
 
         val otelId = if (kayitModu && secilenRol.otelRolumu) oteller.getOrNull(b.spOtel.selectedItemPosition - 1)?.id else null
-        if (kayitModu && secilenRol.otelRolumu && otelId == null) return hata("Lütfen bir otel seçin")
+        if (kayitModu && secilenRol.otelRolumu && otelId == null) return hata(getString(R.string.hata_otel_sec))
 
         b.btnGonder.isEnabled = false
         lifecycleScope.launch {
@@ -185,11 +195,11 @@ class LoginActivity : AppCompatActivity() {
             val sonuc = if (kayitModu) repo.kayitOl(email, sifre, secilenRol, otelId, b.etDavet.text.toString())
             else repo.girisYap(email, sifre)
             when (sonuc) {
-                is AuthSonuc.Hata -> hata(sonuc.mesaj)
+                is AuthSonuc.Hata -> hata(if (sonuc.metinId != 0) getString(sonuc.metinId) else sonuc.mesaj)
                 is AuthSonuc.Basarili -> {
                     // Giriş sekmesinde seçilen hesap türü, gerçek hesapla uyuşmalı.
                     if (!kayitModu && sonuc.user.rol != secilenRol) {
-                        hata("Bu hesap \"${sonuc.user.rol.etiket}\" türünde. Lütfen doğru hesap türünü seçin.")
+                        hata(getString(R.string.hata_yanlis_rol, getString(rolMetinleri.getValue(sonuc.user.rol).baslik)))
                     } else {
                         app.oturum.kullaniciId = sonuc.user.id
                         anaEkranaGec()

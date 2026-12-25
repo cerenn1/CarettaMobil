@@ -78,7 +78,7 @@ class KapanisFragment : Fragment() {
     }
 
     private fun yukle() {
-        val uri = secilenUri ?: return mesaj("Önce bir fotoğraf seç", true)
+        val uri = secilenUri ?: return mesaj(getString(R.string.hata_foto_sec), true)
         val otel = otelId ?: return
         b.btnYukle.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
@@ -87,11 +87,11 @@ class KapanisFragment : Fragment() {
                 val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri) }
                 if (repo.kapanisKanitiYukle(oturum.kullaniciId, otel, dosya.absolutePath)) {
                     secilenUri = null
-                    Snackbar.make(b.root, "Kapanış kanıtı yüklendi · +5 puan", Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(b.root, getString(R.string.kanit_yuklendi), Snackbar.LENGTH_LONG).show()
                     yenile()
                 } else {
                     dosya.delete()
-                    mesaj("Bu otel için bugün zaten kanıt yüklenmiş", true)
+                    mesaj(getString(R.string.hata_kanit_var), true)
                 }
             } catch (e: FotografHatasi) {
                 mesaj(e.message ?: "Fotoğraf yüklenemedi", true)
@@ -130,9 +130,9 @@ class KapanisFragment : Fragment() {
                 val yol = otelId?.let { repo.bugunKaniti(it)?.fotografUri }
                 if (yol != null && File(yol).exists()) { b.ivOnizleme.setImageURI(Uri.fromFile(File(yol))); b.tvOnizlemeBos.visibility = View.GONE }
                 else { b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = "Bugünün kanıtı kayıtlı (fotoğrafsız demo kaydı)" }
-                mesaj("Bugün için kapanış kanıtı zaten yüklendi.", false)
+                mesaj(getString(R.string.kanit_zaten_yuklu), false)
             } else if (secilenUri == null) {
-                b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = "Henüz fotoğraf seçilmedi"
+                b.ivOnizleme.setImageDrawable(null); b.tvOnizlemeBos.visibility = View.VISIBLE; b.tvOnizlemeBos.text = getString(R.string.foto_secilmedi)
             }
             yuklemeDurumuGuncelle()
         }

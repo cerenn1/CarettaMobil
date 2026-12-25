@@ -24,6 +24,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.CarettaGuard">
 
         <activity android:name=".ui.auth.LoginActivity" android:exported="true">
@@ -33,6 +34,11 @@
             </intent-filter>
         </activity>
         <activity android:name=".ui.main.MainActivity" android:exported="false" />
+
+        <!-- Android 12 ve altında seçilen uygulama dilini AppCompat'in saklaması için (Android 13+ sistem saklar). -->
+        <service android:name="androidx.appcompat.app.AppLocalesMetadataHolderService" android:enabled="false" android:exported="false">
+            <meta-data android:name="autoStoreLocales" android:value="true" />
+        </service>
 
         <!-- Hatırlatma alarmlarını alan sınıf. Dışarıya kapalı: yalnızca sistem (alarm, açılış) ve uygulamanın kendisi tetikler. -->
         <receiver android:name=".bildirim.HatirlatmaAlicisi" android:exported="false">

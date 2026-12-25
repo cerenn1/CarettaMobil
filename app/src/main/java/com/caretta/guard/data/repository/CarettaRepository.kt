@@ -1,6 +1,8 @@
 package com.caretta.guard.data.repository
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.LiveData
+import com.caretta.guard.R
 import androidx.room.withTransaction
 import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
@@ -24,7 +26,8 @@ import com.caretta.guard.util.haversineKm
 /** Giriş/kayıt sonucu: ya kullanıcı ya da kullanıcıya gösterilecek hata mesajı. */
 sealed class AuthSonuc {
     data class Basarili(val user: User) : AuthSonuc()
-    data class Hata(val mesaj: String) : AuthSonuc()
+    /** [metinId] verilmişse arayüz onu cihaz dilinde gösterir; [mesaj] Türkçe yedek / dinamik metindir. */
+    data class Hata(val mesaj: String, @StringRes val metinId: Int = 0) : AuthSonuc()
 }
 
 /** Panel ekranının ihtiyaç duyduğu tüm özet veriyi tek pakette toplar (web'deki PanelOzetiResponse karşılığı). */
@@ -113,11 +116,11 @@ class CarettaRepository(private val db: AppDatabase) {
     // ---------- Auth ----------
     suspend fun girisYap(email: String, sifre: String): AuthSonuc {
         val user = db.userDao().emailIle(email.trim().lowercase())
-            ?: return AuthSonuc.Hata("E-posta veya şifre hatalı")
+            ?: return AuthSonuc.Hata("E-posta veya şifre hatalı", R.string.hata_giris)
         val ozet = SifreYardimcisi.ozetle(sifre, user.tuz)
-        if (ozet != user.sifreHash) return AuthSonuc.Hata("E-posta veya şifre hatalı")
+        if (ozet != user.sifreHash) return AuthSonuc.Hata("E-posta veya şifre hatalı", R.string.hata_giris)
         // Şifre doğruysa söylenir: yanlış şifreyle hesabın pasif olup olmadığı öğrenilemesin
-        if (!user.aktif) return AuthSonuc.Hata("Hesabınız otel yöneticisi tarafından pasif yapıldı. Yöneticinizle görüşün.")
+        if (!user.aktif) return AuthSonuc.Hata("Hesabınız otel yöneticisi tarafından pasif yapıldı. Yöneticinizle görüşün.", R.string.hata_pasif)
         return AuthSonuc.Basarili(user)
     }
 
@@ -127,12 +130,12 @@ class CarettaRepository(private val db: AppDatabase) {
 
     suspend fun kayitOl(email: String, sifre: String, rol: Rol, otelId: Long?, davetKodu: String?): AuthSonuc {
         val eposta = email.trim().lowercase()
-        if (db.userDao().emailIle(eposta) != null) return AuthSonuc.Hata("Bu e-posta ile zaten bir hesap var")
+        if (db.userDao().emailIle(eposta) != null) return AuthSonuc.Hata("Bu e-posta ile zaten bir hesap var", R.string.hata_eposta_var)
 
         if (rol.otelRolumu) {
-            val otel = otelId?.let { db.otelDao().getir(it) } ?: return AuthSonuc.Hata("Lütfen bir otel seçin")
+            val otel = otelId?.let { db.otelDao().getir(it) } ?: return AuthSonuc.Hata("Lütfen bir otel seçin", R.string.hata_otel_sec)
             // Seçilen otelin davet kodu doğru girilmeli (web'deki akışla aynı).
-            if (otel.davetKodu != davetKodu.orEmpty().trim().uppercase()) return AuthSonuc.Hata("Davet kodu geçersiz")
+            if (otel.davetKodu != davetKodu.orEmpty().trim().uppercase()) return AuthSonuc.Hata("Davet kodu geçersiz", R.string.hata_davet)
             // Koltuk sınırı yalnızca çalışan kaydında (web: AuthService#rolVeOteliDogrula)
             if (rol == Rol.OTEL_CALISANI) {
                 val aktif = db.userDao().aktifCalisanSayisi(otel.id)

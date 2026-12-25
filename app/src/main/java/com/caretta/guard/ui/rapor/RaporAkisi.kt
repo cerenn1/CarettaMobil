@@ -1,5 +1,6 @@
 package com.caretta.guard.ui.rapor
 
+import com.caretta.guard.R
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -58,7 +59,7 @@ private fun Fragment.raporUret(baslik: String, veriGetir: suspend () -> UyumRapo
             withContext(Dispatchers.IO) { PdfUretici.uyumRaporu(requireContext(), veri) }
         } catch (e: Exception) {
             android.util.Log.e("PdfUretici", "Uyum raporu oluşturulamadı", e)
-            Toast.makeText(requireContext(), "Rapor oluşturulamadı", Toast.LENGTH_SHORT).show(); return@launch
+            Toast.makeText(requireContext(), getString(R.string.hata_rapor), Toast.LENGTH_SHORT).show(); return@launch
         }
         PdfOnizlemeDialog.ac(dosya, baslik).show(parentFragmentManager, "pdf")
     }

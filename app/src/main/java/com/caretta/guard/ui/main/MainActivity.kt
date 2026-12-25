@@ -28,6 +28,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.caretta.guard.ui.ortak.DilYoneticisi.varsayilaniUygula()   // ilk açılışta Türkçe (yalnızca bir kez)
         if (!app.oturum.girisYapildiMi) {
             startActivity(Intent(this, LoginActivity::class.java)); finish(); return
         }
@@ -43,6 +44,8 @@ class MainActivity : AppCompatActivity() {
 
         b.btnTema.text = com.caretta.guard.ui.ortak.TemaYoneticisi.kayitli(this).simge
         b.btnTema.setOnClickListener { com.caretta.guard.ui.ortak.TemaYoneticisi.secimPenceresi(this) }
+        b.btnDil.text = com.caretta.guard.ui.ortak.DilYoneticisi.gecerli().uppercase()
+        b.btnDil.setOnClickListener { com.caretta.guard.ui.ortak.DilYoneticisi.degistir() }
         b.btnCikis.setOnClickListener {
             HatirlatmaZamanlayici.iptal(this)
             app.oturum.cikisYap()
@@ -56,7 +59,7 @@ class MainActivity : AppCompatActivity() {
             if (user == null) { b.btnCikis.performClick(); return@launch }
             // Web'deki JwtAuthFilter#isEnabled karşılığı: oturum açıkken pasif yapılan çalışan uygulamayı açınca çıkış yapılır
             if (!user.aktif) {
-                android.widget.Toast.makeText(this@MainActivity, "Hesabınız pasif yapıldı. Otel yöneticinizle görüşün.", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(this@MainActivity, getString(R.string.hata_pasif_kisa), android.widget.Toast.LENGTH_LONG).show()
                 b.btnCikis.performClick(); return@launch
             }
             val menu = when {

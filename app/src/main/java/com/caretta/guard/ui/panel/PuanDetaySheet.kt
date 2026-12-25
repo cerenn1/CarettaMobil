@@ -97,8 +97,8 @@ class PuanDetaySheet : BottomSheetDialogFragment() {
                     val dosya = try {
                         withContext(Dispatchers.IO) { PdfUretici.katkiSertifikasi(requireContext(), ozet) }
                     } catch (e: Exception) {
-                        android.util.Log.e("PdfUretici", "Sertifika oluşturulamadı", e)
-                        android.widget.Toast.makeText(requireContext(), "Sertifika oluşturulamadı", android.widget.Toast.LENGTH_SHORT).show()
+                        android.util.Log.e("PdfUretici", getString(R.string.hata_sertifika), e)
+                        android.widget.Toast.makeText(requireContext(), getString(R.string.hata_sertifika), android.widget.Toast.LENGTH_SHORT).show()
                         b.btnSertifika.isEnabled = true; return@launch
                     }
                     PdfOnizlemeDialog.ac(dosya, "Katkı Sertifikası").show(parentFragmentManager, "pdf")

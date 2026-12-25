@@ -5,22 +5,22 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_beyaz" android:elevation="6dp">
-        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yuva / Gözlem Kayıtları" />
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/yuva_baslik" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
             android:gravity="center_vertical" android:layout_marginTop="12dp" android:layout_marginBottom="10dp">
-            <TextView style="@style/Yazi.H3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Kayıtlarım" />
+            <TextView style="@style/Yazi.H3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/menu_kayitlarim" />
             <TextView android:id="@+id/tvSayac" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         </LinearLayout>
         <EditText android:id="@+id/etArama" style="@style/Girdi" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="Ara: not, bölge, tarih, durum…" android:inputType="text" android:imeOptions="actionSearch" android:maxLines="1"
+            android:hint="@string/ipucu_ara" android:inputType="text" android:imeOptions="actionSearch" android:maxLines="1"
             android:drawableStart="@drawable/ic_ara" android:drawablePadding="10dp" android:layout_marginBottom="8dp" />
         <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:layout_marginBottom="6dp">
             <com.google.android.material.chip.ChipGroup android:id="@+id/cgDurum" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 app:singleLine="true" app:singleSelection="true" app:selectionRequired="true">
-                <com.google.android.material.chip.Chip android:id="@+id/chipTumu" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tümü" android:checked="true" />
-                <com.google.android.material.chip.Chip android:id="@+id/chipAktif" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Aktif" />
-                <com.google.android.material.chip.Chip android:id="@+id/chipCikis" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Çıkış Yaptı" />
-                <com.google.android.material.chip.Chip android:id="@+id/chipRisk" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Risk Altında" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipTumu" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/tumu" android:checked="true" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipAktif" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/durum_aktif" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipCikis" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/durum_cikis" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipRisk" style="@style/Chip.Filtre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/durum_risk" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
         <TextView android:id="@+id/tvSiralama" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -36,6 +36,6 @@
 </LinearLayout>
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton android:id="@+id/fabEkle"
         android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end"
-        android:layout_margin="32dp" android:text="+ Yeni Kayıt" android:textStyle="bold" android:textColor="@color/beyaz"
+        android:layout_margin="32dp" android:text="@string/btn_yeni_kayit" android:textStyle="bold" android:textColor="@color/beyaz"
         app:backgroundTint="@color/buton_zemin" app:cornerRadius="999dp" />
 </FrameLayout>

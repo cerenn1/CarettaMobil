@@ -129,7 +129,7 @@ class YoneticiFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val hata = repo.calisanDurumuDegistir(oturum.kullaniciId, calisanId, aktif)
             val bb = _b ?: return@launch
-            Snackbar.make(bb.root, hata ?: if (aktif) "Çalışan yeniden aktif" else "Çalışan pasif yapıldı", Snackbar.LENGTH_LONG).show()
+            Snackbar.make(bb.root, hata ?: if (aktif) getString(R.string.calisan_aktif) else getString(R.string.calisan_pasif), Snackbar.LENGTH_LONG).show()
             yukle()   // hata olduysa anahtar eski haline döner
         }
     }

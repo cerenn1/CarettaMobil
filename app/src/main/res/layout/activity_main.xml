@@ -10,13 +10,16 @@
         android:elevation="2dp">
         <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_kaplumbaga" android:importantForAccessibility="no" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginStart="8dp" android:text="CarettaGuard" android:textSize="18sp"
+            android:layout_marginStart="8dp" android:text="@string/app_name" android:textSize="18sp"
             android:textStyle="bold" android:textColor="@color/lacivert" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDil" style="@style/Btn.Hero"
+            android:layout_width="52dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:padding="0dp" android:minWidth="52dp"
+            android:contentDescription="@string/dil_aciklama" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btnTema" style="@style/Btn.Hero"
             android:layout_width="48dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:padding="0dp" android:minWidth="48dp"
-            android:contentDescription="Görünüm: açık veya koyu tema" />
+            android:contentDescription="@string/tema_aciklama" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btnCikis" style="@style/Btn.Hero"
-            android:layout_width="wrap_content" android:layout_height="40dp" android:text="Çıkış Yap" />
+            android:layout_width="wrap_content" android:layout_height="40dp" android:text="@string/cikis_yap" />
     </LinearLayout>
 
     <androidx.fragment.app.FragmentContainerView

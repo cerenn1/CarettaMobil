@@ -3,12 +3,12 @@
     android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="16dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_beyaz" android:elevation="6dp">
-        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Otel Yöneticisi Paneli" />
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/yonetici_baslik" />
         <TextView android:id="@+id/tvOtel" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" />
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
             android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_gok" android:elevation="2dp">
-            <TextView style="@style/Yazi.KartBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Üyelik" android:layout_marginBottom="8dp" />
+            <TextView style="@style/Yazi.KartBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/uyelik" android:layout_marginBottom="8dp" />
             <TextView android:id="@+id/tvUyelik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="4dp" />
             <TextView android:id="@+id/tvKoltuk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="4dp" />
             <TextView android:id="@+id/tvDavet" android:layout_width="wrap_content" android:layout_height="wrap_content" />
@@ -18,20 +18,20 @@
                 app:trackThickness="10dp" app:trackCornerRadius="5dp" app:trackStopIndicatorSize="0dp" app:indicatorTrackGapSize="0dp"
                 app:trackColor="@color/iz_rengi" app:indicatorColor="@color/turkuaz_koyu" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnKoltukSatinAl" style="@style/Btn.Primary"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="💳 Koltuk Satın Al (Demo)" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/btn_koltuk_al" />
             <TextView android:id="@+id/tvGecmisBaslik" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:text="SATIN ALMA GEÇMİŞİ" />
+                android:layout_marginTop="12dp" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:text="@string/satin_alma_gecmisi" />
             <LinearLayout android:id="@+id/listeSatinAlma" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/btnUyumRaporu" style="@style/Btn.OutlineDark"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="📄 Uyum Raporu (PDF)" />
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/btn_uyum_raporu" />
 
-        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="4dp" android:text="Çalışanlar" />
+        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="4dp" android:text="@string/calisanlar" />
         <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:textSize="12sp"
             android:text="Pasif çalışan giriş yapamaz ve koltuk kullanmaz; geçmiş kayıtları ve kanıtları silinmez." />
         <LinearLayout android:id="@+id/listeCalisan" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
-        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="4dp" android:text="Bölgedeki Yuva Kayıtları (7km, herkese ait)" />
+        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="4dp" android:text="@string/bolge_kayitlari" />
         <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp"
             android:text="Ekibinizin 7 km dışında girdiği kayıtlar da doğrulama için listelenir. Rozetler otomatik uyarıdır, kaydı reddetmez." />
         <TextView android:id="@+id/tvSupheOzet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
@@ -39,6 +39,6 @@
             android:textStyle="bold" android:visibility="gone" />
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvBolgesel" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
         <TextView android:id="@+id/tvBolgeselBos" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kesik_kutu"
-            android:gravity="center" android:padding="24dp" android:visibility="gone" android:textColor="@color/metin_soluk" android:text="Bu bölgede henüz kayıt yok." />
+            android:gravity="center" android:padding="24dp" android:visibility="gone" android:textColor="@color/metin_soluk" android:text="@string/bos_bolge" />
     </LinearLayout>
 </ScrollView>

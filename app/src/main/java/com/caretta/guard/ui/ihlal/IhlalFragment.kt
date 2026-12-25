@@ -128,7 +128,7 @@ class IhlalFragment : Fragment() {
 
     private fun bildir() {
         val otel = secilenOtel() ?: return
-        if (tarih > Tarih.bugun()) { b.tvMesaj.text = "Gelecek bir tarih girilemez"; return }
+        if (tarih > Tarih.bugun()) { b.tvMesaj.text = getString(R.string.hata_gelecek_tarih); return }
         b.btnBildir.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
             val sonuc = repo.ihlalBildir(oturum.kullaniciId, otel.id, secilenKategori(), tarih, b.spSaat.selectedItemPosition, b.etNot.text.toString(), fotoYol)

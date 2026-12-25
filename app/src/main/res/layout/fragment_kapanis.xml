@@ -4,7 +4,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="16dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_kart_beyaz" android:elevation="6dp">
-        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Otel Kapanış Kanıtı Paneli" />
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/kapanis_baslik" />
         <TextView android:id="@+id/tvOtel" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
 
         <!-- Web'deki .gauge-circle: halka gösterge -->
@@ -21,24 +21,24 @@
             android:layout_marginTop="12dp" android:paddingHorizontal="14dp" android:paddingVertical="7dp" android:textSize="14sp" android:textStyle="bold" />
 
         <!-- Fotoğraf yükleme formu (web: #kapanis-kaniti-form) -->
-        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Bugünün kapanış kanıtı" />
-        <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Fotoğraf (JPG/PNG, maks. 10MB)" />
+        <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="@string/bugunun_kaniti" />
+        <TextView style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/foto_kural" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="200dp" android:layout_marginTop="12dp">
             <ImageView android:id="@+id/ivOnizleme" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:background="@drawable/bg_kesik_kutu" android:clipToOutline="true" android:scaleType="centerCrop" android:importantForAccessibility="no" />
             <TextView android:id="@+id/tvOnizlemeBos" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_gravity="center" android:gravity="center" android:padding="16dp" android:text="Henüz fotoğraf seçilmedi" />
+                android:layout_gravity="center" android:gravity="center" android:padding="16dp" android:text="@string/foto_secilmedi" />
         </FrameLayout>
         <LinearLayout android:id="@+id/grupSecim" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
             <com.google.android.material.button.MaterialButton android:id="@+id/btnCek" style="@style/Btn.OutlineDark"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="📷 Çek" />
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="@string/btn_cek" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnGaleri" style="@style/Btn.OutlineDark"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="🖼 Galeriden" />
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/btn_galeriden" />
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/btnYukle" style="@style/Btn.Primary" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:text="Fotoğrafı Yükle" />
+            android:layout_marginTop="12dp" android:text="@string/btn_foto_yukle" />
         <TextView android:id="@+id/tvMesaj" style="@style/Yazi.Mesaj" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btnUyumRaporu" style="@style/Btn.OutlineDark"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="📄 Uyum Raporu (PDF)" />
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/btn_uyum_raporu" />
     </LinearLayout>
 </ScrollView>

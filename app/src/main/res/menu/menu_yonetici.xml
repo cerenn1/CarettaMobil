@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Material BottomNavigationView en fazla 5 öğe kabul eder; bu yüzden her rolün menüsü ayrı dosyadır. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/panelFragment" android:icon="@drawable/ic_anasayfa" android:title="Ana Sayfa" />
-    <item android:id="@+id/yuvaFragment" android:icon="@drawable/ic_liste" android:title="Kayıtlarım" />
-    <item android:id="@+id/haritaFragment" android:icon="@drawable/ic_harita" android:title="Harita" />
-    <item android:id="@+id/kararFragment" android:icon="@drawable/ic_uyari" android:title="Kararlar" />
-    <item android:id="@+id/yoneticiFragment" android:icon="@drawable/ic_yonetim" android:title="Yönetim" />
+    <item android:id="@+id/panelFragment" android:icon="@drawable/ic_anasayfa" android:title="@string/menu_ana" />
+    <item android:id="@+id/yuvaFragment" android:icon="@drawable/ic_liste" android:title="@string/menu_kayitlarim" />
+    <item android:id="@+id/haritaFragment" android:icon="@drawable/ic_harita" android:title="@string/menu_harita" />
+    <item android:id="@+id/kararFragment" android:icon="@drawable/ic_uyari" android:title="@string/menu_kararlar" />
+    <item android:id="@+id/yoneticiFragment" android:icon="@drawable/ic_yonetim" android:title="@string/menu_yonetim" />
 </menu>

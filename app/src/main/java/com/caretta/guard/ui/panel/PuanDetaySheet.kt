@@ -41,7 +41,9 @@ class PuanDetaySheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
-            val ozet = repo.panelOzeti(oturum.kullaniciId) ?: return@launch dismiss()
+            val uid = oturum.kullaniciId
+            val r = repo   // arka plan iş parçacığında requireActivity() çağrılmasın diye önceden alınır
+            val ozet = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { r.panelOzeti(uid) } ?: return@launch dismiss()
             val detay = repo.puanDetayi(oturum.kullaniciId)
 
             // Özet + sonraki rozete ilerleme

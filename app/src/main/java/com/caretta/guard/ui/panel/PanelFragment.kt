@@ -210,9 +210,9 @@ class PanelFragment : Fragment() {
         // Yönetici + SLA sorunu → Kararlar; çalışan → Otel Paneli (kanıt yükleme); yönetici + kanıt sorunu → Yönetim
         val slaSorunu = r.maddeler.any { it.tur == RiskUyarisi.Tur.SLA }
         val (hedef, etiket) = when {
-            o.user.rol == Rol.OTEL_YONETICISI && slaSorunu -> R.id.kararFragment to "Kararlara Git →"
-            o.user.rol == Rol.OTEL_YONETICISI -> R.id.yoneticiFragment to "Yönetime Git →"
-            else -> R.id.kapanisFragment to "Kanıt Yükle →"
+            o.user.rol == Rol.OTEL_YONETICISI && slaSorunu -> R.id.kararFragment to getString(R.string.btn_kararlara_git)
+            o.user.rol == Rol.OTEL_YONETICISI -> R.id.yoneticiFragment to getString(R.string.btn_yonetime_git)
+            else -> R.id.kapanisFragment to getString(R.string.btn_kanit_yukle_git)
         }
         b.btnRiskAksiyon.text = etiket
         b.btnRiskAksiyon.setOnClickListener {

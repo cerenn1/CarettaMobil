@@ -10,10 +10,10 @@ import com.caretta.guard.data.model.YuvaKaydi
 import com.caretta.guard.data.repository.CarettaRepository
 import java.util.Locale
 
-enum class Siralama(val etiket: String) {
-    YENIDEN_ESKIYE("Yeni → Eski"),
-    ESKIDEN_YENIYE("Eski → Yeni"),
-    DURUMA_GORE("Duruma göre");
+enum class Siralama(val etiket: String, @androidx.annotation.StringRes val metinId: Int) {
+    YENIDEN_ESKIYE("Yeni → Eski", com.caretta.guard.R.string.siralama_yeni),
+    ESKIDEN_YENIYE("Eski → Yeni", com.caretta.guard.R.string.siralama_eski),
+    DURUMA_GORE("Duruma göre", com.caretta.guard.R.string.siralama_durum);
 
     fun sonraki() = entries[(ordinal + 1) % entries.size]
 }

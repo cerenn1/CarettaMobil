@@ -34,10 +34,14 @@ class YuvaAdapter(private val onTikla: ((YuvaKaydi) -> Unit)? = null) : ListAdap
             YuvaDurumu.RISK_ALTINDA -> R.color.mercan
             YuvaDurumu.CIKIS_YAPTI -> R.color.adacayi
         }))
-        h.b.tvDurum.text = k.durum.etiket.uppercase()
+        h.b.tvDurum.text = h.itemView.context.getString(when (k.durum) {
+            com.caretta.guard.data.model.YuvaDurumu.AKTIF -> com.caretta.guard.R.string.durum_aktif
+            com.caretta.guard.data.model.YuvaDurumu.CIKIS_YAPTI -> com.caretta.guard.R.string.durum_cikis
+            com.caretta.guard.data.model.YuvaDurumu.RISK_ALTINDA -> com.caretta.guard.R.string.durum_risk
+        }).uppercase()
         h.b.tvTarih.text = Tarih.goster(k.tarih)
         val sezonda = Tarih.sezondaMi(k.tarih)
-        h.b.tvMevsim.text = if (sezonda) "Yuvalama sezonu" else "Sezon dışı"
+        h.b.tvMevsim.text = h.itemView.context.getString(if (sezonda) com.caretta.guard.R.string.sezon_ici else com.caretta.guard.R.string.sezon_disi)
         h.b.tvMevsim.setBackgroundResource(if (sezonda) R.drawable.bg_mevsim_sezonda else R.drawable.bg_mevsim_disi)
         h.b.tvMevsim.setTextColor(h.itemView.context.getColor(if (sezonda) R.color.deniz else R.color.metin_soluk))
         h.b.tvKonum.text = "📍 ${k.bolge ?: "Konum"} · %.4f, %.4f".format(k.latitude, k.longitude)

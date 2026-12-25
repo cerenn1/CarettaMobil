@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/yuzey">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puan ve Rozet Detayı" />
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/puan_detay_baslik" />
 
         <!-- Özet: puan, rozet, sonraki rozete ilerleme -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
@@ -20,13 +20,13 @@
             <TextView android:id="@+id/tvIlerleme" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
         </LinearLayout>
 
-        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Rozet basamakları" />
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/rozet_basamaklari" />
         <LinearLayout android:id="@+id/kutuBasamak" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" />
 
-        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Son puan hareketleri" />
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/son_puan_hareketleri" />
         <LinearLayout android:id="@+id/kutuHareket" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
-        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="🏆 Liderlik tablosu" />
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/liderlik_tablosu" />
         <TextView android:id="@+id/tvLiderAlt" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" />
         <LinearLayout android:id="@+id/kutuLider" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
 
@@ -34,6 +34,6 @@
             android:text="Puan nasıl kazanılır: yuva/gözlem kaydı +10, konumu haritadan seçmek +5 bonus, günlük kapanış kanıtı (otel çalışanı) +5. Rozetler yuva kaydı sayısına göre verilir: Bronz 5, Gümüş 20, Altın 50." />
 
         <com.google.android.material.button.MaterialButton android:id="@+id/btnSertifika" style="@style/Btn.Primary"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="📄 Katkı Sertifikası (PDF)" />
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/btn_katki_sertifikasi" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

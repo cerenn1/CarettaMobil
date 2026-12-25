@@ -75,7 +75,8 @@ class KararFragment : Fragment() {
     private fun analizGuncelle() {
         val id = otelId ?: return
         viewLifecycleOwner.lifecycleScope.launch {
-            val ozet = repo.kararDestekOzeti(id)
+            val r = repo   // arka plan iş parçacığında requireActivity() çağrılmasın diye önceden alınır
+            val ozet = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { r.kararDestekOzeti(id) }
             if (_b != null) KararDestekCizici.ciz(b.kutuAnaliz, ozet)
         }
     }

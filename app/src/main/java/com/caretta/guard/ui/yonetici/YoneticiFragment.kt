@@ -20,6 +20,7 @@ import com.caretta.guard.data.repository.YoneticiOzeti
 import com.caretta.guard.databinding.FragmentYoneticiBinding
 import com.caretta.guard.databinding.ItemCalisanBinding
 import com.caretta.guard.domain.UyelikKurallari
+import com.caretta.guard.ui.metin
 import com.caretta.guard.ui.oturum
 import com.caretta.guard.ui.rapor.uyumRaporuAkisi
 import com.caretta.guard.ui.repo
@@ -56,7 +57,9 @@ class YoneticiFragment : Fragment() {
     private fun yukle() {
         viewLifecycleOwner.lifecycleScope.launch {
             val user = repo.kullaniciGetir(oturum.kullaniciId) ?: return@launch
-            val ozet = repo.yoneticiOzeti(user.otelId ?: return@launch) ?: return@launch
+            val otelId = user.otelId ?: return@launch
+            val r = repo   // arka plan iş parçacığında requireActivity() çağrılmasın diye önceden alınır
+            val ozet = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { r.yoneticiOzeti(otelId) } ?: return@launch
             val bb = _b ?: return@launch
             goster(bb, ozet)
         }
@@ -66,33 +69,40 @@ class YoneticiFragment : Fragment() {
         val otel = ozet.otel
         bb.tvOtel.text = otel.ad
         val premium = UyelikKurallari.premiumMu(otel.uyelikDurumu)
-        bb.tvUyelik.text = "Üyelik durumu: ${otel.uyelikDurumu.etiket}" + if (otel.uyelikDurumu == UyelikDurumu.DENEME) " · ${UyelikKurallari.DENEME_KOLTUK_SAYISI} deneme koltuğu" else ""
+        bb.tvUyelik.text = getString(R.string.yonetici_uyelik, getString(when (otel.uyelikDurumu) {
+            UyelikDurumu.DENEME -> R.string.uyelik_deneme
+            UyelikDurumu.AKTIF -> R.string.uyelik_aktif
+            UyelikDurumu.PASIF -> R.string.uyelik_pasif
+        })) +
+            if (otel.uyelikDurumu == UyelikDurumu.DENEME) getString(R.string.yonetici_deneme_koltugu, UyelikKurallari.DENEME_KOLTUK_SAYISI) else ""
         bb.tvUyelik.setTextColor(renk(if (premium) R.color.basari else R.color.uyari))
         val pasifSayisi = ozet.calisanlar.count { !it.user.aktif }
-        bb.tvKoltuk.text = "Koltuk: ${ozet.kullanilanKoltuk} / ${otel.koltukSayisi} kullanılıyor" + if (pasifSayisi > 0) " · $pasifSayisi pasif çalışan koltuk kullanmıyor" else ""
+        bb.tvKoltuk.text = getString(R.string.yonetici_koltuk, ozet.kullanilanKoltuk, otel.koltukSayisi) +
+            if (pasifSayisi > 0) getString(R.string.yonetici_pasif_koltuk, pasifSayisi) else ""
         bb.pbKoltuk.max = otel.koltukSayisi.coerceAtLeast(1)
         bb.pbKoltuk.setProgressCompat(ozet.kullanilanKoltuk, true)
         bb.pbKoltuk.setIndicatorColor(renk(if (ozet.kullanilanKoltuk >= otel.koltukSayisi) R.color.uyari else R.color.turkuaz_koyu))
-        bb.tvDavet.text = "Davet kodu: ${otel.davetKodu}"
+        bb.tvDavet.text = getString(R.string.yonetici_davet, otel.davetKodu)
         bb.btnUyumRaporu.setOnClickListener { uyumRaporuAkisi(otel.id) }
 
         // Satın alma geçmişi
         bb.listeSatinAlma.removeAllViews()
         val tarih = SimpleDateFormat("dd.MM.yyyy", Locale.forLanguageTag("tr"))
-        if (ozet.satinAlmalar.isEmpty()) bb.listeSatinAlma.addView(soluk("Henüz satın alma yok — otel deneme sürümünde."))
+        if (ozet.satinAlmalar.isEmpty()) bb.listeSatinAlma.addView(soluk(getString(R.string.satin_alma_yok)))
         ozet.satinAlmalar.forEach {
-            bb.listeSatinAlma.addView(soluk("${tarih.format(Date(it.olusturulma))} · +${it.koltukSayisi} koltuk · ${it.toplamTutarUsd} USD · ${if (it.tamamlanma != null) "Tamamlandı ✓" else "Bekliyor"}"))
+            bb.listeSatinAlma.addView(soluk(getString(R.string.satin_alma_satir, tarih.format(Date(it.olusturulma)), it.koltukSayisi, it.toplamTutarUsd,
+                getString(if (it.tamamlanma != null) R.string.satin_alma_tamam else R.string.satin_alma_bekliyor))))
         }
 
         // Çalışanlar: aktif/pasif anahtarı
         bb.listeCalisan.removeAllViews()
-        if (ozet.calisanlar.isEmpty()) bb.listeCalisan.addView(soluk("Henüz çalışan yok. Davet kodunu paylaşarak çalışan ekleyebilirsin."))
+        if (ozet.calisanlar.isEmpty()) bb.listeCalisan.addView(soluk(getString(R.string.calisan_yok)))
         ozet.calisanlar.forEach { satirVeri ->
             val u = satirVeri.user
             val satir = ItemCalisanBinding.inflate(layoutInflater, bb.listeCalisan, false)
             satir.tvEposta.text = u.email
-            satir.tvAlt.text = "Son 30 günde ${satirVeri.kanitGunSayisi} gün kapanış kanıtı"
-            satir.tvDurum.text = if (u.aktif) "Aktif" else "Pasif · giriş yapamaz"
+            satir.tvAlt.text = getString(R.string.calisan_kanit_sayisi, satirVeri.kanitGunSayisi)
+            satir.tvDurum.text = getString(if (u.aktif) R.string.calisan_durum_aktif else R.string.calisan_durum_pasif)
             satir.tvDurum.setTextColor(renk(if (u.aktif) R.color.beyaz else R.color.metin))
             satir.tvDurum.background = pill(renk(if (u.aktif) R.color.adacayi else R.color.kum_koyu))
             satir.root.alpha = if (u.aktif) 1f else 0.75f
@@ -101,11 +111,11 @@ class YoneticiFragment : Fragment() {
                 if (!sw.isPressed) return@setOnCheckedChangeListener   // yalnızca kullanıcının dokunuşu
                 if (!yeni) {
                     MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("Çalışanı pasif yap")
-                        .setMessage("${u.email} artık giriş yapamayacak ve koltuk kullanmayacak. Eklediği yuva kayıtları ve kapanış kanıtları silinmez. Devam edilsin mi?")
-                        .setNegativeButton("Vazgeç") { _, _ -> sw.isChecked = true }
+                        .setTitle(R.string.pasif_yap_baslik)
+                        .setMessage(getString(R.string.pasif_yap_mesaj, u.email))
+                        .setNegativeButton(R.string.btn_vazgec) { _, _ -> sw.isChecked = true }
                         .setOnCancelListener { sw.isChecked = true }
-                        .setPositiveButton("Pasif Yap") { _, _ -> durumDegistir(u.id, false) }
+                        .setPositiveButton(R.string.btn_pasif_yap) { _, _ -> durumDegistir(u.id, false) }
                         .show()
                 } else durumDegistir(u.id, true)
             }
@@ -116,7 +126,7 @@ class YoneticiFragment : Fragment() {
         // Etiket/rozet değişince aynı kayıtlar da yeniden çizilsin (DiffUtil yalnızca kayıt değişimini görür)
         adapter.submitList(ozet.bolgeselKayitlar) { adapter.notifyDataSetChanged() }
         val supheli = ozet.supheRozetleri.count { it.value.isNotEmpty() }
-        bb.tvSupheOzet.text = "⚠️ $supheli kayıt doğrulama bekliyor — rozetli kartlar listenin başında."
+        bb.tvSupheOzet.text = getString(R.string.supheli_ozet, supheli)
         bb.tvSupheOzet.visibility = if (supheli > 0) View.VISIBLE else View.GONE
         com.caretta.guard.ui.ortak.BosDurum.goster(bb.bosBolgesel, ozet.bolgeselKayitlar.isEmpty(), R.string.bos_bolge, R.string.bos_bolge_metin)
     }
@@ -129,7 +139,7 @@ class YoneticiFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val hata = repo.calisanDurumuDegistir(oturum.kullaniciId, calisanId, aktif)
             val bb = _b ?: return@launch
-            Snackbar.make(bb.root, hata ?: if (aktif) getString(R.string.calisan_aktif) else getString(R.string.calisan_pasif), Snackbar.LENGTH_LONG).show()
+            Snackbar.make(bb.root, hata?.let { requireContext().metin(it) } ?: if (aktif) getString(R.string.calisan_aktif) else getString(R.string.calisan_pasif), Snackbar.LENGTH_LONG).show()
             yukle()   // hata olduysa anahtar eski haline döner
         }
     }
@@ -140,32 +150,32 @@ class YoneticiFragment : Fragment() {
         val pad = (20 * resources.displayMetrics.density).toInt()
         val girdi = EditText(ctx).apply {
             inputType = InputType.TYPE_CLASS_NUMBER; setText("1"); setSelection(1)
-            hint = "Koltuk sayısı (${UyelikKurallari.EN_AZ_KOLTUK}–${UyelikKurallari.EN_FAZLA_KOLTUK})"
+            hint = getString(R.string.koltuk_ipucu, UyelikKurallari.EN_AZ_KOLTUK, UyelikKurallari.EN_FAZLA_KOLTUK)
         }
         val toplam = TextView(ctx).apply { textSize = 15f; setTextColor(renk(R.color.lacivert)); setPadding(0, pad / 2, 0, 0) }
         val not = TextView(ctx).apply {
             textSize = 12f; setTextColor(renk(R.color.metin_soluk)); setPadding(0, pad / 2, 0, 0)
-            text = "Demo akış: gerçek ödeme alınmaz. Web sürümünde bu adımda Stripe ödeme sayfası açılır. Fiyat örnek amaçlıdır."
+            text = getString(R.string.koltuk_demo_notu)
         }
         fun guncelle() {
             val adet = girdi.text.toString().toIntOrNull() ?: 0
             toplam.text = if (UyelikKurallari.gecerliAdetMi(adet))
-                "Toplam: $adet × ${UyelikKurallari.KOLTUK_YILLIK_FIYAT_USD} USD = ${UyelikKurallari.toplamTutar(adet)} USD / yıl"
-            else "Tek seferde ${UyelikKurallari.EN_AZ_KOLTUK}–${UyelikKurallari.EN_FAZLA_KOLTUK} koltuk alınabilir"
+                getString(R.string.koltuk_toplam, adet, UyelikKurallari.KOLTUK_YILLIK_FIYAT_USD, UyelikKurallari.toplamTutar(adet))
+            else getString(R.string.hata_koltuk_adet, UyelikKurallari.EN_AZ_KOLTUK, UyelikKurallari.EN_FAZLA_KOLTUK)
         }
         girdi.doAfterTextChanged { guncelle() }
         guncelle()
         val kutu = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0); addView(girdi); addView(toplam); addView(not) }
         MaterialAlertDialogBuilder(ctx)
-            .setTitle("Koltuk Satın Al")
+            .setTitle(R.string.koltuk_baslik)
             .setView(kutu)
-            .setNegativeButton("Vazgeç", null)
-            .setPositiveButton("Demo Ödemeyi Tamamla") { _, _ ->
+            .setNegativeButton(R.string.btn_vazgec, null)
+            .setPositiveButton(R.string.btn_demo_odeme) { _, _ ->
                 val adet = girdi.text.toString().toIntOrNull() ?: 0
                 viewLifecycleOwner.lifecycleScope.launch {
                     val hata = repo.koltukSatinAl(oturum.kullaniciId, adet)
                     val bb = _b ?: return@launch
-                    Snackbar.make(bb.root, hata ?: "Ödeme tamamlandı · +$adet koltuk eklendi, üyelik aktif", Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(bb.root, hata?.let { requireContext().metin(it) } ?: getString(R.string.odeme_tamam, adet), Snackbar.LENGTH_LONG).show()
                     yukle()
                 }
             }

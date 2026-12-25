@@ -13,7 +13,7 @@ class PanelViewModel(private val repo: CarettaRepository, private val userId: Lo
     private val _ozet = MutableLiveData<PanelOzeti?>()
     val ozet: LiveData<PanelOzeti?> = _ozet
 
-    fun yenile() { viewModelScope.launch { _ozet.value = repo.panelOzeti(userId) } }
+    fun yenile() { viewModelScope.launch { _ozet.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { repo.panelOzeti(userId) } } }
 
     class Factory(private val repo: CarettaRepository, private val userId: Long) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")

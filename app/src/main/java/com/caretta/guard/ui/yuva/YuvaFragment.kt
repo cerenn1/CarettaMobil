@@ -50,7 +50,7 @@ class YuvaFragment : Fragment() {
             })
         }
         b.tvSiralama.setOnClickListener { vm.siralamaDegistir() }
-        vm.siralama.observe(viewLifecycleOwner) { b.tvSiralama.text = "⇅ Sıralama: ${it.etiket}  (değiştirmek için dokun)" }
+        vm.siralama.observe(viewLifecycleOwner) { b.tvSiralama.text = getString(R.string.siralama_satiri, getString(it.metinId)) }
         vm.sonuc.observe(viewLifecycleOwner) { s ->
             val buyudu = !s.filtreVar && s.liste.size > adapter.itemCount
             adapter.submitList(s.liste) { if (buyudu || !s.filtreVar && !b.rvYuva.canScrollVertically(-1)) b.rvYuva.scrollToPosition(0) }
@@ -63,7 +63,7 @@ class YuvaFragment : Fragment() {
                     b.etArama.setText(""); b.cgDurum.check(R.id.chipTumu)
                 }
             }
-            b.tvSayac.text = if (s.filtreVar) "${s.liste.size} / ${s.toplam} kayıt" else "${s.toplam} kayıt"
+            b.tvSayac.text = if (s.filtreVar) getString(R.string.sayac_filtreli, s.liste.size, s.toplam) else getString(R.string.sayac_toplam, s.toplam)
         }
     }
 
@@ -81,9 +81,9 @@ class YuvaFragment : Fragment() {
             val kayit = adapter.currentList.getOrNull(vh.bindingAdapterPosition) ?: return
             viewLifecycleOwner.lifecycleScope.launch {
                 repo.yuvaSil(kayit)
-                Snackbar.make(b.root, if (kayit.haritadanSecildi) "Kayıt silindi · −15 puan" else "Kayıt silindi · −10 puan", Snackbar.LENGTH_LONG)
+                Snackbar.make(b.root, getString(R.string.kayit_silindi, if (kayit.haritadanSecildi) 15 else 10), Snackbar.LENGTH_LONG)
                     .setAnchorView(b.fabEkle)
-                    .setAction("Geri Al") { viewLifecycleOwner.lifecycleScope.launch { repo.yuvaGeriAl(kayit) } }
+                    .setAction(R.string.btn_geri_al) { viewLifecycleOwner.lifecycleScope.launch { repo.yuvaGeriAl(kayit) } }
                     .show()
             }
         }

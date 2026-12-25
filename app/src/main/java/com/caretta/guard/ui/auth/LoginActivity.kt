@@ -1,5 +1,6 @@
 package com.caretta.guard.ui.auth
 
+import com.caretta.guard.ui.metin
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.StringRes
@@ -149,7 +150,7 @@ class LoginActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val (otel, hataMesaji) = repo.otelEkle(b.etYeniOtelAd.text.toString(), bolge, lat, lon)
             b.btnOtelEkle.isEnabled = true
-            if (otel == null) return@launch hata(hataMesaji ?: getString(R.string.hata_otel_eklenemedi))
+            if (otel == null) return@launch hata(hataMesaji?.let { metin(it) } ?: getString(R.string.hata_otel_eklenemedi))
             otelListesiniYukle(otel.id)
             b.etDavet.setText(otel.davetKodu)
             b.etYeniOtelAd.setText("")
@@ -195,7 +196,7 @@ class LoginActivity : AppCompatActivity() {
             val sonuc = if (kayitModu) repo.kayitOl(email, sifre, secilenRol, otelId, b.etDavet.text.toString())
             else repo.girisYap(email, sifre)
             when (sonuc) {
-                is AuthSonuc.Hata -> hata(if (sonuc.metinId != 0) getString(sonuc.metinId) else sonuc.mesaj)
+                is AuthSonuc.Hata -> hata(if (sonuc.metinId != 0) getString(sonuc.metinId, *sonuc.argumanlar.toTypedArray()) else sonuc.mesaj)
                 is AuthSonuc.Basarili -> {
                     // Giriş sekmesinde seçilen hesap türü, gerçek hesapla uyuşmalı.
                     if (!kayitModu && sonuc.user.rol != secilenRol) {

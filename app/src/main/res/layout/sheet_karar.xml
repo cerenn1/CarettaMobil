@@ -2,19 +2,19 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/yuzey">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Karar Ver" />
+        <TextView style="@style/Yazi.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/karar_ver_baslik" />
         <TextView android:id="@+id/tvOzet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
             android:textSize="15sp" android:textColor="@color/lacivert" android:textStyle="bold" />
         <TextView android:id="@+id/tvOzetDetay" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
         <TextView android:id="@+id/tvSla" style="@style/Yazi.Soluk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textStyle="bold" />
 
-        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Karar" />
+        <TextView style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/karar_etiket" />
         <TextView android:id="@+id/pillKapatma" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
-            android:paddingVertical="11dp" android:text="Geçici Kapatma" android:textStyle="bold" android:textSize="14sp" />
+            android:paddingVertical="11dp" android:text="@string/karar_gecici" android:textStyle="bold" android:textSize="14sp" />
         <TextView android:id="@+id/pillBakim" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center"
-            android:paddingVertical="11dp" android:text="Kalıcı Önlem / Bakım Talebi" android:textStyle="bold" android:textSize="14sp" />
+            android:paddingVertical="11dp" android:text="@string/karar_kalici" android:textStyle="bold" android:textSize="14sp" />
         <TextView android:id="@+id/pillRed" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center"
-            android:paddingVertical="11dp" android:text="Gerekçeli Red" android:textStyle="bold" android:textSize="14sp" />
+            android:paddingVertical="11dp" android:text="@string/karar_red" android:textStyle="bold" android:textSize="14sp" />
         <TextView android:id="@+id/tvAciklama" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
 
         <TextView android:id="@+id/tvGerekceEtiket" style="@style/Yazi.Etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
@@ -23,6 +23,6 @@
 
         <TextView android:id="@+id/tvMesaj" style="@style/Yazi.Mesaj" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btnKaydet" style="@style/Btn.Primary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Kararı Kaydet" />
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/btn_karari_kaydet" />
     </LinearLayout>
 </ScrollView>

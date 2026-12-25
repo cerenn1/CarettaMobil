@@ -47,7 +47,8 @@ enum class IhlalKategorisi(private val tr: String, private val en: String, val a
     GECE_ISIK_IHLALI("Gece ışık ihlali", "Night light violation", 35),
     YASAK_SAAT_SAHIL_GIRISI("Yasak saatte sahil girişi", "Beach entry at banned hours", 30),
     EKIPMAN_SEZLONG("Sahilde ekipman / şezlong", "Equipment / sunbeds on beach", 20),
-    COP_ATIK("Çöp / atık", "Litter / waste", 15);
+    COP_ATIK("Çöp / atık", "Litter / waste", 15),
+    DIGER("Diğer", "Other", 10);
     val etiket: String get() = com.caretta.guard.ui.ortak.DilYoneticisi.sec(tr, en)
 }
 

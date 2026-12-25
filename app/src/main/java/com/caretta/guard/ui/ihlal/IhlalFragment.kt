@@ -111,11 +111,20 @@ class IhlalFragment : Fragment() {
     /** Yuva formundakiyle aynı güvenli akış: boyut + dosya imzası kontrolü, EXIF temizliği, UUID ad. */
     private fun fotoSecildi(uri: android.net.Uri) {
         viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = requireContext().applicationContext
             try {
-                val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri, "ihlal") }
+                val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(ctx, uri, "ihlal") }
+                if (_b == null) return@launch
                 fotoYol = dosya.path; fotoGoster(); b.tvMesaj.text = ""
-            } catch (e: FotografHatasi) { b.tvMesaj.text = e.message ?: "Fotoğraf eklenemedi" }
-            java.io.File(requireContext().cacheDir, "foto").listFiles()?.forEach { it.delete() }
+            } catch (e: FotografHatasi) {
+                _b?.tvMesaj?.text = e.message ?: getString(R.string.foto_hata_eklenemedi)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {   // beklenmeyen hata: uygulama kapanmasın
+                android.util.Log.e("IhlalFragment", "Fotoğraf eklenemedi", e)
+                _b?.tvMesaj?.text = getString(R.string.foto_hata_eklenemedi)
+            }
+            java.io.File(ctx.cacheDir, "foto").listFiles()?.forEach { it.delete() }
         }
     }
 

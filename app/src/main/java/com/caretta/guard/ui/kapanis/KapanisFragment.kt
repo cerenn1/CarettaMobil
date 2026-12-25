@@ -62,12 +62,23 @@ class KapanisFragment : Fragment() {
         yuklemeDurumuGuncelle()
     }
 
+    /** Önizleme küçültülerek ve arka planda çözülür: yüksek çözünürlüklü fotoğraf belleği doldurup uygulamayı kapatmasın. */
     private fun fotografSecildi(uri: Uri) {
-        secilenUri = uri
-        b.ivOnizleme.setImageURI(uri)
-        b.tvOnizlemeBos.visibility = View.GONE
-        mesaj("", false)
-        yuklemeDurumuGuncelle()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = requireContext().applicationContext
+            val onizleme = withContext(Dispatchers.IO) { FotografYardimcisi.onizleme(ctx, uri) }
+            val bb = _b ?: return@launch
+            if (onizleme == null) {
+                secilenUri = null
+                mesaj(getString(R.string.foto_hata_okunamadi), true)
+            } else {
+                secilenUri = uri
+                bb.ivOnizleme.setImageBitmap(onizleme)
+                bb.tvOnizlemeBos.visibility = View.GONE
+                mesaj("", false)
+            }
+            yuklemeDurumuGuncelle()
+        }
     }
 
     private fun yuklemeDurumuGuncelle() { b.btnYukle.isEnabled = secilenUri != null && otelId != null && b.grupSecim.isEnabled }
@@ -95,10 +106,18 @@ class KapanisFragment : Fragment() {
                     mesaj(getString(R.string.hata_kanit_var), true)
                 }
             } catch (e: FotografHatasi) {
-                mesaj(e.message ?: "Fotoğraf yüklenemedi", true)
+                if (_b == null) return@launch
+                mesaj(e.message ?: getString(R.string.foto_hata_yuklenemedi), true)
+                yuklemeDurumuGuncelle()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {   // beklenmeyen her hata: uygulama kapanmasın, kullanıcı tekrar deneyebilsin
+                android.util.Log.e("KapanisFragment", "Kanıt yüklenemedi", e)
+                if (_b == null) return@launch
+                mesaj(getString(R.string.foto_hata_yuklenemedi), true)
                 yuklemeDurumuGuncelle()
             }
-            File(requireContext().cacheDir, "foto").listFiles()?.forEach { it.delete() }
+            context?.let { File(it.cacheDir, "foto").listFiles()?.forEach { f -> f.delete() } }
         }
     }
 
@@ -106,7 +125,9 @@ class KapanisFragment : Fragment() {
 
     private fun yenile() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val o = repo.panelOzeti(oturum.kullaniciId) ?: return@launch
+            val uid = oturum.kullaniciId
+            val r = repo   // arka plan iş parçacığında requireActivity() çağrılmasın diye önceden alınır
+            val o = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { r.panelOzeti(uid) } ?: return@launch
             val uyum = o.uyumOrani ?: return@launch
             otelId = o.otel?.id
             val renk = ContextCompat.getColor(requireContext(), if (uyum >= 90) R.color.basari else if (uyum >= 70) R.color.uyari else R.color.hata)

@@ -135,9 +135,10 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] Mikro animasyonlar: panel kartları sırayla belirir, puan / uyum oranı / kayıt sayısı / kapanış göstergesi sayarak dolar (sistem animasyonları kapalıysa atlanır)
 - [x] Başarı onayı: yeşil ✓ + titreşimli geri bildirim (kanıt yükleme, yeni yuva kaydı, ihlal bildirimi; izin gerektirmez)
 - [x] Koyu temada gece haritası (karo renkleri ters çevrilir; Harita + konum seçme)
-- [ ] Edge-case ve hata kontrolleri, boş durumlar
-- [ ] Profesyonel `README.md` (ekran görüntüleriyle)
-- [ ] Final derleme kontrolü, Pixel 8 / API 34'te tam akış testi
+- [x] Edge-case ve hata kontrolleri, boş durumlar (koyu temada tüm ekranlar kontrol edildi: Yönetim, Kararlar, karar sayfası, tarih seçici, yuva formu)
+- [x] Profesyonel `README.md` (10 ekran görüntüsü `docs/ekranlar/`, özellikler, APK kurulumu, demo hesaplar, TR/EN notu, mimari)
+- [x] Release APK (`assembleRelease`, yerel debug anahtarıyla imzalı, 7,5 MB, versionName 1.0.0): emülatörde kaldırıp sıfırdan kuruldu, TR açılış, giriş, Kararlar, SLA bildirimi çalıştı. Kamerayla kanıt çekme/yükleme test edildi
+- [ ] APK'yı gerçek telefona kurup gece haritasını (internetli) kontrol etmek
 
 ## 6. İleride yapılacaklar (mobil dışı notlar)
 
@@ -214,6 +215,10 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 62 | `feat(ui)` | Sayarak dolan sayılar, sırayla beliren kartlar, titreşimli başarı onayı |
 | 63 | `feat(harita)` | Koyu temada gece haritası |
 | 64 | `docs(proje-durumu)` | Profesyonel dokunuşlar tamamlandı |
+| 65 | `fix(tema)` | Yuva formundaki takvim simgesi koyu temada görünür |
+| 66 | `chore(apk)` | Release APK imzalama (repoya anahtar girmez) |
+| 67 | `docs(readme)` | README: ekran görüntüleri, kurulum, demo hesaplar |
+| 68 | `docs(proje-durumu)` | Final: README + APK |
 
 ## 8. Nerede kaldık?
 
@@ -226,7 +231,8 @@ Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz
 **24 Aralık 2026:** (7) koyu tema ✔ — açık/koyu/sistem anahtarı, Pixel 8 emülatöründe giriş, Ana Panel, Otel Paneli, Etkimiz sayfası koyu temada kontrol edildi; açık temada gerileme yok.
 **25 Aralık 2026:** marka (simge, açılış logosu, 1.0.0) ✔ · TR/EN kısmi çeviri + dil anahtarı ✔ (emülatörde: ilk açılış TR, EN'e geçişte giriş/menü/hata mesajları İngilizce, "Version 1.0.0").
 Profesyonel dokunuşlar ✔ (emülatörde: "zzzz" aramasında boş durum + Filtreyi temizle → 12 kayıt; calisan@belek.com kamerayla kanıt çekip yükledi → yeşil ✓, gösterge %76→%80 saydı). Gece haritası filtresi uygulanıyor; emülatörde internet olmadığı için karolar telefonda kontrol edilecek.
-**Sıradaki:** koyu tema kontrolü (Yönetim, Kararlar, tarih seçici, alt sayfalar), README, APK.
+Koyu tema kontrolü ✔ · README ✔ · Release APK ✔ (`CarettaGuard-1.0.0.apk`, Masaüstü'ne kopyalandı).
+**Sıradaki:** APK'yı gerçek telefona kurup son kontrol (gece haritası internet gerektirir).
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
 Karar destek tarafında ileride: ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔ · bildirim fotoğrafı ✔)

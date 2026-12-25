@@ -35,6 +35,7 @@ class HaritaFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         b.map.setTileSource(TileSourceFactory.MAPNIK)
+        com.caretta.guard.ui.ortak.HaritaTemasi.uygula(b.map)
         b.map.setMultiTouchControls(true)
         b.map.minZoomLevel = 4.0
         // Antalya kıyısı: kayıt yoksa harita buradan açılır.

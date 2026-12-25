@@ -44,6 +44,7 @@ class KonumSecDialog : DialogFragment() {
         val baslangic = GeoPoint(arguments?.getDouble(ARG_LAT, 36.75) ?: 36.75, arguments?.getDouble(ARG_LON, 30.9) ?: 30.9)
         val varMi = arguments?.getBoolean(ARG_VAR, false) == true
         b.mapSec.setTileSource(TileSourceFactory.MAPNIK)
+        com.caretta.guard.ui.ortak.HaritaTemasi.uygula(b.mapSec)
         b.mapSec.setMultiTouchControls(true)
         b.mapSec.controller.setZoom(if (varMi) 14.0 else 9.0)
         b.mapSec.controller.setCenter(baslangic)

@@ -75,12 +75,27 @@ class YoneticiFragment : Fragment() {
         val kategoriler = com.caretta.guard.data.model.IhlalKategorisi.entries
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.karara_gonder_baslik)
-            .setItems(kategoriler.map { it.etiket }.toTypedArray()) { _, i -> kararaGonderOnayla(k, kategoriler[i]) }
+            .setItems(kategoriler.map { it.etiket }.toTypedArray()) { _, i -> if (kategoriler[i] == com.caretta.guard.data.model.IhlalKategorisi.DIGER) digerNotuSor(k) else kararaGonderOnayla(k, kategoriler[i]) }
             .setNegativeButton(R.string.btn_vazgec, null)
             .show()
     }
 
-    private fun kararaGonderOnayla(k: com.caretta.guard.data.model.YuvaKaydi, kat: com.caretta.guard.data.model.IhlalKategorisi) {
+    /** "Diğer" seçilince kısa bir açıklama notu istenir (boş bırakılabilir). */
+    private fun digerNotuSor(k: com.caretta.guard.data.model.YuvaKaydi) {
+        val et = android.widget.EditText(requireContext()).apply {
+            hint = com.caretta.guard.ui.ortak.DilYoneticisi.sec("Kısa not (örn. ne gördünüz?)", "Short note (e.g. what did you see?)")
+            maxLines = 3; filters = arrayOf(android.text.InputFilter.LengthFilter(200))
+        }
+        val kutu = android.widget.FrameLayout(requireContext()).apply { val p = (20 * resources.displayMetrics.density).toInt(); setPadding(p, p / 2, p, 0); addView(et) }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(com.caretta.guard.ui.ortak.DilYoneticisi.sec("Diğer — kısa not ekleyin", "Other — add a short note"))
+            .setView(kutu)
+            .setPositiveButton(android.R.string.ok) { _, _ -> kararaGonderOnayla(k, com.caretta.guard.data.model.IhlalKategorisi.DIGER, et.text.toString().trim()) }
+            .setNegativeButton(R.string.btn_vazgec, null)
+            .show()
+    }
+
+    private fun kararaGonderOnayla(k: com.caretta.guard.data.model.YuvaKaydi, kat: com.caretta.guard.data.model.IhlalKategorisi, ekNot: String = "") {
         viewLifecycleOwner.lifecycleScope.launch {
             val user = repo.kullaniciGetir(oturum.kullaniciId) ?: return@launch
             val otelId = user.otelId ?: return@launch
@@ -88,7 +103,7 @@ class YoneticiFragment : Fragment() {
             val zatenVar = repo.bekleyenIhlaller(otelId).any { it.notlar?.contains(etiket) == true }
             val bb = _b ?: return@launch
             val mesaj = if (zatenVar) getString(R.string.karara_gonder_zaten) else {
-                val not = listOfNotNull(etiket, k.bolge, k.notlar?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                val not = listOfNotNull(etiket, ekNot.takeIf { it.isNotBlank() }, k.bolge, k.notlar?.takeIf { it.isNotBlank() }).joinToString(" · ")
                 val saat = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
                 val b = repo.ihlalBildir(oturum.kullaniciId, otelId, kat, k.tarih, saat, not, k.fotografYolu)
                 getString(R.string.karara_gonderildi, b.riskSkoru, b.oncelik.etiket)

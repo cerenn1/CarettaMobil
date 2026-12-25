@@ -31,6 +31,13 @@ object KonumAlici {
         object ZamanAsimi : Sonuc()
     }
 
+    /** Canlı ölçümde kabul edilen en yaşlı konum: sağlayıcının elinde bekleyen eski bir konumu hemen döndürmesine karşı. */
+    private const val CANLI_YAS_SINIRI_MS = 10_000L
+    /** Canlı ölçüm hiç gelmezse yedek olarak kullanılabilecek son bilinen konumun en fazla yaşı. */
+    private const val CANLI_YEDEK_YAS_MS = 30_000L
+
+    private fun yasMs(l: Location) = (SystemClock.elapsedRealtimeNanos() - l.elapsedRealtimeNanos) / 1_000_000
+
     val IZINLER = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
 
     fun izinVarMi(c: Context) = IZINLER.any { ContextCompat.checkSelfPermission(c, it) == PackageManager.PERMISSION_GRANTED }
@@ -55,9 +62,8 @@ object KonumAlici {
         if (saglayicilar.isEmpty()) return Sonuc.KonumKapali
 
         // 1) Taze VE yeterince doğru son bilinen konum varsa beklemeden kullan
-        val simdi = SystemClock.elapsedRealtimeNanos()
         val tazeler = saglayicilar.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
-            .filter { KonumKalitesi.tazeMi((simdi - it.elapsedRealtimeNanos) / 1_000_000) }
+            .filter { KonumKalitesi.tazeMi(yasMs(it)) }
         val enIyiTaze = tazeler.minByOrNull { it.accuracy }
         if (!canliOlcum && enIyiTaze != null && KonumKalitesi.yeterliMi(enIyiTaze.accuracy)) return Sonuc.Basarili(enIyiTaze)
 
@@ -67,6 +73,7 @@ object KonumAlici {
             suspendCancellableCoroutine<Unit> { devam ->
                 val dinleyici = object : LocationListener {
                     override fun onLocationChanged(l: Location) {
+                        if (canliOlcum && yasMs(l) > CANLI_YAS_SINIRI_MS) return   // eski/önbellek konumu: yeni ölçüm beklenir
                         if (KonumKalitesi.dahaIyiMi(l.accuracy, enIyi?.accuracy)) enIyi = l
                         if (KonumKalitesi.yeterliMi(l.accuracy)) {
                             lm.removeUpdates(this)
@@ -82,6 +89,8 @@ object KonumAlici {
                 devam.invokeOnCancellation { lm.removeUpdates(dinleyici) }
             }
         }
-        return (enIyi ?: enIyiTaze)?.let { Sonuc.Basarili(it) } ?: Sonuc.ZamanAsimi
+        // Ölçüm gelmediyse yedek: canlı ölçümde yalnızca son 30 sn'lik konum (yer değiştirdiyse eski nokta gösterilmesin)
+        val yedek = if (canliOlcum) tazeler.filter { yasMs(it) <= CANLI_YEDEK_YAS_MS }.minByOrNull { it.accuracy } else enIyiTaze
+        return (enIyi ?: yedek)?.let { Sonuc.Basarili(it) } ?: Sonuc.ZamanAsimi
     }
 }

@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
-    <!-- Yerel bildirimler: SLA uyarısı (yönetici), 19:30 kanıt ve sezon hatırlatması. Android 13+ çalışma anında izin ister. -->
+    <!-- Yerel bildirimler: SLA uyarısı (yönetici), 20:00 kanıt ve sezon hatırlatması, riskli yuva kaydı. Android 13+ çalışma anında izin ister. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Cihaz yeniden başlayınca alarmlar silinir; açılışta yeniden kurmak için -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

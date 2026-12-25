@@ -62,7 +62,33 @@ class YoneticiFragment : Fragment() {
             val ozet = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { r.yoneticiOzeti(otelId) } ?: return@launch
             val bb = _b ?: return@launch
             goster(bb, ozet)
+            bildirimdekiKaydiAc(ozet)
         }
+    }
+
+    /** "Riskli yuva kaydı" bildirimine dokunarak gelindiyse o kaydın özetini gösterir (bir kez; sonra ekstra silinir). */
+    private fun bildirimdekiKaydiAc(ozet: YoneticiOzeti) {
+        val niyet = activity?.intent ?: return
+        val id = niyet.getLongExtra(com.caretta.guard.bildirim.Bildirimler.EKSTRA_YUVA, -1L)
+        if (id < 0) return
+        niyet.removeExtra(com.caretta.guard.bildirim.Bildirimler.EKSTRA_YUVA)
+        val k = ozet.bolgeselKayitlar.firstOrNull { it.id == id }
+            ?.takeIf { it.durum == com.caretta.guard.data.model.YuvaDurumu.RISK_ALTINDA }
+        val d = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.risk_detay_baslik)
+        if (k == null) {
+            d.setMessage(R.string.risk_detay_bulunamadi)
+        } else {
+            d.setMessage(getString(R.string.risk_detay_metin, k.bolge ?: "—", com.caretta.guard.util.Tarih.goster(k.tarih),
+                String.format(Locale.US, "%.5f, %.5f", k.latitude, k.longitude),
+                ozet.kaydedenEtiketleri[k.id] ?: "—", k.notlar ?: "—"))
+            // Kayıt listede: oraya kaydır
+            val sira = ozet.bolgeselKayitlar.indexOf(k)
+            _b?.root?.postDelayed({
+                val bb = _b ?: return@postDelayed
+                bb.rvBolgesel.layoutManager?.findViewByPosition(sira)?.let { v -> bb.root.smoothScrollTo(0, bb.rvBolgesel.top + v.top) }
+            }, 300)
+        }
+        d.setPositiveButton(R.string.btn_kapat, null).show()
     }
 
     private fun goster(bb: FragmentYoneticiBinding, ozet: YoneticiOzeti) {

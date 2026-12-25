@@ -240,7 +240,9 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.btnKaydet.isEnabled = false
         val yeni = yuvaId == null
         viewLifecycleOwner.lifecycleScope.launch {
-            repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan, fotoYol)
+            val riskOlayi = repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan, fotoYol)
+            // "Risk Altında" kayıt: ilgili otel yöneticisine bildirim kuyruğa alınır (yönetici uygulamayı açınca düşer)
+            riskOlayi?.let { com.caretta.guard.bildirim.RiskBildirimKuyrugu.ekle(requireContext().applicationContext, it) }
             val kok = requireActivity().findViewById<View>(android.R.id.content)
             if (yeni) com.caretta.guard.ui.ortak.Onay.goster(requireActivity())
             dismiss()

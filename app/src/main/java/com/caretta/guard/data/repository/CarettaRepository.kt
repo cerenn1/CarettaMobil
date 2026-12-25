@@ -8,6 +8,7 @@ import com.caretta.guard.data.db.*
 import com.caretta.guard.data.model.*
 import com.caretta.guard.domain.KapsamAlani
 import com.caretta.guard.domain.PlatformIstatistigi
+import com.caretta.guard.domain.RiskliKayitKurali
 import com.caretta.guard.domain.RaporDonemi
 import com.caretta.guard.domain.BolgeselKarsilastirma
 import com.caretta.guard.domain.HatirlatmaPlani
@@ -228,21 +229,34 @@ class CarettaRepository(private val db: AppDatabase) {
 
     suspend fun yuvaGetir(id: Long): YuvaKaydi? = db.yuvaKaydiDao().getir(id)
 
-    /** id null ise yeni kayıt (+10 puan), değilse mevcut kaydı günceller (puan değişmez). */
+    /**
+     * id null ise yeni kayıt (+10 puan), değilse mevcut kaydı günceller (puan değişmez).
+     * Kayıt "Risk Altında" durumuna GEÇTİYSE, bildirilecek otelleri içeren bir olay döner (yoksa null).
+     */
     suspend fun yuvaKaydet(
         userId: Long, id: Long?, lat: Double, lon: Double, tarih: String,
         durum: YuvaDurumu, notlar: String?, haritadanSecildi: Boolean = false, fotografYolu: String? = null
-    ) {
+    ): RiskliKayitKurali.Olay? {
         val bolge = Bolgeler.enYakinAdi(lat, lon) ?: "Özel konum"
         val not = notlar?.trim()?.takeIf { it.isNotEmpty() }
+        val eskiDurum: YuvaDurumu?
+        val kayitId: Long
         if (id == null) {
-            db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, haritadanSecildi = haritadanSecildi, fotografYolu = fotografYolu))
+            eskiDurum = null
+            kayitId = db.yuvaKaydiDao().ekle(YuvaKaydi(userId = userId, latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, haritadanSecildi = haritadanSecildi, fotografYolu = fotografYolu))
             db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 10, sebep = "YUVA_KAYDI_EKLENDI"))
             if (haritadanSecildi) db.kullaniciPuaniDao().ekle(KullaniciPuani(kullaniciId = userId, puan = 5, sebep = "HARITADAN_KONUM_SECILDI"))
         } else {
-            val eski = db.yuvaKaydiDao().getir(id) ?: return
+            val eski = db.yuvaKaydiDao().getir(id) ?: return null
+            eskiDurum = eski.durum
+            kayitId = id
             db.yuvaKaydiDao().guncelle(eski.copy(latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, fotografYolu = fotografYolu))
         }
+        if (!RiskliKayitKurali.bildirilmeliMi(eskiDurum, durum)) return null
+        val kaydeden = db.userDao().getir(userId)
+        val oteller = db.otelDao().hepsi().map { RiskliKayitKurali.Otel(it.id, it.latitude, it.longitude) }
+        val hedef = RiskliKayitKurali.hedefOteller(lat, lon, kaydeden?.takeIf { it.rol.otelRolumu }?.otelId, oteller)
+        return if (hedef.isEmpty()) null else RiskliKayitKurali.Olay(kayitId, userId, hedef)
     }
 
     /** Kaydı siler ve kazandırdığı puanı geri alır (rozet kayıt sayısından hesaplandığı için otomatik düşer). */

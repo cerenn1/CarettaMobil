@@ -275,4 +275,12 @@
     <string name="etki_mavi_baslik">🚩 %d Blue Flag Counts</string>
     <string name="etki_mavi_satir">%1$s: %2$d beaches</string>
     <string name="etki_kayit_yok">No records yet.</string>
+    <!-- Risky nest record -> manager notification (25.12) -->
+    <string name="kanal_risk_ad">Risky nest records</string>
+    <string name="kanal_risk_aciklama">When a nest near your hotel is recorded as "At Risk" (manager)</string>
+    <string name="bildirim_risk_baslik">⚠️ Risky nest record · %1$s</string>
+    <string name="bildirim_risk_metin">The record dated %1$s was marked "At Risk". Tap to review.</string>
+    <string name="risk_detay_baslik">⚠️ Risky nest record</string>
+    <string name="risk_detay_metin">Area: %1$s\nDate: %2$s\nLocation: %3$s\nRecorded by: %4$s\nNote: %5$s</string>
+    <string name="risk_detay_bulunamadi">The record in the notification no longer exists or is no longer at risk.</string>
 </resources>

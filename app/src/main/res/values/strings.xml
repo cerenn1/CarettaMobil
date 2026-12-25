@@ -276,4 +276,12 @@
     <string name="etki_mavi_baslik">🚩 %d Mavi Bayrak Sayıları</string>
     <string name="etki_mavi_satir">%1$s: %2$d plaj</string>
     <string name="etki_kayit_yok">Henüz kayıt yok.</string>
+    <!-- Riskli yuva kaydi -> yonetici bildirimi (25.12) -->
+    <string name="kanal_risk_ad">Riskli yuva kayıtları</string>
+    <string name="kanal_risk_aciklama">Otelinizin çevresinde bir yuva "Risk Altında" olarak kaydedildiğinde (yönetici)</string>
+    <string name="bildirim_risk_baslik">⚠️ Riskli yuva kaydı · %1$s</string>
+    <string name="bildirim_risk_metin">%1$s tarihli kayıt "Risk Altında" olarak işaretlendi. İncelemek için dokunun.</string>
+    <string name="risk_detay_baslik">⚠️ Riskli yuva kaydı</string>
+    <string name="risk_detay_metin">Bölge: %1$s\nTarih: %2$s\nKonum: %3$s\nKaydeden: %4$s\nNot: %5$s</string>
+    <string name="risk_detay_bulunamadi">Bildirimdeki kayıt artık mevcut değil veya risk durumu kaldırılmış.</string>
 </resources>

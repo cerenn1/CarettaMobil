@@ -46,6 +46,7 @@ object HatirlatmaZamanlayici {
         am.setWindow(AlarmManager.RTC_WAKEUP, HatirlatmaPlani.sonrakiKanitKontrolu(simdi), KANIT_PENCERESI_MS, niyet(c, EYLEM_KANIT, ISTEK_KANIT))
 
         if (user.rol == Rol.OTEL_YONETICISI) {
+            RiskBildirimKuyrugu.teslimEt(c)   // çalışanların girdiği bekleyen riskli yuva kayıtları
             val uyarilanlar = uyarilanIhlaller(c)
             app.repository.bekleyenIhlaller(otelId).forEach { b ->
                 if (b.id in uyarilanlar) return@forEach

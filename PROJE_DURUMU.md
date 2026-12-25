@@ -2,7 +2,7 @@
 
 > Bu dosya projenin **hafızasıdır**. Her faz/commit sonunda güncellenir. Sunum hazırlığında ve projeye ara verip
 > döndüğümüzde ilk buradan başlanır.
-> **Son güncelleme:** 24 Aralık 2026 · **Teslim:** en geç 25 Aralık 2026 (Cuma) 23:59 · APK telefona kurulacak (+10)
+> **Son güncelleme:** 25 Aralık 2026 · **Teslim:** en geç 25 Aralık 2026 (Cuma) 23:59 · APK telefona kurulacak (+10)
 
 ## 1. Proje özeti
 
@@ -129,6 +129,8 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 - [x] **Uyum raporu ek bölümleri:** dönem menüsüne "📅 Özel tarih aralığı…" (MaterialDatePicker aralık seçici; gelecek günler seçilemez, en fazla 365 gün — web ile aynı doğrulama), PDF'e "Eksik Günler" (ardışık günler aralık olarak: "2 gün eksik: 02.12.2026, 05.12.2026" / "… arası kesintisiz") ve "Yasal Bağlam" (web metniyle aynı, doğrulanmamış ceza tutarı yazılmaz) bölümleri; uzun metinler satırlara bölünür. `RaporDonemi` + 5 test
 
 ### 5.6 Son faz (Faz 3 / teslim öncesi)
+- [x] Marka: kaplumbağa uygulama simgesi (adaptif + Android 13 tek renk + API 24-25), Android 12+ açılış ekranında logo, sürüm 1.0.0 (giriş alt bilgisinde görünür)
+- [x] TR/EN kısmi çeviri: giriş ekranı, alt menü, kart başlıkları, butonlar, hata/bildirim mesajları (`values-en`); uzun açıklamalar ve PDF Türkçe. TR/EN düğmesi (ilk açılış Türkçe), Android 13+ "Uygulama dili" ayarı. `DilYoneticisi` + 2 test
 - [ ] Edge-case ve hata kontrolleri, boş durumlar
 - [ ] Profesyonel `README.md` (ekran görüntüleriyle)
 - [ ] Final derleme kontrolü, Pixel 8 / API 34'te tam akış testi
@@ -201,6 +203,9 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 55 | `feat(tema)` | Koyu tema paleti ve anlamsal yüzey renkleri |
 | 56 | `feat(tema)` | Giriş ve ana ekrana açık/koyu/sistem tema seçim anahtarı |
 | 57 | `docs(proje-durumu)` | Koyu tema tamamlandı |
+| 58 | `feat(marka)` | Kaplumbağa uygulama simgesi, açılış ekranı logosu, sürüm 1.0.0 |
+| 59 | `feat(ceviri)` | TR/EN kısmi çeviri ve dil anahtarı |
+| 60 | `docs(proje-durumu)` | Marka ve çeviri tamamlandı |
 
 ## 8. Nerede kaldık?
 
@@ -211,7 +216,8 @@ Demo hesaplar: `gece@belek.com` (aktif), `eski@belek.com` (pasif, giriş yapamaz
 (6) başladı: "kim kaydetti" ✔ · şüpheli kayıt rozetleri ✔ · ihlal bildirimine kanıt fotoğrafı ✔ (emülatörde test: Kararlar'da "4 bildirimde şüphe rozeti", Yönetim'de Side'deki kayıt "Konum otelden uzak" ile en üstte, gözlemci kamerayla çekip bildirdi → kartta küçük resim).
 (6) tamamlandı ✔ — Etkimiz / Kapsam Alanımız (giriş ekranı), Ana Panel'de sezon geri sayımı + bölgesel karşılaştırma + durum dağılımı grafikleri, uyum raporunda özel tarih aralığı + Eksik Günler + Yasal Bağlam (emülatörde test: 132 gün sezona, Belek %93,3 vs Antalya ort. %56,7 · 4 otel içinde 1., 01–20.12.2026 raporu %90 · "2 gün eksik: 02.12.2026, 05.12.2026").
 **24 Aralık 2026:** (7) koyu tema ✔ — açık/koyu/sistem anahtarı, Pixel 8 emülatöründe giriş, Ana Panel, Otel Paneli, Etkimiz sayfası koyu temada kontrol edildi; açık temada gerileme yok.
-**Sıradaki:** uygulama adı/simgesi + sürüm (1.0.0), TR/EN kısmi çeviri (giriş, alt menü, kart başlıkları, butonlar, hatalar), boş durum/hata kontrolleri, README (ekran görüntüleri + APK kurulumu), APK üretimi, Pixel 8 / API 34 final testi.
+**25 Aralık 2026:** marka (simge, açılış logosu, 1.0.0) ✔ · TR/EN kısmi çeviri + dil anahtarı ✔ (emülatörde: ilk açılış TR, EN'e geçişte giriş/menü/hata mesajları İngilizce, "Version 1.0.0").
+**Sıradaki:** boş durum ekranları, sayan yüzdeler + kart animasyonları, yüklemede titreşim + onay; (vakit kalırsa) koyu harita; koyu tema kontrolü (Kayıtlarım, Harita, Yönetim, tarih seçici), README, APK.
 Kapsam dışı (kullanıcı kararı): Google ile giriş, admin demo araçları / fon istatistikleri.
 Rapor oranı düzeltildi: demo kanıtlar 365 güne yayıldı ve oran otelin katılım tarihinden itibaren hesaplanıyor (Belek 365 gün: %93,7 · 342/365).
 Karar destek tarafında ileride: ihlal bildirimlerini haritada göstermek. (SLA yerel bildirimi ✔ · bildirim fotoğrafı ✔)

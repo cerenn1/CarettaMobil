@@ -35,11 +35,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /** Web'deki "Ana Panel": Hesabım / Puan ve Rozet / Uyum Durumu (yalnız otel çalışanı) / Yuva Kayıtları kartları. */
 class PanelFragment : Fragment() {
     private var _b: FragmentPanelBinding? = null
+    /** İlk veri gösteriminde kartlar sırayla belirir ve sayılar sayarak dolar; her görünüm oluşturulduğunda sıfırlanır. */
+    private var ilkGosterim = true
     private val b get() = _b!!
     private val vm: PanelViewModel by viewModels { PanelViewModel.Factory(repo, oturum.kullaniciId) }
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = FragmentPanelBinding.inflate(i, c, false)
+        ilkGosterim = true
         return b.root
     }
 
@@ -133,7 +136,8 @@ class PanelFragment : Fragment() {
         riskKarti(o)
 
         // Puan ve rozet
-        b.tvPuan.text = "${o.toplamPuan} puan"
+        if (ilkGosterim) com.caretta.guard.ui.ortak.Animasyon.say(b.tvPuan, o.toplamPuan.toDouble()) { "${it.toInt()} puan" }
+        else b.tvPuan.text = "${o.toplamPuan} puan"
         if (o.rozet != null) {
             b.tvRozet.visibility = View.VISIBLE; b.tvRozetYok.visibility = View.GONE
             b.tvRozet.text = when (o.rozet) { Rozet.BRONZ -> "🥉 Bronz Rozet"; Rozet.GUMUS -> "🥈 Gümüş Rozet"; Rozet.ALTIN -> "🥇 Altın Rozet" }
@@ -148,7 +152,8 @@ class PanelFragment : Fragment() {
         val uyum = o.uyumOrani
         b.kartUyum.visibility = if (uyum != null && o.user.rol == Rol.OTEL_CALISANI) View.VISIBLE else View.GONE
         if (uyum != null) {
-            b.tvUyumOran.text = "%" + "%.1f".format(uyum)
+            if (ilkGosterim) com.caretta.guard.ui.ortak.Animasyon.say(b.tvUyumOran, uyum) { "%" + "%.1f".format(it) }
+            else b.tvUyumOran.text = "%" + "%.1f".format(uyum)
             b.tvUyumOran.setTextColor(uyumRengi(uyum))
             b.pbUyum.setProgressCompat(uyum.toInt(), true)
             b.pbUyum.setIndicatorColor(uyumRengi(uyum))
@@ -165,10 +170,23 @@ class PanelFragment : Fragment() {
         DagilimCubugu.ciz(b.cubukBenim, b.lejantBenim, DagilimCubugu.yuvaDilimleri(requireContext(), o.durumDagilimi), "Henüz kaydın yok — grafik ilk kayıtla oluşur.")
         b.grupCevre.visibility = if (o.cevreDagilimi != null) View.VISIBLE else View.GONE
         o.cevreDagilimi?.let { DagilimCubugu.ciz(b.cubukCevre, b.lejantCevre, DagilimCubugu.yuvaDilimleri(requireContext(), it), "Otelin 7 km çevresinde henüz kayıt yok.") }
-        b.tvYuvaSayi.text = o.yuvaKayitToplam.toString()
+        if (ilkGosterim) com.caretta.guard.ui.ortak.Animasyon.say(b.tvYuvaSayi, o.yuvaKayitToplam.toDouble(), 600) { it.toInt().toString() }
+        else b.tvYuvaSayi.text = o.yuvaKayitToplam.toString()
         val son = o.sonYuvaKaydi
         b.tvYuvaDetay.text = if (son != null) "Son kayıt: ${Tarih.goster(son.tarih)} · ${son.durum.etiket}"
         else "Sahada gözlemlediğin yuvaları kaydederek başla."
+        if (ilkGosterim) kartlariSiraylaGetir()
+        ilkGosterim = false
+    }
+
+    /** İlk açılışta panel kartları yukarıdan aşağı, 70 ms arayla belirir (sonraki yenilemelerde tekrarlanmaz). */
+    private fun kartlariSiraylaGetir() {
+        val kap = (b.root as ViewGroup).getChildAt(0) as? ViewGroup ?: return
+        var sira = 0
+        for (i in 0 until kap.childCount) {
+            val v = kap.getChildAt(i)
+            if (v.visibility == View.VISIBLE && v is ViewGroup) com.caretta.guard.ui.ortak.Animasyon.belir(v, 70L * sira++)
+        }
     }
 
     /** Risk uyarı kartı: maddeler önem sırasıyla; buton kullanıcıyı sorunu çözeceği sekmeye götürür. */

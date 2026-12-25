@@ -219,6 +219,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan, fotoYol)
             val kok = requireActivity().findViewById<View>(android.R.id.content)
+            if (yeni) com.caretta.guard.ui.ortak.Onay.goster(requireActivity())
             dismiss()
             Snackbar.make(kok, if (yeni) (if (haritadan) getString(R.string.kayit_eklendi_bonus) else getString(R.string.kayit_eklendi)) else getString(R.string.kayit_guncellendi), Snackbar.LENGTH_SHORT).show()
         }

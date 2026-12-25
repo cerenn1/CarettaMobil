@@ -137,6 +137,7 @@ class IhlalFragment : Fragment() {
             b.etNot.setText(""); b.tvMesaj.text = ""
             fotoYol = null; fotoGoster()
             onizle()
+            com.caretta.guard.ui.ortak.Onay.goster(requireActivity())
             Snackbar.make(b.root, "Bildirildi · risk ${sonuc.riskSkoru} (${sonuc.oncelik.etiket})", Snackbar.LENGTH_LONG).show()
         }
     }

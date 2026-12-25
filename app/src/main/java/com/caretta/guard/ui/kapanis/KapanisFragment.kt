@@ -87,6 +87,7 @@ class KapanisFragment : Fragment() {
                 val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri) }
                 if (repo.kapanisKanitiYukle(oturum.kullaniciId, otel, dosya.absolutePath)) {
                     secilenUri = null
+                    com.caretta.guard.ui.ortak.Onay.goster(requireActivity())
                     Snackbar.make(b.root, getString(R.string.kanit_yuklendi), Snackbar.LENGTH_LONG).show()
                     yenile()
                 } else {
@@ -112,7 +113,7 @@ class KapanisFragment : Fragment() {
             b.tvOtel.text = o.otel?.ad.orEmpty()
             b.gauge.setProgressCompat(uyum.toInt(), true)
             b.gauge.setIndicatorColor(renk)
-            b.tvGauge.text = "%" + uyum.toInt()
+            com.caretta.guard.ui.ortak.Animasyon.say(b.tvGauge, uyum.toInt().toDouble()) { "%" + it.toInt() }
             b.tvDetay.text = "${Tarih.goster(Tarih.gunOnce(29))} – ${Tarih.goster(Tarih.bugun())} · ${o.takipGunSayisi} takip gününde ${o.kanitGunSayisi} gün kanıt" +
                 (o.otel?.katilimTarihi?.takeIf { it > Tarih.gunOnce(29) }?.let { "\n(Otel ${Tarih.goster(it)} tarihinde katıldı; önceki günler sayılmaz)" } ?: "")
             val yuklendi = o.bugunKanitVarMi == true

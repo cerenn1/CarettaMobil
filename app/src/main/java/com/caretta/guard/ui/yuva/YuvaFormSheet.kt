@@ -8,6 +8,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.caretta.guard.R
 import com.caretta.guard.data.model.Bolgeler
@@ -39,6 +40,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
     private val galeri = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) fotoSecildi(uri) }
     private val kamera = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok -> if (ok) cekimUri?.let { fotoSecildi(it) } }
     private var haritadan = false   // konum haritadan seçildiyse yeni kayıtta +5 bonus puan
+    private var koordinatYaziliyor = false   // koordinatı kod yazıyorsa true; elle düzenlemeyi ayırt etmek için
     private val konumIzni = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { sonuc ->
         if (sonuc.values.any { it }) mevcutKonumuAl() else izinReddedildi()
     }
@@ -50,19 +52,18 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         yuvaId = arguments?.getLong(ARG_ID, -1L)?.takeIf { it != -1L }
-        b.tvBaslik.text = if (yuvaId == null) "Yeni Yuva Kaydı" else "Kaydı Düzenle"
-        b.btnKaydet.text = if (yuvaId == null) "Kaydı Ekle" else "Değişiklikleri Kaydet"
+        b.tvBaslik.text = getString(if (yuvaId == null) R.string.form_yeni_baslik else R.string.form_duzenle_baslik)
+        b.btnKaydet.text = getString(if (yuvaId == null) R.string.btn_kaydi_ekle else R.string.btn_degisiklikleri_kaydet)
 
         // Hızlı konum: bölge seçince koordinatlar otomatik dolar (harita seçici ileride eklenecek).
-        val adlar = listOf("Bölge seç (hızlı konum)…") + Bolgeler.liste.map { it.ad }
+        val adlar = listOf(getString(R.string.bolge_sec_hizli)) + Bolgeler.liste.map { it.ad }
         b.spBolge.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, adlar)
         b.spBolge.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 if (pos == 0) return
                 haritaBilgi(false)
                 val bolge = Bolgeler.liste[pos - 1]
-                b.etLat.setText("%.4f".format(java.util.Locale.US, bolge.lat))
-                b.etLon.setText("%.4f".format(java.util.Locale.US, bolge.lon))
+                koordinatYaz(bolge.lat, bolge.lon, 4)
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
@@ -80,8 +81,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         }
         b.btnFotoKaldir.setOnClickListener { fotoYol = null; fotoGoster() }
         parentFragmentManager.setFragmentResultListener(KonumSecDialog.SONUC, viewLifecycleOwner) { _, r ->
-            b.etLat.setText("%.5f".format(java.util.Locale.US, r.getDouble(KonumSecDialog.ARG_LAT)))
-            b.etLon.setText("%.5f".format(java.util.Locale.US, r.getDouble(KonumSecDialog.ARG_LON)))
+            koordinatYaz(r.getDouble(KonumSecDialog.ARG_LAT), r.getDouble(KonumSecDialog.ARG_LON))
             haritaBilgi(true)
         }
         b.btnMevcutKonum.setOnClickListener {
@@ -93,6 +93,10 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
             KonumSecDialog.ac(lat, lon).show(parentFragmentManager, "konumSec")
         }
         b.btnKaydet.setOnClickListener { kaydet() }
+        // Koordinat elle değiştirilirse artık "haritadan seçilmiş" sayılmaz (+5 bonus yalnızca haritadaki seçime)
+        val elleDuzenlendi = { if (!koordinatYaziliyor && haritadan) konumBilgi(null, false) }
+        b.etLat.doAfterTextChanged { elleDuzenlendi() }
+        b.etLon.doAfterTextChanged { elleDuzenlendi() }
 
         val id = yuvaId
         if (id == null) {
@@ -100,7 +104,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         } else {
             viewLifecycleOwner.lifecycleScope.launch {
                 val k = repo.yuvaGetir(id) ?: return@launch dismiss()
-                b.etLat.setText("%.5f".format(java.util.Locale.US, k.latitude)); b.etLon.setText("%.5f".format(java.util.Locale.US, k.longitude))
+                koordinatYaz(k.latitude, k.longitude)
                 b.etNot.setText(k.notlar.orEmpty())
                 tarih = k.tarih; tarihGoster(); durumSec(k.durum)
                 fotoYol = k.fotografYolu; fotoGoster()
@@ -110,11 +114,20 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
 
     private fun fotoSecildi(uri: android.net.Uri) {
         viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = requireContext().applicationContext
             try {
-                val dosya = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri, "yuva") }
+                val dosya = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(ctx, uri, "yuva") }
+                if (_b == null) return@launch
                 fotoYol = dosya.path; fotoGoster(); b.tvMesaj.text = ""
-            } catch (e: FotografHatasi) { hata(e.message ?: "Fotoğraf eklenemedi") }
-            java.io.File(requireContext().cacheDir, "foto").listFiles()?.forEach { it.delete() }
+            } catch (e: FotografHatasi) {
+                if (_b != null) hata(e.message ?: getString(R.string.foto_hata_eklenemedi))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {   // beklenmeyen hata: uygulama kapanmasın
+                android.util.Log.e("YuvaFormSheet", "Fotoğraf eklenemedi", e)
+                if (_b != null) hata(getString(R.string.foto_hata_eklenemedi))
+            }
+            java.io.File(ctx.cacheDir, "foto").listFiles()?.forEach { it.delete() }
         }
     }
 
@@ -125,7 +138,15 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         b.btnFotoKaldir.visibility = b.ivFoto.visibility
     }
 
-    private fun haritaBilgi(secildi: Boolean) = konumBilgi(if (secildi) "✔ Konum haritadan seçildi" else null, secildi)
+    /** Koordinat alanlarını koddan doldurur (elle düzenleme sayılmaz). */
+    private fun koordinatYaz(lat: Double, lon: Double, basamak: Int = 5) {
+        koordinatYaziliyor = true
+        b.etLat.setText("%.${basamak}f".format(java.util.Locale.US, lat))
+        b.etLon.setText("%.${basamak}f".format(java.util.Locale.US, lon))
+        koordinatYaziliyor = false
+    }
+
+    private fun haritaBilgi(secildi: Boolean) = konumBilgi(if (secildi) getString(R.string.konum_haritadan_secildi) else null, secildi)
 
     /** Koordinatların nereden geldiğini gösteren satır; +5 bonus yalnızca haritadan seçimde verilir. */
     private fun konumBilgi(metin: String?, haritadanMi: Boolean) {
@@ -144,9 +165,9 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
 
     private fun mevcutKonumuAl() {
         b.btnMevcutKonum.isEnabled = false
-        b.btnMevcutKonum.text = "Alınıyor…"
+        b.btnMevcutKonum.text = getString(R.string.konum_aliniyor_kisa)
         b.tvHaritaBilgi.visibility = View.VISIBLE
-        b.tvHaritaBilgi.text = "Konum alınıyor… (en fazla 15 sn)"
+        b.tvHaritaBilgi.text = getString(R.string.konum_aliniyor)
         b.tvHaritaBilgi.setTextColor(ContextCompat.getColor(requireContext(), R.color.metin_soluk))
         viewLifecycleOwner.lifecycleScope.launch {
             val sonuc = KonumAlici.mevcutKonum(requireContext())
@@ -155,10 +176,12 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
             bb.btnMevcutKonum.text = getString(R.string.konumum_gps)
             when (sonuc) {
                 is KonumAlici.Sonuc.Basarili -> {
-                    bb.etLat.setText("%.5f".format(java.util.Locale.US, sonuc.konum.latitude))
-                    bb.etLon.setText("%.5f".format(java.util.Locale.US, sonuc.konum.longitude))
+                    koordinatYaz(sonuc.konum.latitude, sonuc.konum.longitude)
                     bb.spBolge.setSelection(0)
                     konumBilgi(KonumKalitesi.ozet(sonuc.konum.accuracy), false)
+                    // Web'deki gibi GPS noktası haritada gösterilir: kullanıcı gerçekten orada olup olmadığını görüp teyit eder
+                    if (isAdded && !parentFragmentManager.isStateSaved)
+                        KonumSecDialog.gpsKontrol(sonuc.konum.latitude, sonuc.konum.longitude, sonuc.konum.accuracy).show(parentFragmentManager, "konumSec")
                 }
                 KonumAlici.Sonuc.KonumKapali -> konumHata(getString(R.string.hata_konum_kapali))
                 KonumAlici.Sonuc.ZamanAsimi -> konumHata(getString(R.string.hata_konum_zaman))
@@ -172,7 +195,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
         // "Bir daha sorma" seçildiyse sistem artık soru penceresi açmaz → uygulama ayarlarına kısayol sun
         if (!shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
             Snackbar.make(b.root, getString(R.string.hata_konum_ayar), Snackbar.LENGTH_LONG)
-                .setAction("Ayarlar") {
+                .setAction(getString(R.string.btn_ayarlar)) {
                     startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         android.net.Uri.fromParts("package", requireContext().packageName, null)))
                 }.show()
@@ -193,7 +216,7 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
 
     private fun tarihSec() {
         val picker = MaterialDatePicker.Builder.datePicker()
-            .setTitleText("Gözlem tarihi")
+            .setTitleText(getString(R.string.gozlem_tarihi))
             .setSelection(Tarih.tarihToUtcMilis(tarih))
             .setCalendarConstraints(CalendarConstraints.Builder().setValidator(DateValidatorPointBackward.now()).build())
             .build()

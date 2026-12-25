@@ -29,4 +29,21 @@ class KonumKalitesiTest {
         assertTrue(KonumKalitesi.ozet(300f).contains("tekrar dene"))
         assertFalse(KonumKalitesi.ozet(8f).contains("tekrar dene"))
     }
+
+    @Test fun hedefDoguluk() {
+        assertTrue(KonumKalitesi.yeterliMi(12f))
+        assertTrue(KonumKalitesi.yeterliMi(20f))
+        assertFalse(KonumKalitesi.yeterliMi(150f))   // ağ (baz istasyonu) konumu: beklemeye devam
+    }
+
+    @Test fun dahaIyiOlcum() {
+        assertTrue(KonumKalitesi.dahaIyiMi(30f, null))
+        assertTrue(KonumKalitesi.dahaIyiMi(8f, 120f))
+        assertFalse(KonumKalitesi.dahaIyiMi(300f, 25f))
+    }
+
+    @Test fun mesafeMetni() {
+        assertEquals("340 m", KonumKalitesi.mesafeMetni(340.4))
+        assertEquals("1,3 km", KonumKalitesi.mesafeMetni(1250.0))
+    }
 }

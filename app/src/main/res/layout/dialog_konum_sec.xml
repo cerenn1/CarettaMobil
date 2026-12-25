@@ -3,19 +3,19 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/yuzey" android:orientation="vertical" android:padding="16dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-        <TextView style="@style/Yazi.H2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Haritadan Konum Seç" />
+        <TextView style="@style/Yazi.H2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/konum_sec_baslik" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btnKonumum" style="@style/Btn.OutlineDark"
-            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎯 Konumum" android:textSize="13sp" />
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/btn_konumum" android:textSize="13sp" />
     </LinearLayout>
     <TextView android:id="@+id/tvKonumOzet" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:text="Yuvanın konumuna dokun; işaretçiyi yeniden dokunarak taşıyabilirsin." />
+        android:layout_marginTop="4dp" android:text="@string/konum_sec_ipucu" />
     <org.osmdroid.views.MapView android:id="@+id/mapSec" android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:layout_marginVertical="10dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <com.google.android.material.button.MaterialButton android:id="@+id/btnVazgec" style="@style/Btn.OutlineDark"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="Vazgeç" />
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="@string/btn_vazgec" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btnKonumuKullan" style="@style/Btn.Primary"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp"
-            android:enabled="false" android:text="Konumu Kullan" />
+            android:enabled="false" android:text="@string/btn_konumu_kullan" />
     </LinearLayout>
 </LinearLayout>

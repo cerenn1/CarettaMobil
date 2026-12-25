@@ -18,7 +18,10 @@ import kotlin.coroutines.resume
 
 /**
  * Cihazın mevcut konumunu Android'in kendi LocationManager'ı ile alır (Google Play Services / ek kütüphane gerekmez).
- * Önce yeterince taze bir "son bilinen konum" varsa onu kullanır; yoksa GPS (kapalıysa ağ) sağlayıcısından tek ölçüm bekler.
+ *
+ * Doğruluk önceliklidir: ağ (baz istasyonu/Wi-Fi) konumu çoğu zaman ilk gelir ama yüzlerce metre sapabilir.
+ * Bu yüzden ilk gelen ölçüm değil, [KonumKalitesi.HEDEF_DOGRULUK_M] kadar doğru bir ölçüm beklenir; süre dolarsa
+ * o ana kadarki EN DOĞRU ölçüm döner (doğruluğu arayüzde ±m olarak gösterilir, kullanıcı haritada kontrol eder).
  */
 object KonumAlici {
     sealed class Sonuc {
@@ -32,6 +35,11 @@ object KonumAlici {
 
     fun izinVarMi(c: Context) = IZINLER.any { ContextCompat.checkSelfPermission(c, it) == PackageManager.PERMISSION_GRANTED }
 
+    /** Android 12+ "Yaklaşık konum" seçildiyse yalnızca kaba izin vardır: konum yüzlerce metre sapabilir. */
+    fun yalnizcaYaklasikMi(c: Context) =
+        ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
     @SuppressLint("MissingPermission")   // izin izinVarMi() ile kontrol ediliyor
     suspend fun mevcutKonum(c: Context, zamanAsimiMs: Long = 15_000): Sonuc {
         if (!izinVarMi(c)) return Sonuc.IzinYok
@@ -41,20 +49,24 @@ object KonumAlici {
             .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
         if (saglayicilar.isEmpty()) return Sonuc.KonumKapali
 
-        // 1) Taze son bilinen konum (en doğru olanı)
+        // 1) Taze VE yeterince doğru son bilinen konum varsa beklemeden kullan
         val simdi = SystemClock.elapsedRealtimeNanos()
-        saglayicilar.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+        val tazeler = saglayicilar.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .filter { KonumKalitesi.tazeMi((simdi - it.elapsedRealtimeNanos) / 1_000_000) }
-            .minByOrNull { it.accuracy }
-            ?.let { return Sonuc.Basarili(it) }
+        val enIyiTaze = tazeler.minByOrNull { it.accuracy }
+        if (enIyiTaze != null && KonumKalitesi.yeterliMi(enIyiTaze.accuracy)) return Sonuc.Basarili(enIyiTaze)
 
-        // 2) Yeni ölçüm: ilk gelen konumu al, dinlemeyi bırak
-        val konum = withTimeoutOrNull(zamanAsimiMs) {
-            suspendCancellableCoroutine { devam ->
+        // 2) Yeni ölçüm: hedef doğruluğa ulaşan ilk ölçümde dur; süre dolarsa en doğru ölçümü kullan
+        var enIyi: Location? = enIyiTaze
+        withTimeoutOrNull(zamanAsimiMs) {
+            suspendCancellableCoroutine<Unit> { devam ->
                 val dinleyici = object : LocationListener {
                     override fun onLocationChanged(l: Location) {
-                        lm.removeUpdates(this)
-                        if (devam.isActive) devam.resume(l)
+                        if (KonumKalitesi.dahaIyiMi(l.accuracy, enIyi?.accuracy)) enIyi = l
+                        if (KonumKalitesi.yeterliMi(l.accuracy)) {
+                            lm.removeUpdates(this)
+                            if (devam.isActive) devam.resume(Unit)
+                        }
                     }
                     @Deprecated("Eski API seviyeleri için gerekli")
                     override fun onStatusChanged(p: String?, s: Int, e: android.os.Bundle?) {}
@@ -65,6 +77,6 @@ object KonumAlici {
                 devam.invokeOnCancellation { lm.removeUpdates(dinleyici) }
             }
         }
-        return if (konum != null) Sonuc.Basarili(konum) else Sonuc.ZamanAsimi
+        return enIyi?.let { Sonuc.Basarili(it) } ?: Sonuc.ZamanAsimi
     }
 }

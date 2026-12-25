@@ -53,7 +53,7 @@ object PdfUretici {
     }
 
     /** Sayfa yönetimi: içerik sayfa sonuna gelince yeni sayfa açar ve alt bilgiyi basar. */
-    private class Sayfalayici(val doc: PdfDocument, val altBilgi: String) {
+    private class Sayfalayici(val doc: PdfDocument, val altBilgi: String, val toplamSayfa: Int? = null) {
         var no = 0
         lateinit var sayfa: PdfDocument.Page
         val c: Canvas get() = sayfa.canvas
@@ -70,16 +70,46 @@ object PdfUretici {
             val p = yazi(8f, SOLUK)
             c.drawLine(K, Y - 42f, G - K, Y - 42f, cizgi(KUM_CIZGI))
             c.drawText(altBilgi, K, Y - 28f, p)
-            val s = "Sayfa $no"
+            val s = if (toplamSayfa != null) "Sayfa $no / $toplamSayfa" else "Sayfa $no"
             c.drawText(s, G - K - p.measureText(s), Y - 28f, p)
             doc.finishPage(sayfa)
         }
     }
 
     // ------------------------------------------------------------------ Uyum raporu
+    /** Web raporundaki (UyumRaporuPdfOlusturucu) dürüstlük notu — kelimesi kelimesine aynı tutulur. */
+    const val DURUSTLUK_NOTU =
+        "Bu rapor, otel personeli tarafından yüklenen kanıt fotoğraflarının kayıt sıklığına dayanır. " +
+            "Fotoğrafların içeriği bağımsız olarak doğrulanmamıştır. Bu belge resmi bir sertifika veya " +
+            "denetim raporu değildir; sertifikasyon başvurularında destekleyici belge olarak kullanılmak " +
+            "üzere hazırlanmıştır."
+
+    /** Web ile aynı değerlendirme eşikleri: %90+ yüksek, %70–90 kabul edilebilir, %70 altı iyileştirme gerekli. */
+    fun degerlendirmeCumlesi(oran: Double) = when {
+        oran >= 90.0 -> "Değerlendirme: Yüksek uyum."
+        oran >= 70.0 -> "Değerlendirme: Kabul edilebilir uyum."
+        else -> "Değerlendirme: İyileştirme gerekli."
+    }
+
+    /**
+     * "Sayfa X / Y" yazabilmek için rapor iki kez çizilir: ilk geçişte yalnızca sayfa sayısı öğrenilir,
+     * ikinci geçişte toplamla birlikte gerçek dosya yazılır (rapor no ve üretim zamanı iki geçişte aynı kalır).
+     */
     fun uyumRaporu(context: Context, v: UyumRaporuVerisi): File {
+        val raporNo = java.util.UUID.randomUUID().toString()
+        val uretim = simdiMetni()
+        val taslak = uyumRaporuCiz(v, raporNo, uretim, null)
+        val toplam = taslak.pages.size
+        taslak.close()
+        val doc = uyumRaporuCiz(v, raporNo, uretim, toplam)
+        val f = dosya(context, "uyum_raporu_${v.bitis}.pdf")
+        try { f.outputStream().use { doc.writeTo(it) } } finally { doc.close() }
+        return f
+    }
+
+    private fun uyumRaporuCiz(v: UyumRaporuVerisi, raporNo: String, uretim: String, toplamSayfa: Int?): PdfDocument {
         val doc = PdfDocument()
-        val s = Sayfalayici(doc, "CarettaGuard · ${v.otel.ad} uyum raporu · Oluşturma: ${simdiMetni()}")
+        val s = Sayfalayici(doc, "CarettaGuard · ${v.otel.ad} uyum raporu · Rapor No: ${raporNo.take(8)}", toplamSayfa)
         s.yeni()
         val c = { s.c }
 
@@ -88,9 +118,21 @@ object PdfUretici {
         c().drawText("CarettaGuard", K, 40f, yazi(12f, TURKUAZ, true))
         c().drawText("Kapanış Kanıtı Uyum Raporu", K, 70f, yazi(22f, Color.WHITE, true))
         s.y = 124f
-        c().drawText(v.otel.ad, K, s.y, yazi(15f, LACIVERT, true)); s.y += 18f
-        c().drawText("Dönem: ${Tarih.goster(v.baslangic)} – ${Tarih.goster(v.bitis)} (${v.gunler.size} gün)   ·   Hazırlayan: ${v.hazirlayan.email}", K, s.y, yazi(10f, SOLUK))
-        s.y += 26f
+        // Künye (web raporundaki gibi etiket | değer satırları)
+        val kunye = listOf(
+            "Otel" to v.otel.ad,
+            "Konum (Enlem, Boylam)" to String.format(Locale.US, "%.4f, %.4f", v.otel.latitude, v.otel.longitude),
+            "Rapor Dönemi" to "${Tarih.goster(v.baslangic)} – ${Tarih.goster(v.bitis)} (${v.gunler.size} gün)",
+            "Hazırlayan" to v.hazirlayan.email,
+            "Rapor Üretim Tarihi" to "$uretim (${java.util.TimeZone.getDefault().id})",
+            "Rapor No" to raporNo
+        )
+        kunye.forEach { (etiket, deger) ->
+            c().drawText(etiket, K, s.y, yazi(9.5f, LACIVERT, true))
+            c().drawText(deger, K + 150f, s.y, yazi(9.5f))
+            s.y += 5f; c().drawLine(K, s.y, G - K, s.y, cizgi(KUM_CIZGI, 0.6f)); s.y += 12f
+        }
+        s.y += 10f
 
         // Özet kutuları
         val kutuG = (G - 2 * K - 2 * 12f) / 3f
@@ -106,12 +148,15 @@ object PdfUretici {
             c().drawText(baslik, x + 12f, s.y + 20f, yazi(8.5f, DENIZ, true))
             c().drawText(deger, x + 12f, s.y + 50f, yazi(20f, if (i == 0) oranRengi(v.oran) else LACIVERT, true))
         }
-        s.y += 82f
-        c().drawText("Hesaplama: kanıt yüklenen gün / takip edilen gün × 100. Takip, otelin platforma katıldığı günden (${Tarih.goster(v.otel.katilimTarihi)}) itibaren sayılır.",
-            K, s.y, yazi(8.5f, SOLUK))
-        s.y += 13f
-        c().drawText("Sezon kuralı: 1 Mayıs–30 Eylül, 20:00–08:00 sahil giriş yasağı.", K, s.y, yazi(8.5f, SOLUK))
-        s.y += 26f
+        s.y += 84f
+        // Değerlendirme cümlesi (oran rengiyle) + eşik açıklaması — web raporuyla aynı metin
+        c().drawText(degerlendirmeCumlesi(v.oran), K, s.y, yazi(11f, oranRengi(v.oran), true)); s.y += 15f
+        paragraf(s, "Değerlendirme eşikleri: %90 ve üzeri \"Yüksek uyum\", %70-90 arası \"Kabul edilebilir uyum\", " +
+            "%70 altı \"İyileştirme gerekli\" olarak sınıflandırılır.", yazi(8.5f, SOLUK))
+        paragraf(s, "Hesaplama: kanıt yüklenen gün / takip edilen gün × 100. Takip, otelin platforma katıldığı günden " +
+            "(${Tarih.goster(v.otel.katilimTarihi)}) itibaren sayılır.", yazi(8.5f, SOLUK))
+        paragraf(s, "Sezon kuralı: 1 Mayıs–30 Eylül, 20:00–08:00 sahil giriş yasağı.", yazi(8.5f, SOLUK))
+        s.y += 14f
 
         // Takvim (ay ay)
         baslik(s, "Günlük Kanıt Takvimi")
@@ -161,15 +206,12 @@ object PdfUretici {
         baslik(s, "Yasal Bağlam")
         paragraf(s, RaporDonemi.YASAL_BAGLAM, yazi(9.5f))
 
-        // Kapanış notu
-        s.y += 14f; s.yerAc(40f)
-        c().drawText("Bu rapor Travelife / Green Key gibi eko-sertifika başvurularında kapanış kuralına uyumun kanıtı olarak kullanılabilir.", K, s.y, yazi(8.5f, SOLUK))
+        // Dürüstlük notu (web ile birebir): rapor resmi sertifika değildir
+        s.y += 14f; s.yerAc(50f)
+        paragraf(s, DURUSTLUK_NOTU, yazi(8.5f, SOLUK))
 
         s.bitir()
-        val f = dosya(context, "uyum_raporu_${v.bitis}.pdf")
-        f.outputStream().use { doc.writeTo(it) }
-        doc.close()
-        return f
+        return doc
     }
 
     /** Metni sayfa genişliğine göre kelime kelime satırlara böler; satırlar sayfa sonuna gelirse yeni sayfaya geçer. */
@@ -184,7 +226,8 @@ object PdfUretici {
         if (satir.isNotEmpty()) yaz()
     }
 
-    private fun oranRengi(oran: Double) = when { oran >= 80 -> BASARI; oran >= 50 -> Color.parseColor("#D9933A"); else -> MERCAN }
+    /** Uygulamadaki gösterge ve web raporuyla aynı eşikler: %90+ yeşil, %70–90 turuncu, %70 altı mercan. */
+    private fun oranRengi(oran: Double) = when { oran >= 90 -> BASARI; oran >= 70 -> Color.parseColor("#D9933A"); else -> MERCAN }
 
     private fun baslik(s: Sayfalayici, metin: String) {
         s.yerAc(30f)

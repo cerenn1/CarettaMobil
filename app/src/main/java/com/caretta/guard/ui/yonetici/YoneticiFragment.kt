@@ -111,7 +111,13 @@ class YoneticiFragment : Fragment() {
         bb.pbKoltuk.max = otel.koltukSayisi.coerceAtLeast(1)
         bb.pbKoltuk.setProgressCompat(ozet.kullanilanKoltuk, true)
         bb.pbKoltuk.setIndicatorColor(renk(if (ozet.kullanilanKoltuk >= otel.koltukSayisi) R.color.uyari else R.color.turkuaz_koyu))
-        bb.tvDavet.text = getString(R.string.yonetici_davet, otel.davetKodu)
+        bb.tvDavet.text = getString(R.string.yonetici_davet, otel.davetKodu) + getString(R.string.davet_kopyala_ipucu)
+        // Eski Java sürümündeki "Kopyala" butonunun karşılığı: koda dokununca panoya kopyalanır (çalışana iletmek için)
+        bb.tvDavet.setOnClickListener {
+            val pano = requireContext().getSystemService(android.content.ClipboardManager::class.java)
+            pano?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.otel_davet_kodu), otel.davetKodu))
+            Snackbar.make(bb.root, getString(R.string.davet_kopyalandi, otel.davetKodu), Snackbar.LENGTH_SHORT).show()
+        }
         bb.btnUyumRaporu.setOnClickListener { uyumRaporuAkisi(otel.id) }
 
         // Satın alma geçmişi

@@ -292,4 +292,6 @@
     <string name="foto_kanit_yok">📷 Bu bildirimde kanıt fotoğrafı yok.</string>
     <string name="btn_fotografi_gor">📷 Fotoğrafı gör</string>
     <string name="risk_detay_foto_yok">\n\n📷 Bu kayıtta fotoğraf yok.</string>
+    <string name="davet_kopyala_ipucu">"  ·  📋 Kopyala"</string>
+    <string name="davet_kopyalandi">Davet kodu kopyalandı: %1$s</string>
 </resources>

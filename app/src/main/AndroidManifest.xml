@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- OSMDroid: harita karolarını (tile) internetten indirmek için -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -27,13 +28,17 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.CarettaGuard">
 
-        <activity android:name=".ui.auth.LoginActivity" android:exported="true">
+        <!-- Dikey yön kilidi: formlar döndürmede sıfırlanmasın, saha kullanımında ekran kendiliğinden yan dönmesin
+             (Android 16+ büyük ekranlarda/tabletlerde sistem bu kilidi yok sayar; telefonlarda geçerlidir). -->
+        <activity android:name=".ui.auth.LoginActivity" android:exported="true"
+            android:screenOrientation="portrait" tools:ignore="LockedOrientationActivity,DiscouragedApi">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.main.MainActivity" android:exported="false" />
+        <activity android:name=".ui.main.MainActivity" android:exported="false"
+            android:screenOrientation="portrait" tools:ignore="LockedOrientationActivity,DiscouragedApi" />
 
         <!-- Android 12 ve altında seçilen uygulama dilini AppCompat'in saklaması için (Android 13+ sistem saklar). -->
         <service android:name="androidx.appcompat.app.AppLocalesMetadataHolderService" android:enabled="false" android:exported="false">

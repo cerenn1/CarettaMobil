@@ -36,9 +36,12 @@ object Bildirimler {
             NotificationChannel(KANAL_SLA, "İhlal müdahale süresi", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Kritik/Yüksek öncelikli ihlalin müdahale süresi dolmak üzereyken (yönetici)" },
             NotificationChannel(KANAL_HATIRLATMA, "Kanıt ve sezon hatırlatmaları", NotificationManager.IMPORTANCE_DEFAULT)
-                .apply { description = "19:30'da kapanış kanıtı eksikse ve yuvalama sezonu yaklaşırken" }
+                .apply { description = "20:00'de kapanış kanıtı eksikse ve yuvalama sezonu yaklaşırken" }
         ))
     }
+
+    /** Kanıt yüklenince bekleyen "kanıt eksik" bildirimi bildirim çubuğundan kaldırılır. */
+    fun kanitBildiriminiKaldir(c: Context) = NotificationManagerCompat.from(c).cancel(ID_KANIT)
 
     fun izinVarMi(c: Context): Boolean =
         (Build.VERSION.SDK_INT < 33 ||

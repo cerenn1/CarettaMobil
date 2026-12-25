@@ -48,8 +48,11 @@ class HatirlatmaAlicisi : BroadcastReceiver() {
         val yonetici = user.rol == Rol.OTEL_YONETICISI
         val bugun = Tarih.bugun()
 
-        if (app.repository.bugunKaniti(otelId) == null) {
+        val kanitVar = app.repository.bugunKaniti(otelId) != null
+        // Günde en fazla bir kez: alarm aynı gün yeniden tetiklense (cihaz yeniden başlatma vb.) tekrar gönderilmez
+        if (HatirlatmaPlani.kanitBildirimiGonderilsinMi(HatirlatmaZamanlayici.sonKanitBildirimGunu(c), bugun, kanitVar)) {
             val (baslik, metin) = HatirlatmaPlani.kanitHatirlatmasi(Tarih.sezondaMi(bugun), yonetici)
+            HatirlatmaZamanlayici.kanitBildirimiGonderildi(c, bugun)
             Bildirimler.goster(c, Bildirimler.ID_KANIT, Bildirimler.KANAL_HATIRLATMA, baslik, metin,
                 if (yonetici) R.id.yoneticiFragment else R.id.kapanisFragment, R.drawable.ic_otel)
         }

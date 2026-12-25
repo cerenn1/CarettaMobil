@@ -95,9 +95,12 @@ class KapanisFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 // Doğrulama + EXIF temizliği + yeniden adlandırma ağır iş: arka planda.
-                val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(requireContext(), uri) }
+                val ctx = requireContext().applicationContext
+                val dosya = withContext(Dispatchers.IO) { FotografYardimcisi.guvenliKaydet(ctx, uri) }
                 if (repo.kapanisKanitiYukle(oturum.kullaniciId, otel, dosya.absolutePath)) {
                     secilenUri = null
+                    // Bugünün kanıtı geldi: çubukta bekleyen "kanıt eksik" bildirimi kalkar; 20:00 alarmı da kanıtı görüp sessiz kalır
+                    com.caretta.guard.bildirim.Bildirimler.kanitBildiriminiKaldir(requireContext().applicationContext)
                     com.caretta.guard.ui.ortak.Onay.goster(requireActivity())
                     Snackbar.make(b.root, getString(R.string.kanit_yuklendi), Snackbar.LENGTH_LONG).show()
                     yenile()

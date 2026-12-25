@@ -29,10 +29,11 @@ class HatirlatmaPlaniTest {
         clear(); set(2026, Calendar.DECEMBER, gun, sa, dk)
     }.timeInMillis
 
-    @Test fun sonrakiKontrolBugunVeyaYarin1930() {
-        assertEquals(an(20, 19, 30), HatirlatmaPlani.sonrakiKanitKontrolu(an(20, 10, 0), ist))
-        assertEquals(an(21, 19, 30), HatirlatmaPlani.sonrakiKanitKontrolu(an(20, 19, 30), ist))   // tam 19:30 → yarın
-        assertEquals(an(21, 19, 30), HatirlatmaPlani.sonrakiKanitKontrolu(an(20, 23, 0), ist))
+    @Test fun sonrakiKontrolBugunVeyaYarin2000() {
+        assertEquals(an(20, 20, 0), HatirlatmaPlani.sonrakiKanitKontrolu(an(20, 10, 0), ist))
+        assertEquals(an(20, 20, 0), HatirlatmaPlani.sonrakiKanitKontrolu(an(20, 19, 59), ist))
+        assertEquals(an(21, 20, 0), HatirlatmaPlani.sonrakiKanitKontrolu(an(20, 20, 0), ist))   // tam 20:00 → yarın
+        assertEquals(an(21, 20, 0), HatirlatmaPlani.sonrakiKanitKontrolu(an(20, 23, 0), ist))
     }
 
     @Test fun sezonDuyurulari() {
@@ -44,5 +45,12 @@ class HatirlatmaPlaniTest {
     @Test fun hatirlatmaMetniSezonaGore() {
         assertTrue(HatirlatmaPlani.kanitHatirlatmasi(sezonda = true, yoneticiMi = false).second.contains("20:00"))
         assertTrue(HatirlatmaPlani.kanitHatirlatmasi(sezonda = false, yoneticiMi = true).first.contains("Otelinden"))
+    }
+
+    @Test fun kanitBildirimiGundeBirKez() {
+        assertEquals(true, HatirlatmaPlani.kanitBildirimiGonderilsinMi(null, "2026-12-25", false))
+        assertEquals(true, HatirlatmaPlani.kanitBildirimiGonderilsinMi("2026-12-24", "2026-12-25", false))
+        assertEquals(false, HatirlatmaPlani.kanitBildirimiGonderilsinMi("2026-12-25", "2026-12-25", false))   // bugün zaten gitti
+        assertEquals(false, HatirlatmaPlani.kanitBildirimiGonderilsinMi(null, "2026-12-25", true))           // kanıt yüklendi
     }
 }

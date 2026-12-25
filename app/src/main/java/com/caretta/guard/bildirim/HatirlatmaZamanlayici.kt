@@ -11,7 +11,7 @@ import com.caretta.guard.domain.HatirlatmaPlani
 /**
  * Bildirimleri AlarmManager ile ileri bir zamana kurar. Kesin (exact) alarm Android 13+'ta kullanıcının ayrıca izin
  * vermesini gerektirdiği için "pencereli" alarm kullanılır: sistem alarmı verilen birkaç dakikalık aralıkta tetikler.
- * (Sıradan "inexact" alarm 1 saate kadar gecikebilir; 19:30 hatırlatması 20:00 yasağından sonraya, 4 saatlik
+ * (Sıradan "inexact" alarm 1 saate kadar gecikebilir; 20:00 hatırlatması gece yarısına yakın, 4 saatlik
  * Kritik SLA uyarısı süre dolduktan sonraya kayabilirdi — pencere bunu önler.)
  * Hangi alarmın kurulacağı oturumdaki kullanıcının rolüne bağlıdır; alıcı tetiklendiğinde durumu yeniden kontrol eder.
  */
@@ -20,10 +20,11 @@ object HatirlatmaZamanlayici {
     const val EYLEM_SLA = "com.caretta.guard.SLA_UYARISI"
     const val EKSTRA_IHLAL = "ihlal_id"
     private const val ISTEK_KANIT = 1
-    private const val KANIT_PENCERESI_MS = 20 * 60_000L   // 19:30–19:50 arası, yani yasaktan önce
+    private const val KANIT_PENCERESI_MS = 10 * 60_000L   // 20:00–20:10 arası
     private const val SLA_PENCERESI_MS = 10 * 60_000L
     private const val TERCIH = "bildirimler"
     private const val ANAHTAR_SLA = "uyarilan_ihlaller"
+    private const val ANAHTAR_KANIT_GUNU = "kanit_bildirim_gunu"
 
     private fun niyet(c: Context, eylem: String, istekKodu: Int, ihlalId: Long? = null) = PendingIntent.getBroadcast(
         c, istekKodu,
@@ -67,5 +68,13 @@ object HatirlatmaZamanlayici {
         val p = c.getSharedPreferences(TERCIH, Context.MODE_PRIVATE)
         val yeni = p.getStringSet(ANAHTAR_SLA, emptySet())!!.toMutableSet().apply { add(ihlalId.toString()) }
         p.edit().putStringSet(ANAHTAR_SLA, yeni).apply()
+    }
+
+    // Kanıt hatırlatmasının en son gönderildiği gün (yyyy-MM-dd): aynı gün ikinci bildirim gitmesin.
+    fun sonKanitBildirimGunu(c: Context): String? =
+        c.getSharedPreferences(TERCIH, Context.MODE_PRIVATE).getString(ANAHTAR_KANIT_GUNU, null)
+
+    fun kanitBildirimiGonderildi(c: Context, gun: String) {
+        c.getSharedPreferences(TERCIH, Context.MODE_PRIVATE).edit().putString(ANAHTAR_KANIT_GUNU, gun).apply()
     }
 }

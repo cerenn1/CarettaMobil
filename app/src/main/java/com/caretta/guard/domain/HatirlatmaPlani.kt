@@ -7,12 +7,12 @@ import java.util.TimeZone
 /**
  * Yerel bildirimlerin NE ZAMAN gönderileceğine karar veren saf kurallar (Android'e bağımlı değil → birim testi var).
  *  - SLA uyarısı: Kritik/Yüksek bir ihlal bekliyorsa, müdahale süresinin %75'i dolduğunda yöneticiye haber ver.
- *  - Kanıt hatırlatması: her gün 19:30'da (sahil yasağı 20:00'de başlamadan yarım saat önce) bugünün kanıtı yoksa hatırlat.
+ *  - Kanıt hatırlatması: her gün 20:00'de (sahil giriş yasağının başladığı an) bugünün kanıtı yoksa hatırlat; günde en fazla bir kez.
  *  - Sezon duyurusu: 1 Mayıs'tan 7 gün önce ve 1 Mayıs'ta yuvalama sezonu hatırlatması.
  */
 object HatirlatmaPlani {
-    const val KANIT_SAATI = 19
-    const val KANIT_DAKIKASI = 30
+    const val KANIT_SAATI = 20
+    const val KANIT_DAKIKASI = 0
     const val SLA_UYARI_ORANI = 0.75
     private const val SAAT_MS = 3_600_000L
 
@@ -32,7 +32,7 @@ object HatirlatmaPlani {
         return maxOf(uyari, simdi)
     }
 
-    /** simdi'den SONRAKİ ilk 19:30 (bugün geçtiyse yarın). */
+    /** simdi'den SONRAKİ ilk 20:00 (bugün geçtiyse yarın). */
     fun sonrakiKanitKontrolu(simdi: Long, tz: TimeZone = TimeZone.getDefault()): Long {
         val c = Calendar.getInstance(tz).apply {
             timeInMillis = simdi
@@ -47,7 +47,7 @@ object HatirlatmaPlani {
         YAKLASIYOR("Yuvalama sezonu 7 gün sonra başlıyor",
             "1 Mayıs'tan itibaren 20:00–08:00 arası sahil giriş yasağı ve ışık kısıtlaması geçerli. Ekibini ve misafirlerini bilgilendir."),
         BASLADI("Yuvalama sezonu bugün başladı",
-            "30 Eylül'e kadar her akşam kapanış kanıtını yüklemeyi unutma; 19:30'da eksikse hatırlatacağız.")
+            "30 Eylül'e kadar her akşam kapanış kanıtını yüklemeyi unutma; 20:00'de eksikse hatırlatacağız.")
     }
 
     /** tarih: yyyy-MM-dd */
@@ -57,10 +57,14 @@ object HatirlatmaPlani {
         else -> null
     }
 
-    /** 19:30 hatırlatmasının metni: sezonda yasak vurgulanır, sezon dışında uyum oranı. */
+    /** 20:00 hatırlatmasının metni: sezonda yasak vurgulanır, sezon dışında uyum oranı. */
+    /** Aynı gün ikinci kez gönderilmesin: en son gönderilen gün bugünse false. */
+    fun kanitBildirimiGonderilsinMi(sonGonderilenGun: String?, bugun: String, bugunKanitVar: Boolean): Boolean =
+        !bugunKanitVar && sonGonderilenGun != bugun
+
     fun kanitHatirlatmasi(sezonda: Boolean, yoneticiMi: Boolean): Pair<String, String> {
         val baslik = if (yoneticiMi) "Otelinden bugün kapanış kanıtı yüklenmedi" else "Bugünün kapanış kanıtı eksik"
-        val metin = if (sezonda) "Sahil yasağı 20:00'de başlıyor. Kapanış fotoğrafı yüklenmezse bugün uyum raporunda eksik gün olarak görünecek."
+        val metin = if (sezonda) "Sahil giriş yasağı başladı (20:00–08:00). Kapanış fotoğrafı yüklenmezse bugün uyum raporunda eksik gün olarak görünecek."
         else "Sezon dışı olsa da uyum oranı her gün hesaplanıyor; bugünün fotoğrafı yüklenmezse eksik gün sayılır."
         return baslik to metin
     }

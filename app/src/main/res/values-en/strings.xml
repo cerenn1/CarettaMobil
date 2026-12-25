@@ -297,4 +297,9 @@
     <string name="giris_aciklama">A B2B/B2G platform that monitors whether hotels on loggerhead (Caretta caretta) nesting beaches in and around Antalya comply with their legal protection duties (beach access ban 20:00–08:00, lighting restrictions), digitises field nest/observation records and produces evidence for audits and certification.</string>
     <string name="giris_alt_bilgi">CarettaGuard — Coastal Tourism Sustainability Compliance Platform for Sea Turtle Nesting Areas</string>
     <string name="kayit_kapsam_disi">\nℹ️ This location is not within 7 km of any hotel, so the record will not appear in hotel manager panels.</string>
+    <!-- Yonetim: yuva kaydini Kararlar'a gonderme (25.12) -->
+    <string name="bolgesel_aciklama">Records your team entered more than 7 km away are also listed for verification. Badges are automatic warnings and do not reject the record. ⚖️ Tap a card to send it to Decisions and take action.</string>
+    <string name="karara_gonder_baslik">⚖️ Send to Decisions — choose the violation type</string>
+    <string name="karara_gonderildi">Added to Decisions · risk %1$d (%2$s). Go to Decisions to decide.</string>
+    <string name="karara_gonder_zaten">This record is already awaiting a decision in Decisions.</string>
 </resources>

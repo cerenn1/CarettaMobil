@@ -36,7 +36,7 @@ import java.util.Locale
 class YoneticiFragment : Fragment() {
     private var _b: FragmentYoneticiBinding? = null
     private val b get() = _b!!
-    private val adapter = YuvaAdapter()
+    private val adapter = YuvaAdapter { kararaGonder(it) }   // karta dokununca: Kararlar'a gönder
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = FragmentYoneticiBinding.inflate(i, c, false)
@@ -63,6 +63,40 @@ class YoneticiFragment : Fragment() {
             val bb = _b ?: return@launch
             goster(bb, ozet)
             bildirimdekiKaydiAc(ozet)
+        }
+    }
+
+    /**
+     * Yuva kaydını Kararlar'a taşır: yönetici ihlal türünü seçer, kaydın tarihi/notu/fotoğrafıyla yeni bir ihlal bildirimi
+     * açılır (risk skoru ve müdahale süresi mevcut kurallarla hesaplanır). Karar, her zamanki gibi Kararlar ekranında verilir.
+     * Aynı kayıt karar beklerken ikinci kez gönderilmez (nottaki "[Yuva kaydı #id]" etiketiyle kontrol edilir).
+     */
+    private fun kararaGonder(k: com.caretta.guard.data.model.YuvaKaydi) {
+        val kategoriler = com.caretta.guard.data.model.IhlalKategorisi.entries
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.karara_gonder_baslik)
+            .setItems(kategoriler.map { it.etiket }.toTypedArray()) { _, i -> kararaGonderOnayla(k, kategoriler[i]) }
+            .setNegativeButton(R.string.btn_vazgec, null)
+            .show()
+    }
+
+    private fun kararaGonderOnayla(k: com.caretta.guard.data.model.YuvaKaydi, kat: com.caretta.guard.data.model.IhlalKategorisi) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val user = repo.kullaniciGetir(oturum.kullaniciId) ?: return@launch
+            val otelId = user.otelId ?: return@launch
+            val etiket = "[Yuva kaydı #${k.id}]"
+            val zatenVar = repo.bekleyenIhlaller(otelId).any { it.notlar?.contains(etiket) == true }
+            val bb = _b ?: return@launch
+            val mesaj = if (zatenVar) getString(R.string.karara_gonder_zaten) else {
+                val not = listOfNotNull(etiket, k.bolge, k.notlar?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                val saat = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                val b = repo.ihlalBildir(oturum.kullaniciId, otelId, kat, k.tarih, saat, not, k.fotografYolu)
+                getString(R.string.karara_gonderildi, b.riskSkoru, b.oncelik.etiket)
+            }
+            Snackbar.make(bb.root, mesaj, Snackbar.LENGTH_LONG)
+                .setAction(R.string.btn_kararlara_git) {
+                    requireActivity().findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.kararFragment
+                }.show()
         }
     }
 

@@ -33,7 +33,7 @@
 
         <TextView style="@style/Yazi.H3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="4dp" android:text="@string/bolge_kayitlari" />
         <TextView style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp"
-            android:text="Ekibinizin 7 km dışında girdiği kayıtlar da doğrulama için listelenir. Rozetler otomatik uyarıdır, kaydı reddetmez." />
+            android:text="@string/bolgesel_aciklama" />
         <TextView android:id="@+id/tvSupheOzet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
             android:background="@drawable/bg_suphe_rozeti" android:padding="10dp" android:textColor="@color/uyari_yazi" android:textSize="13sp"
             android:textStyle="bold" android:visibility="gone" />

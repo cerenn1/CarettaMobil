@@ -244,6 +244,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 85 | `feat(giris)` | Giriş ekranında web'deki gibi caretta silüeti deseni; hero'daki kaplumbağa artık kartın altında kalmıyor |
 | 86 | `feat(yonetici)` | Davet koduna dokununca panoya kopyalama (eski Java sürümündeki "Kopyala" butonunun karşılığı) |
 | 87 | `docs(proje-durumu)` | Eksik özellik denetimi ve web farkları işlendi |
+| 88 | `fix(ceviri)` | Giriş ekranı tanıtım paragrafı ve alt bilgi strings.xml'e taşındı, EN çevirisi eklendi |
 
 ## 8. Nerede kaldık?
 

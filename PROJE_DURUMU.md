@@ -245,6 +245,7 @@ Kategoriler: Gece ışık ihlali · Yasak saatte sahil girişi · Sahilde ekipma
 | 86 | `feat(yonetici)` | Davet koduna dokununca panoya kopyalama (eski Java sürümündeki "Kopyala" butonunun karşılığı) |
 | 87 | `docs(proje-durumu)` | Eksik özellik denetimi ve web farkları işlendi |
 | 88 | `fix(ceviri)` | Giriş ekranı tanıtım paragrafı ve alt bilgi strings.xml'e taşındı, EN çevirisi eklendi |
+| 89 | `feat(yuva-takip)` | Kayıt hiçbir otelin 7 km kapsamında değilse kayıt anında "yönetici panelinde görünmez" uyarısı (`yoneticiKapsami`, risk bildirimiyle aynı kapsam) |
 
 ## 8. Nerede kaldık?
 

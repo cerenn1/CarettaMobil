@@ -297,4 +297,5 @@
     <!-- Giris ekrani tanitim metni ve alt bilgi (EN'de de cevrilsin diye layout'tan tasindi) -->
     <string name="giris_aciklama">Antalya ve çevresindeki caretta caretta yuvalama sahillerinde faaliyet gösteren otellerin yasal koruma yükümlülüklerine (gece 20:00–08:00 sahil giriş yasağı, ışıklandırma kısıtlaması) uyumunu izleyen, sahadaki yuva/gözlem kayıtlarını dijitalleştiren ve denetim/sertifikasyon süreçlerinde kullanılabilecek kanıt üreten bir B2B/B2G platform.</string>
     <string name="giris_alt_bilgi">CarettaGuard — Kaplumbağa Yuvalama Bölgeleri için Kıyı Turizmi Sürdürülebilirlik Uyum Platformu</string>
+    <string name="kayit_kapsam_disi">\nℹ️ Bu konum hiçbir otelin 7 km kapsamında değil; kayıt otel yönetici panellerinde görünmez.</string>
 </resources>

@@ -296,4 +296,5 @@
     <!-- Giris ekrani tanitim metni ve alt bilgi -->
     <string name="giris_aciklama">A B2B/B2G platform that monitors whether hotels on loggerhead (Caretta caretta) nesting beaches in and around Antalya comply with their legal protection duties (beach access ban 20:00–08:00, lighting restrictions), digitises field nest/observation records and produces evidence for audits and certification.</string>
     <string name="giris_alt_bilgi">CarettaGuard — Coastal Tourism Sustainability Compliance Platform for Sea Turtle Nesting Areas</string>
+    <string name="kayit_kapsam_disi">\nℹ️ This location is not within 7 km of any hotel, so the record will not appear in hotel manager panels.</string>
 </resources>

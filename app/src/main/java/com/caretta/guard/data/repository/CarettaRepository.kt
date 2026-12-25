@@ -253,10 +253,18 @@ class CarettaRepository(private val db: AppDatabase) {
             db.yuvaKaydiDao().guncelle(eski.copy(latitude = lat, longitude = lon, tarih = tarih, durum = durum, notlar = not, bolge = bolge, fotografYolu = fotografYolu))
         }
         if (!RiskliKayitKurali.bildirilmeliMi(eskiDurum, durum)) return null
+        val hedef = yoneticiKapsami(userId, lat, lon)
+        return if (hedef.isEmpty()) null else RiskliKayitKurali.Olay(kayitId, userId, hedef)
+    }
+
+    /**
+     * Bu konumdaki kaydı hangi otellerin yönetici paneli görür: 7 km içindeki oteller + kaydeden otel personeliyse kendi oteli
+     * (yoneticiOzeti'ndeki "yakın + ekibin uzak kayıtları" kapsamıyla aynı). Boşsa kayıt hiçbir yönetici ekranına düşmez.
+     */
+    suspend fun yoneticiKapsami(userId: Long, lat: Double, lon: Double): Set<Long> {
         val kaydeden = db.userDao().getir(userId)
         val oteller = db.otelDao().hepsi().map { RiskliKayitKurali.Otel(it.id, it.latitude, it.longitude) }
-        val hedef = RiskliKayitKurali.hedefOteller(lat, lon, kaydeden?.takeIf { it.rol.otelRolumu }?.otelId, oteller)
-        return if (hedef.isEmpty()) null else RiskliKayitKurali.Olay(kayitId, userId, hedef)
+        return RiskliKayitKurali.hedefOteller(lat, lon, kaydeden?.takeIf { it.rol.otelRolumu }?.otelId, oteller)
     }
 
     /** Kaydı siler ve kazandırdığı puanı geri alır (rozet kayıt sayısından hesaplandığı için otomatik düşer). */

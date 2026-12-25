@@ -246,10 +246,14 @@ class YuvaFormSheet : BottomSheetDialogFragment() {
             val riskOlayi = repo.yuvaKaydet(oturum.kullaniciId, yuvaId, lat, lon, tarih, durum, b.etNot.text.toString(), haritadan, fotoYol)
             // "Risk Altında" kayıt: ilgili otel yöneticisine bildirim kuyruğa alınır (yönetici uygulamayı açınca düşer)
             riskOlayi?.let { com.caretta.guard.bildirim.RiskBildirimKuyrugu.ekle(requireContext().applicationContext, it) }
+            // Kayıt hiçbir otelin 7 km kapsamında değilse yönetici panellerinde görünmez: kullanıcı bunu bilsin
+            val kapsamDisi = repo.yoneticiKapsami(oturum.kullaniciId, lat, lon).isEmpty()
             val kok = requireActivity().findViewById<View>(android.R.id.content)
             if (yeni) com.caretta.guard.ui.ortak.Onay.goster(requireActivity())
             dismiss()
-            Snackbar.make(kok, if (yeni) (if (haritadan) getString(R.string.kayit_eklendi_bonus) else getString(R.string.kayit_eklendi)) else getString(R.string.kayit_guncellendi), Snackbar.LENGTH_SHORT).show()
+            val mesaj = if (yeni) (if (haritadan) getString(R.string.kayit_eklendi_bonus) else getString(R.string.kayit_eklendi)) else getString(R.string.kayit_guncellendi)
+            Snackbar.make(kok, if (kapsamDisi) mesaj + getString(R.string.kayit_kapsam_disi) else mesaj,
+                if (kapsamDisi) Snackbar.LENGTH_LONG else Snackbar.LENGTH_SHORT).apply { if (kapsamDisi) setTextMaxLines(4) }.show()
         }
     }
 

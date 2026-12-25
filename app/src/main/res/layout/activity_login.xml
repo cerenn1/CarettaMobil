@@ -34,7 +34,7 @@
                 android:lineSpacingMultiplier="1.05" android:letterSpacing="-0.02" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:paddingHorizontal="20dp" android:gravity="center"
-                android:text="Antalya ve çevresindeki caretta caretta yuvalama sahillerinde faaliyet gösteren otellerin yasal koruma yükümlülüklerine (gece 20:00–08:00 sahil giriş yasağı, ışıklandırma kısıtlaması) uyumunu izleyen, sahadaki yuva/gözlem kayıtlarını dijitalleştiren ve denetim/sertifikasyon süreçlerinde kullanılabilecek kanıt üreten bir B2B/B2G platform."
+                android:text="@string/giris_aciklama"
                 android:textSize="15sp" android:textColor="@color/deniz" android:lineSpacingMultiplier="1.2" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnHeroKayit"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -167,6 +167,6 @@
 
         <TextView android:id="@+id/tvAltBilgi" style="@style/Yazi.Soluk" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:padding="24dp" android:textSize="13sp"
-            android:text="CarettaGuard — Kaplumbağa Yuvalama Bölgeleri için Kıyı Turizmi Sürdürülebilirlik Uyum Platformu" />
+            android:text="@string/giris_alt_bilgi" />
     </LinearLayout>
 </ScrollView>

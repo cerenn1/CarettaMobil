@@ -293,4 +293,7 @@
     <string name="risk_detay_foto_yok">\n\n📷 This record has no photo.</string>
     <string name="davet_kopyala_ipucu">"  ·  📋 Copy"</string>
     <string name="davet_kopyalandi">Invite code copied: %1$s</string>
+    <!-- Giris ekrani tanitim metni ve alt bilgi -->
+    <string name="giris_aciklama">A B2B/B2G platform that monitors whether hotels on loggerhead (Caretta caretta) nesting beaches in and around Antalya comply with their legal protection duties (beach access ban 20:00–08:00, lighting restrictions), digitises field nest/observation records and produces evidence for audits and certification.</string>
+    <string name="giris_alt_bilgi">CarettaGuard — Coastal Tourism Sustainability Compliance Platform for Sea Turtle Nesting Areas</string>
 </resources>

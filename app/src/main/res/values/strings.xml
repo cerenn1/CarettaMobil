@@ -294,4 +294,7 @@
     <string name="risk_detay_foto_yok">\n\n📷 Bu kayıtta fotoğraf yok.</string>
     <string name="davet_kopyala_ipucu">"  ·  📋 Kopyala"</string>
     <string name="davet_kopyalandi">Davet kodu kopyalandı: %1$s</string>
+    <!-- Giris ekrani tanitim metni ve alt bilgi (EN'de de cevrilsin diye layout'tan tasindi) -->
+    <string name="giris_aciklama">Antalya ve çevresindeki caretta caretta yuvalama sahillerinde faaliyet gösteren otellerin yasal koruma yükümlülüklerine (gece 20:00–08:00 sahil giriş yasağı, ışıklandırma kısıtlaması) uyumunu izleyen, sahadaki yuva/gözlem kayıtlarını dijitalleştiren ve denetim/sertifikasyon süreçlerinde kullanılabilecek kanıt üreten bir B2B/B2G platform.</string>
+    <string name="giris_alt_bilgi">CarettaGuard — Kaplumbağa Yuvalama Bölgeleri için Kıyı Turizmi Sürdürülebilirlik Uyum Platformu</string>
 </resources>
